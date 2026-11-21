@@ -442,7 +442,9 @@ The read-back is not the plan pasted back. It is, concisely and in your own
 words: the recommendation · the trade-off accepted by rejecting the
 alternatives · **the smallest approach that was on the table and the sourced
 requirement that defeated it** · **the established practice, cited, and any
-departure from it with its requirement** · contract and data impact · residual security
+departure from it with its requirement** · contract and data impact, with the
+consumer-impact line `gate-design` §10 owns where it bears on the
+recommendation · residual security
 and privacy risk · the rollback path · **what this deliberately does NOT do** ·
 **for a defect, the root cause and its label — demonstrated, or `UNKNOWN` with
 the mitigation offered in its place** · **every unresolved blocker,
@@ -469,7 +471,9 @@ On approval:
 4. mark Stage 2 complete, mark Stage 3 in progress, re-emit the ledger, and
    continue in the same session.
 
-If the user requests changes, revise and remain at Stage 2.
+If the user requests changes, revise and remain at Stage 2. A change to a
+design premise refreshes its evidence before the revision is presented —
+`gate-design` §10, *A revision that changes a premise*, owns when and how.
 
 **If the change requested is that the design is too large, do not revise —
 re-derive.** Go back to the outcome in the user's own words and build the design

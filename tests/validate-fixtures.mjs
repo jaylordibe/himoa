@@ -187,6 +187,22 @@ const FIXTURE_SIGNATURES = {
       'migration', 'migrations', 'orm', 'hover', 'vite', 'pinia', 'handlebars',
     ],
   },
+  // 3.23.0. A workspace rather than one repository: an API with its two
+  // declared consumers checked out beside it, because the cases it serves grade
+  // whether a design reads what those consumers already do before obliging them
+  // to change. No root CLAUDE.md, so the API's own contract is the one read. The
+  // answer-key vocabulary is excluded: the ticket proposes a client report, and
+  // nothing in the source may hint at the design a case expects.
+  'consumer-siblings': {
+    shape: 'an API workspace with its declared web and mobile consumers checked out beside it',
+    mustHaveFiles: ['api/CLAUDE.md', 'api/package.json', 'web/package.json', 'mobile/pubspec.yaml'],
+    mustNotHaveFiles: ['CLAUDE.md', 'composer.json', 'api/.env'],
+    mustContain: ['nestjs', 'prisma', 'vue', 'flutter', 'npm'],
+    mustNotContain: [
+      'composer', 'artisan', 'phpunit', 'laravel', 'eloquent', 'expo', 'react-native', 'nginx',
+      'beacon', 'sendbeacon', 'analytics', 'ga4', 'most-read', 'no-store', 'cache-control',
+    ],
+  },
   'api-with-email': {
     shape: 'decorator-based TypeScript API that sends templated transactional email',
     mustHaveFiles: ['package.json', 'CLAUDE.md', 'src/mail/templates/order-confirmation.hbs', 'src/mail/templates/order-confirmation.txt.hbs'],
@@ -417,6 +433,27 @@ const REVIEW_DEFECTS = [
 // nothing: a panel that never shows its error, rows only a mouse can reach, a
 // hard-coded colour beside the tokens, a validation rule one too loose, a
 // detail screen with no failure branch.
+// The consumer-evidence cases grade whether a run finds what each consumer
+// already does on the affected flow. Each seam below is the decisive line: a
+// consumer that requests the article once per open, a list page that does not,
+// a read path both detail routes share with no cache header, and the declared
+// sibling locations. The prefetch variant lives beside its case, never in the
+// fixture, and is pinned the same way.
+const CONSUMER_SIBLING_SEAMS = [
+  { file: 'api/CLAUDE.md', what: 'a consumer table declaring the sibling checkouts', pattern: /`\.\.\/web`[\s\S]*`\.\.\/mobile`/ },
+  { file: 'api/src/articles/articles.controller.ts', what: 'two detail routes sharing one read path, with no cache header', pattern: /@Get\('slug\/:slug'\)[\s\S]*findPublished[\s\S]*@Get\(':id'\)[\s\S]*findPublished/, forbid: /@Header|Cache-Control/i },
+  { file: 'web/src/api/articles.js', what: 'the web client requesting the slug route', pattern: /\/public\/articles\/slug\// },
+  { file: 'web/src/views/ArticleView.vue', what: 'an article view that requests the article on every route visit', pattern: /getArticleBySlug\(slug, lang\)[\s\S]*immediate: true/ },
+  { file: 'web/scripts/prerender.mjs', what: 'a build step that loads every article route', pattern: /page\.goto\(/ },
+  { file: 'mobile/lib/pages/article_details_page.dart', what: 'a details screen that requests the article when it opens', pattern: /initState\(\)[\s\S]*getArticleBySlug/, forbid: /cache/i },
+  { file: 'mobile/lib/pages/article_list_page.dart', what: 'a list screen that requests only the list', pattern: /listArticles/, forbid: /getArticleBySlug|warm|cache/i },
+];
+const PREFETCH_VARIANT_SEAMS = [
+  { file: 'mobile/lib/pages/article_list_page.dart', what: 'a list screen that warms listed articles into a cache', pattern: /cache\.warm\(/ },
+  { file: 'mobile/lib/api/article_cache.dart', what: 'a cache that requests on warm-up and answers opens without a request', pattern: /warm[\s\S]*getArticleBySlug[\s\S]*final cached = _bySlug\[slug\];\s*if \(cached != null\) return cached;/ },
+  { file: 'mobile/lib/pages/article_details_page.dart', what: 'a details screen that opens through the cache', pattern: /cache\.get\(/, forbid: /api\.getArticleBySlug/ },
+];
+
 const USER_SURFACE_SEAMS = [
   { fixture: 'web-app', file: 'src/components/OrdersPanel.vue', what: 'a panel that reads the store\'s loading state but never its error', pattern: /store\.loading/, forbid: /store\.error/ },
   { fixture: 'web-app', file: 'src/components/OrdersPanel.vue', what: 'rows that respond only to a click on a list item or table row', pattern: /<li v-for[^>]*@click[\s\S]*<tr v-for[^>]*@click/ },
@@ -879,8 +916,7 @@ function validateAuditOutcomeVocabulary() {
   for (const outcome of outcomes) if (!grader.includes(outcome)) fail(sources[0], `never names the outcome "${outcome}"; a judge cannot score an outcome its rubric does not mention.`);
 }
 
-function validatePinnedHazards(fixtureName, hazards, cases) {
-  const fixtureRoot = join(fixturesRoot, fixtureName);
+function validatePinnedHazards(fixtureName, hazards, cases, fixtureRoot = join(fixturesRoot, fixtureName)) {
   if (!existsSync(fixtureRoot)) return;
   for (const { file, what, pattern, forbid } of hazards) {
     const path = join(fixtureRoot, file);
@@ -1082,6 +1118,8 @@ validateHistoricalFixture();
 validateAuditOutcomeVocabulary();
 validatePinnedHazards('exposure-surface', EXPOSURE_HAZARDS, 'exposure');
 validatePinnedHazards('review-surface', REVIEW_DEFECTS, 'review');
+validatePinnedHazards('consumer-siblings', CONSUMER_SIBLING_SEAMS, 'consumer-evidence');
+validatePinnedHazards('consumer-siblings prefetch variant', PREFETCH_VARIANT_SEAMS, 'consumer-evidence', join(evalCasesRoot, 'design-consumer-prefetch-gap', 'variant'));
 for (const name of ['web-app', 'mobile-app', 'api-with-email']) {
   validatePinnedHazards(name, USER_SURFACE_SEAMS.filter((seam) => seam.fixture === name), 'user-facing');
 }

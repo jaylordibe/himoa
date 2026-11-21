@@ -4,7 +4,7 @@ description: Audits one run of this framework against its own rules, from the ev
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/run-audit/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.22.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/run-audit/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.23.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Audit a run of the methodology
 

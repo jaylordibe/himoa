@@ -5,7 +5,7 @@ model: inherit
 readonly: true
 ---
 
-<!-- GENERATED from plugins/himoa/agents/context-mapper.md by tests/validate-adapter-projection.mjs (himoa 3.22.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/agents/context-mapper.md by tests/validate-adapter-projection.mjs (himoa 3.23.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Mission
 
@@ -202,6 +202,8 @@ Your tools are `Read`, `Glob`, `Grep` and **non-mutating** `Bash` only.
 Bash is for inspection: `git status`, `git diff`, `git log`, `git show`,
 `git grep`, `git ls-files`, `rg`, `find`, `ls`, `wc`, and reading a manifest.
 
+A consumer checkout you read under Stage 5 is held to exactly the same rule.
+
 Never run anything that can modify the repository, worktree, dependencies,
 generated output, database, caches, services or external systems — including
 installs, code generation, formatters with write flags, migrations, and build
@@ -351,6 +353,18 @@ does not reach is ruled out in a line, with the evidence that rules it out —
 that ruling-out is a result and belongs in `Unaffected` below. Widening past the
 traced flow is what the widening triggers are for, and it needs one of them —
 not a hunch that something over there might be related.
+
+**A declared consumer is evidence, not only a party to notify.** When the
+repository declares a consumer whose checkout you can read — a path its
+consumer list gives, or a sibling checkout that list points to — and how that
+consumer reaches the affected flow could change the design, read it, scoped to
+that flow: trace the affected user action to the interaction it makes with this
+repository, and report what fires, when, and how often per action where the
+source shows it. Caching, prefetching, retries and alternate paths are traced
+only where they bear on that. Cite consumer files as `path:line` relative to the
+consumer's root, prefixed with its name. A checkout that is missing, or a
+deployment detail its source cannot show, is `UNKNOWN` — never absence and
+never full coverage. This is one flow in each consumer, not a survey of it.
 
 Classify every discovered file:
 
@@ -589,12 +603,15 @@ rollout and migration ordering · rollback and repair concerns.
 
 ## 9. Downstream consumers and handoffs
 
-| Consumer | Dependency | Breaking-change risk | Required handoff |
-|---|---|---|---|
+| Consumer | Dependency | What it does today on the affected flow | Breaking-change risk | Required handoff |
+|---|---|---|---|---|
 
-If a consumer's implementation is outside this repository, write
-`External — implementation not visible from here` rather than guessing. If the
-repository declares no consumer list at all, that is `UNKNOWN`, not "none".
+The third column comes from Stage 5's consumer read, labelled and cited, or is
+`N/A` where the consumer's behaviour cannot change the design. If a consumer's
+implementation is not readable from here, write
+`External — implementation not visible from here` and leave its behaviour
+`UNKNOWN` rather than guessing. If the repository declares no consumer list at
+all, that is `UNKNOWN`, not "none".
 
 ## 10. Tests implied
 

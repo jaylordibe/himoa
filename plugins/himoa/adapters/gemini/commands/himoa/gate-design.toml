@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.22.0).
+# GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.23.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "Designs a material change by mapping repository reality first, reconciling the request against what the code actually does, classifying risk, comparing credible alternatives, threat-modelling where the tier requires it, and producing an approval-gated plan. Use for features, bugs, refactors, migrations, integrations, authorization changes, background work, and any change whose blast radius is unclear."
 prompt = '''
@@ -150,7 +150,8 @@ The map must establish, from evidence, and label anything it cannot as
 - audit, logging, redaction and correlation behaviour;
 - asynchronous and scheduled work, retries, duplicates and failure handling;
 - the affected tests and the repository's test topology;
-- the consumers, and the handoff each would need.
+- the consumers, the handoff each would need, and — where a consumer's
+  behaviour could change the design — what it does today on the affected flow.
 
 The governing rule is `@HIMOA_HOME@/standards/repository-evidence.md`.
 **Do not name a construct this repository does not have.**
@@ -283,6 +284,15 @@ counts as a reason. That reason is the `Decision` list in
 `@HIMOA_HOME@/templates/plan.md` §5: every structure introduced against
 what fails without it, and a row naming nothing cut here.
 
+**When an approach adds a consumer obligation**, the best viable approach that
+adds none is compared with it, and scope is counted across every repository it
+touches — `@HIMOA_HOME@/standards/architecture.md` §3.6 owns the rule.
+Where that comparison turns on a decision the map cannot settle — whether an
+existing interaction carries what the outcome needs, or what an obligation costs
+its consumers — launch the `contract` lens, or `architect` for an ownership or
+boundary decision, briefed with that one decision and the source locations. A
+comparison the map already settles launches nothing.
+
 Prefer the smallest coherent complete end state within scope, in the
 established shape. Do not over-engineer, do not under-build into a shortcut,
 and do not smuggle an unrelated refactor in as an "alternative".
@@ -383,7 +393,10 @@ rather than typed prose.
 
 **Do not approve it yourself and do not infer approval.** Read back: the
 recommendation and the trade-off accepted by rejecting the alternatives ·
-contract and data impact, naming affected consumers · residual security and
+contract and data impact, naming affected consumers — and, where it bears on
+the recommendation, the **consumer-impact line**: what they already do on this
+flow, what this design asks them to change, and any consequential `UNKNOWN`,
+taken from the plan's evidence · residual security and
 privacy risk · the rollback path · **what this deliberately does NOT do** ·
 **every unresolved §13 row, individually**.
 
@@ -392,6 +405,30 @@ objection does, which is why they are read back explicitly.
 
 Ambiguous praise is not an approval, in either direction. If `ExitPlanMode` is
 unavailable, fall back to `AskUserQuestion`.
+
+### A revision that changes a premise
+
+This is the one rule for revising a presented design; `work-item` and
+`gate-approve` cite it. A requested change **changes a design premise** when it
+changes the source of truth or of the signal, ownership, a material contract or
+boundary, or a requirement that changes which approaches are feasible. The map
+was built for the old premise, and the questions the new one raises may be
+questions it never asked.
+
+Before presenting the revision: name the evidence question the new premise
+raises; reuse the map wherever it still answers; where the evidence is missing,
+launch one targeted `context-mapper`, or the lens that already owns that
+question, briefed with that one question and the map's source locations; then
+resolve the question, or state the uncertainty and what it changes, and compare
+again under §5. Not a fresh map, and not a panel.
+
+A wording change, or a scope edit that leaves the feasible approaches as they
+were, launches nothing — revise and present again.
+
+After approval the route is different and already exists: verified new evidence
+that overturns an approved premise goes back to the human under
+`@HIMOA_HOME@/standards/architecture.md` §3.5, and nothing is
+redesigned before they decide.
 
 ## 11. Handoff
 

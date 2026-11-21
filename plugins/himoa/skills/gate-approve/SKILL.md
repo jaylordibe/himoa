@@ -60,7 +60,9 @@ Present, concisely and in your own words rather than quoted:
 
 - the **recommendation**, and the trade-off accepted by rejecting the
   alternatives;
-- **contract and data impact**, naming affected consumers;
+- **contract and data impact**, naming affected consumers — with the
+  consumer-impact line `gate-design` §10 owns, where it bears on the
+  recommendation;
 - **residual security and privacy risk**;
 - the **rollback or roll-forward path**;
 - **what this deliberately does NOT do** — scope disappointment surfaces here
@@ -97,7 +99,9 @@ design does: if one adds scope, the implementation covers it; if one removes
 scope, the implementation stops there.
 
 **On rejection**, say what would have to change for a new design to supersede
-this one, and stop.
+this one, and stop. Where the change asked for alters a design premise, the
+revision refreshes its evidence before it is presented — `gate-design` §10,
+*A revision that changes a premise*.
 
 **Where the rejection is that the design is too large, the next one is
 re-derived, not reduced.** Go back to the outcome in the human's own words and

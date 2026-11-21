@@ -1518,6 +1518,41 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'the approval read-back shows the established practice and any departure from it',
     patterns: [/the established practice and its sources, and any departure from it/i],
   },
+  // 3.23.0. A real run designed, built and reviewed a new client-reported call
+  // that two consumer applications would each have to ship, when both already
+  // made a request to this API on the same user action — and every gate passed.
+  // The ladder weighed only this repository's code, the mapper treated
+  // consumers only as parties to notify, and a premise changed at the approval
+  // gate was re-designed from the old map. The rule is owned once, in the
+  // architecture standard; the mapper gathers the evidence it needs; the design
+  // gate owns the revision trigger; the approval read-back shows the consumer
+  // line. Each anchor below pins the sentence a later edit would trim as
+  // repetition, and whose absence lets the same run pass every gate again.
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'a design adding a consumer obligation compares the best viable design that adds none, counts scope across repositories and installed versions, checks a practice\'s conditions against this system, and defines the event before choosing where to observe it',
+    patterns: [/### 3\.6 Existing interactions before consumer obligations/, /best viable design that adds\s+none/i, /supported versions already in people's\s+hands/i, /Count scope across everything the change touches/i, /conditions that make it appropriate/i, /neither absence nor full coverage/i, /Define the event before choosing where to observe it/i, /establishes nothing about prefetching/i],
+  },
+  {
+    file: 'agents/context-mapper.md',
+    guarantee: 'the mapper reads an accessible declared consumer, scoped to the affected flow, as evidence of what already fires — and a missing checkout is UNKNOWN, never absence or full coverage',
+    patterns: [/A declared consumer is evidence, not only a party to notify/, /what fires, when, and how often per action/i, /never absence and\s+never full coverage/i, /one flow in each consumer, not a survey/i, /What it does today on the affected flow/],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'a revision that changes a design premise refreshes its evidence with one targeted launch before it is presented, a wording change launches nothing, and the approach comparison and consumer read-back line cite architecture §3.6',
+    patterns: [/### A revision that changes a premise/, /source of truth or of the signal/i, /one targeted `context-mapper`/, /launches nothing — revise and present again/, /architecture\.md` §3\.6 owns the rule/, /\*\*consumer-impact line\*\*: what they already do on this\s+flow/i, /nothing is\s+redesigned before they decide/i],
+  },
+  {
+    file: 'skills/work-item/SKILL.md',
+    guarantee: 'the conductor\'s revision path and read-back cite the design gate\'s premise rule and consumer line rather than restating them',
+    patterns: [/A revision that changes a premise\*, owns when and how/, /consumer-impact line `gate-design` §10 owns/],
+  },
+  {
+    file: 'skills/gate-approve/SKILL.md',
+    guarantee: 'the standalone approval\'s rejection path and read-back cite the design gate\'s premise rule and consumer line',
+    patterns: [/\*A revision that changes a premise\*/, /consumer-impact line `gate-design` §10 owns/],
+  },
   // The implementation-complexity discipline, added when the framework gained a
   // named answer to over-building the CHANGE (not just over-designing it).
   // architecture.md §3 is the single owner; the gates cite it and add only their

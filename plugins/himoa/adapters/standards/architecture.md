@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.22.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.23.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Architecture standard
 
@@ -56,7 +56,8 @@ Before introducing new implementation machinery, work down this order and
 1. **Does this behaviour need to exist at all** to satisfy the approved scope?
    If it is speculative, it is a non-goal — say so in a line and stop.
 2. **Does the repository already own it** — a helper, path, abstraction,
-   convention or component whose responsibility this is? Reuse it.
+   convention or component whose responsibility this is, or an interaction the
+   system already handles that carries what the outcome needs (§3.6)? Reuse it.
 3. **Can the existing owner be extended or simplified** rather than a parallel
    path created beside it?
 4. **Does the language or runtime standard library** already provide it?
@@ -217,8 +218,8 @@ never by running the test again. A Low-risk change walks it silently, like the
 ladder, and below Low nothing here applies.
 
 **An approval authorises a design; it does not make a structure necessary.**
-When evidence found after approval — an existing owner the design missed, a
-platform capability, a constraint — shows that an approved structure fails this
+When evidence found after approval — an existing owner or interaction the
+design missed, a platform capability, a constraint — shows that an approved structure fails this
 test, changing it is the human's decision: stop before building the affected
 part, and return with the simpler alternative, what it changes, and what is
 already built. Do not build it anyway because it was approved, and do not swap
@@ -227,6 +228,53 @@ the approved architecture, scope and contracts — a reused helper, an inlined
 single-use function, a test placed where the repository's topology puts it, a
 name changed to the repository's convention — is ordinary implementation and
 needs no approval.
+
+### 3.6 Existing interactions before consumer obligations
+
+A **consumer obligation** is anything a design needs a party outside this
+repository to do for the outcome to work: make a new call, send a new field or
+header, change its behaviour, or release an update. It is the most expensive
+scope a design can add, because it is paid in repositories, teams and release
+cycles this one does not control — and an installed client delivers it only
+from the version that ships it, so supported versions already in people's
+hands never do.
+
+**When a design would add one, the best viable design that adds none is among
+the compared approaches**, built from what the system already handles: an
+existing request, event, message or job, observed from the side this
+repository owns. If no such design is viable, the plan names the requirement
+that rules it out and the evidence for that requirement. That the consumer is
+where this class of problem is usually solved is not evidence.
+
+**Count scope across everything the change touches** — every repository and
+team that must change, the order they must ship in (§4), the rollout while old
+and new run together, and the supported installed versions that will never
+change. An approach that is small here and adds work in two other repositories
+is not the small approach.
+
+**An established practice carries the conditions that make it appropriate, and
+those conditions are checked against this system**, not the practice's name.
+Where practice is split — observe on the server or report from the client,
+derive or record, push or pull — §3.4 already requires naming what decides
+between them; when what decides is how consumers behave, that behaviour is
+evidence to gather from the consumers' own code where it is accessible, never
+inferred from the setting the practice is usually described in. Where it is not
+accessible, it is `UNKNOWN`: neither absence nor full coverage, and the plan
+says whether that unknown changes the recommendation.
+
+**Define the event before choosing where to observe it.** An existing
+interaction is the right source when it occurs once per qualifying event, with
+the coverage and fidelity the requirement needs. A new report from the consumer
+is the right source when the event happens only in the consumer, or when the
+existing interaction misses or multiplies it — prefetching, caching, retries,
+an alternate path. A control addressing one of those is evidence about that one
+only: a response marked not to be stored addresses cache storage and reuse, and
+establishes nothing about prefetching, retries, a cache inside the application,
+or whether anything was shown.
+
+**When it is owed.** At Medium risk and above, when a design adds a consumer
+obligation. A design that adds none owes nothing here, and below Low nothing
+here applies.
 
 ## 4. Contracts
 

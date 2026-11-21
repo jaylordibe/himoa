@@ -12,6 +12,70 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 3.23.0 — 2026-11-21
+
+**A design that would oblige a consumer to change now compares the best design
+that obliges it to nothing, on evidence of what the consumer already does; the
+mapper reads a declared, readable consumer checkout for the affected flow; a
+revision that changes a design premise refreshes its evidence before it is
+presented; and the approval read-back carries one consumer line. No gate,
+agent, tier or checkpoint is added, nothing new is required of a consuming
+repository, and nothing that ran before now stops — MINOR. No consumer
+action.**
+
+### Changed workflow
+- **Existing interactions before consumer obligations**
+  (`standards/architecture.md` §3.6, the one owner). A real run designed, built
+  and reviewed a new client-reported call that two consumer applications would
+  each have shipped, when both already made a request to the API on the same
+  user action — and every gate passed. When a design would make a consumer
+  call, send or change anything, or release an update, the comparison now
+  includes the best viable design that adds none, built from an existing
+  request, event or job; scope is counted across repositories, teams, ship
+  order and installed versions that never update; a practice is chosen on its
+  conditions checked against this system rather than by name; and the event is
+  defined before choosing where to observe it. A control is credited with what
+  it does: a response marked not to be stored says nothing about prefetching,
+  retries, an in-application cache or rendering. The ladder's second rung and
+  §3.5's post-approval route now name an existing interaction beside an
+  existing owner.
+- **Consumer behaviour is evidence** (`agents/context-mapper.md` Stage 5 and
+  §9). Where a declared consumer's checkout is readable and its behaviour could
+  change the design, the mapper traces the affected user action to the
+  interaction it makes with this repository — what fires, when, how often —
+  cited in that consumer, read-only and scoped to one flow. A missing checkout
+  is `UNKNOWN`, never absence and never full coverage. §9 gains the column.
+- **A revision that changes a premise** (`skills/gate-design` §10, cited from
+  `work-item` and `gate-approve`). A change to the source of truth or of the
+  signal, ownership, a material contract or boundary, or a requirement that
+  changes which approaches are feasible names its evidence question, reuses the
+  map where it still answers, and launches one targeted mapper or the owning
+  lens where it does not, before the revision is presented. A wording change
+  launches nothing. After approval the route is unchanged: new evidence that
+  overturns an approved premise goes to the human under §3.5.
+- **Approach check in Design** (`skills/gate-design` §5). Where the §3.6
+  comparison turns on a decision the map cannot settle, the `contract` lens, or
+  `architect` for an ownership or boundary decision, is briefed with that one
+  decision. A comparison the map settles launches nothing; no tier's panel
+  changes.
+- **Consumer line in the read-back** (`gate-design` §10, cited from
+  `work-item` and `gate-approve`): where it bears on the recommendation, what
+  consumers already do on this flow, what the design asks them to change, and
+  any consequential `UNKNOWN`.
+
+### Evaluation
+- `fixtures/consumer-siblings/`, an API workspace with its declared web and
+  mobile consumers checked out beside it, with pinned seams; a prefetching
+  mobile variant kept beside its case.
+- Six cases and a `consumer-evidence` grader that scores order as well as the
+  recommendation: the existing interaction that works, one that misses the
+  event, an unreadable consumer, a premise changed at approval and a wording
+  edit (multi-turn, hand-driven), and review escalating newly available
+  consumer evidence.
+- Validator anchors for each new rule.
+
+---
+
 ## 3.22.0 — 2026-10-26
 
 **`run-audit` gains a fifth outcome for a rule that applied and held, and
