@@ -1,6 +1,6 @@
 # README visual assets
 
-Hand-written SVG, no build step. Each diagram exists because it shows
+The diagrams are hand-written SVG, no build step. Each diagram exists because it shows
 something prose shows worse, and the text next to it in `README.md` still
 says everything the picture does — the picture reinforces the documentation;
 it never replaces it.
@@ -9,6 +9,11 @@ it never replaces it.
 |---|---|---|
 | `workflow.svg` | The lifecycle, and which two decisions are yours | `README.md` → *How a change flows* |
 | `risk-ladder.svg` | Rigor accumulating tier by tier | `README.md` → *Risk decides the rigor* |
+
+`cover.webp` is the README's banner: raster artwork, not a diagram, so the
+system below does not apply to it. It replaces the README's heading, so its `alt`
+text carries the name and tagline. It is encoded as WebP
+at quality 85 to keep it near 100 KB; replace it at the same width (1983px).
 
 A diagram is a second statement of what its README section says, so change
 them together. Keep a diagram's text to names and short labels; the policy

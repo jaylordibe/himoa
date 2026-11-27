@@ -1,8 +1,6 @@
 <div align="center">
 
-# Himoa
-
-## Turn AI coding into engineering.
+<img src="docs/assets/cover.webp" width="100%" alt="Himoa — Turn AI coding into engineering. Plan, review, validate.">
 
 An evidence-driven software engineering workflow for coding agents —<br>
 on any stack, in any repository.
