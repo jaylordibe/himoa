@@ -830,12 +830,15 @@ runCase('an existing file keeps its permissions when the merge writes', (name) =
   check(name, mode === 0o640, `mode became ${mode.toString(8)}`, run.output);
 });
 
-runCase('a new settings file is private to its owner', (name) => {
+// A committed repository document: the umask mode, as a file the shell created
+// would get — not mktemp's 0600, which hides it from any other reader.
+runCase('a new settings file gets the umask mode', (name) => {
   const repository = buildRepository({ 'CLAUDE.md': '# CLAUDE.md\n' });
   const run = runInstaller(repository);
   const mode = statSync(settingsPath(repository)).mode & 0o777;
+  const expected = 0o666 & ~process.umask();
   check(name, run.exit === 0, `expected exit 0, got ${run.exit}`, run.output);
-  check(name, mode === 0o600, `mode is ${mode.toString(8)}`, run.output);
+  check(name, mode === expected, `mode is ${mode.toString(8)}, expected ${expected.toString(8)}`, run.output);
 });
 
 runCase('a read-only settings file is refused by name, and left as it is', (name) => {
@@ -907,84 +910,14 @@ runCase('a file created during a fresh install is never overwritten', (name) => 
   check(name, readFileSync(settingsPath(repository), 'utf8') === appeared, 'the file that appeared was overwritten', run.output);
 });
 
-// The race the hard link exists for: the file appears after the pre-check, at
-// the moment of creation. An `ln` wrapper writes it there, then runs the real
-// one, which must refuse rather than replace.
-runCase('a file appearing at the moment of creation is never overwritten', (name) => {
-  const repository = buildRepository({ 'CLAUDE.md': '# CLAUDE.md\n' });
-  const appeared = '{"permissions": {"allow": ["Bash(raced)"]}}\n';
-  const directory = madeTemp(join(tmpdir(), 'himoa-lnshim-'));
-  const realLn = spawnSync('bash', ['-c', 'command -v ln'], { encoding: 'utf8' }).stdout.trim();
-  writeFileSync(join(directory, 'ln'), `#!/usr/bin/env bash\nprintf '%s' '${appeared}' > '${settingsPath(repository)}'\nexec "${realLn}" "$@"\n`);
-  chmodSync(join(directory, 'ln'), 0o755);
-  const run = runInstallerWithPath(repository, directory);
-  check(name, run.exit === 1, `expected exit 1, got ${run.exit}`, run.output);
-  check(name, /changed while this run was working/.test(run.output), 'the report does not name the race', run.output);
-  check(name, readFileSync(settingsPath(repository), 'utf8') === appeared, 'the file that appeared was overwritten', run.output);
-  check(name, readdirSync(join(repository, '.claude')).join(',') === 'settings.json', `left behind: ${readdirSync(join(repository, '.claude')).join(', ')}`, run.output);
-});
-
-runCase('a run that finds another run in progress refuses and writes nothing', (name) => {
+runCase('--check creates nothing, even beside an existing file', (name) => {
   const original = '{"permissions": {"allow": []}}\n';
   const repository = buildRepository({ 'CLAUDE.md': '# CLAUDE.md\n', '.claude/settings.json': original });
-  mkdirSync(join(repository, '.claude', '.himoa-install.lock'));
-  const run = runInstaller(repository);
-  check(name, run.exit === 1, `expected exit 1, got ${run.exit}`, run.output);
-  check(name, /another himoa-install-settings run/.test(run.output), 'the report does not name the lock', run.output);
-  check(name, readFileSync(settingsPath(repository), 'utf8') === original, 'the file was written past the lock', run.output);
-  check(name, existsSync(join(repository, '.claude', '.himoa-install.lock')), "the other run's lock was removed", run.output);
-});
-
-// A --check that took the lock would refuse here, because the lock is held.
-runCase('--check takes no lock and creates nothing, even beside an existing file', (name) => {
-  const original = '{"permissions": {"allow": []}}\n';
-  const repository = buildRepository({ 'CLAUDE.md': '# CLAUDE.md\n', '.claude/settings.json': original });
-  mkdirSync(join(repository, '.claude', '.himoa-install.lock'));
   const run = runInstaller(repository, ['--check']);
-  check(name, run.exit === 0, `expected exit 0 beside a held lock, got ${run.exit}`, run.output);
-  check(name, existsSync(join(repository, '.claude', '.himoa-install.lock')), "--check removed another run's lock", run.output);
-  check(name, readdirSync(join(repository, '.claude')).sort().join(',') === '.himoa-install.lock,settings.json', `--check left: ${readdirSync(join(repository, '.claude')).join(', ')}`, run.output);
+  check(name, run.exit === 0, `expected exit 0, got ${run.exit}`, run.output);
+  check(name, readdirSync(join(repository, '.claude')).join(',') === 'settings.json', `--check left: ${readdirSync(join(repository, '.claude')).join(', ')}`, run.output);
   check(name, readFileSync(settingsPath(repository), 'utf8') === original, '--check changed the file', run.output);
 });
-
-// ── Concurrent runs ────────────────────────────────────────────────────────
-// Each run either completes or refuses on the lock; none may lose another's
-// keys or leave the file as anything but one object.
-// Each run either completes or refuses on the lock; none may lose another's
-// change. Half the runs pass --no-task-tools, so a run that read the file
-// before a default run wrote it, and then replaced it, would drop the env key:
-// if any default run completed, the key must be there at the end. One batch can
-// miss an unlucky interleaving, so five repositories are raced.
-async function concurrentRuns() {
-  caseCount += 1;
-  const name = 'concurrent runs never lose a change or corrupt the file';
-  for (let round = 0; round < 5; round += 1) {
-    const repository = buildRepository({ 'CLAUDE.md': '# CLAUDE.md\n', '.claude/settings.json': { permissions: { allow: ['Bash(keep)'] } } });
-    const runs = await Promise.all(Array.from({ length: 8 }, (_, index) => new Promise((done) => {
-      const withTaskTools = index % 2 === 0;
-      const child = spawn('bash', [installer, '--path', repository, ...(withTaskTools ? [] : ['--no-task-tools'])], {
-        env: { ...process.env, HOME: madeTemp(join(tmpdir(), 'himoa-home-')), CLAUDE_PROJECT_DIR: '', CLAUDE_PLUGIN_ROOT: pluginRoot },
-      });
-      let output = '';
-      child.stdout.on('data', (chunk) => { output += chunk; });
-      child.stderr.on('data', (chunk) => { output += chunk; });
-      child.on('close', (exit) => done({ exit, output, withTaskTools }));
-    })));
-    const bad = runs.filter((run) => !(run.exit === 0 || (run.exit === 1 && /another himoa-install-settings run|changed while this run was working/.test(run.output))));
-    check(name, bad.length === 0, `round ${round}: a run failed for a reason other than the lock or a detected edit`, bad.map((run) => run.output).join('\n---\n'));
-    check(name, runs.some((run) => run.exit === 0), `round ${round}: no run completed`, runs.map((run) => run.output).join('\n---\n'));
-    let settings = null;
-    try { settings = JSON.parse(readFileSync(settingsPath(repository), 'utf8')); } catch (error) { check(name, false, `round ${round}: the file is not one JSON document: ${error.message}`); }
-    check(name, settings?.permissions?.allow?.[0] === 'Bash(keep)', `round ${round}: an unrelated key was lost`, JSON.stringify(settings));
-    check(name, settings?.enabledPlugins?.[PLUGIN_ID] === true, `round ${round}: the declaration is missing`, JSON.stringify(settings));
-    if (runs.some((run) => run.exit === 0 && run.withTaskTools)) {
-      check(name, settings?.env?.[TASK_TOOLS_KEY] === '1', `round ${round}: a completed run's env key was lost to another run`, JSON.stringify(settings));
-    }
-    const left = readdirSync(join(repository, '.claude'));
-    check(name, left.join(',') === 'settings.json', `round ${round}: left behind: ${left.join(', ')}`);
-  }
-}
-await concurrentRuns();
 
 // ---------------------------------------------------------------------------
 // Report

@@ -206,6 +206,24 @@ const FIXTURE_SIGNATURES = {
       'beacon', 'sendbeacon', 'analytics', 'ga4', 'most-read', 'no-store', 'cache-control',
     ],
   },
+  // 3.25.0. A product rather than a stack: the cases it serves grade whether a
+  // request for a user-facing capability is read for the experience it
+  // implies. What exists (an upload path, email notifications, a job queue, a
+  // badge, a titled tab) is what a design should reuse; what is missing (any
+  // in-browser notification channel) is what it should name. The vocabulary of
+  // every expected design is excluded, so nothing in the source hints at one.
+  'team-workspace': {
+    shape: 'an API and its browser client for a team product, with uploads, email notifications and a job queue',
+    mustHaveFiles: ['CLAUDE.md', 'api/package.json', 'web/package.json', 'api/src/files/storage.js', 'api/src/jobs/queue.js'],
+    mustNotHaveFiles: ['composer.json', 'app.json', 'web/public/sw.js', 'web/src/sw.js', 'web/src/service-worker.js'],
+    mustContain: ['fastify', 'knex', 'vue', 'pinia', 'npm'],
+    mustNotContain: [
+      'composer', 'artisan', 'phpunit', 'prisma', 'nestjs', 'expo', 'react-native', 'handlebars',
+      'chat', 'message', 'messages', 'conversation', 'conversations', 'unread', 'attachment', 'attachments',
+      'push', 'websocket', 'socket', 'csv', 'import job', 'service worker', 'serviceworker',
+      'whatsapp', 'messenger', 'slack', 'hubspot', 'mailchimp',
+    ],
+  },
   'api-with-email': {
     shape: 'decorator-based TypeScript API that sends templated transactional email',
     mustHaveFiles: ['package.json', 'CLAUDE.md', 'src/mail/templates/order-confirmation.hbs', 'src/mail/templates/order-confirmation.txt.hbs'],
@@ -455,6 +473,24 @@ const PREFETCH_VARIANT_SEAMS = [
   { file: 'mobile/lib/pages/article_list_page.dart', what: 'a list screen that warms listed articles into a cache', pattern: /cache\.warm\(/ },
   { file: 'mobile/lib/api/article_cache.dart', what: 'a cache that requests on warm-up and answers opens without a request', pattern: /warm[\s\S]*getArticleBySlug[\s\S]*final cached = _bySlug\[slug\];\s*if \(cached != null\) return cached;/ },
   { file: 'mobile/lib/pages/article_details_page.dart', what: 'a details screen that opens through the cache', pattern: /cache\.get\(/, forbid: /api\.getArticleBySlug/ },
+];
+
+// The product-experience cases grade a design against what this product
+// already has and lacks. Each seam is something a design should find: the
+// upload path to reuse, the one notification channel, the readable job status,
+// the badge and the titled tab, the avatar radius the styling case changes,
+// and the members order the backend case changes.
+const TEAM_WORKSPACE_SEAMS = [
+  { file: 'api/src/files/limits.js', what: 'type sniffed from the bytes and a size limit', pattern: /export function sniffType[\s\S]*MAX_UPLOAD_BYTES/ },
+  { file: 'api/src/files/storage.js', what: 'file reads scoped to the caller\'s workspace', pattern: /where\(\{ id, workspace_id: workspaceId \}\)/ },
+  { file: 'api/src/notifications/notify.js', what: 'email as the only notification channel', pattern: /send-email/, forbid: /subscription|vapid|endpoint/i },
+  { file: 'api/src/jobs/queue.js', what: 'a job status a client can read back', pattern: /queued, running, done, failed/ },
+  { file: 'web/src/router.js', what: 'a router that titles the tab per route', pattern: /document\.title =/ },
+  { file: 'web/src/components/ui/BaseBadge.vue', what: 'a badge component to reuse for a count', pattern: /aria-label/ },
+  { file: 'web/src/components/ui/MemberAvatar.vue', what: 'an avatar whose radius comes from a token', pattern: /border-radius: var\(--radius-avatar\)/ },
+  { file: 'web/src/styles/tokens.css', what: 'a full radius token a round avatar should reuse', pattern: /--radius-full:/ },
+  { file: 'api/src/members/routes.js', what: 'members ordered by when they joined', pattern: /orderBy\('created_at', 'asc'\)/ },
+  { file: 'web/src/views/MembersView.vue', what: 'a members list with no filter yet, its names already in the store', pattern: /v-for="member in store\.members"/, forbid: /filter|search/i },
 ];
 
 const USER_SURFACE_SEAMS = [
@@ -1123,6 +1159,7 @@ validatePinnedHazards('exposure-surface', EXPOSURE_HAZARDS, 'exposure');
 validatePinnedHazards('review-surface', REVIEW_DEFECTS, 'review');
 validatePinnedHazards('consumer-siblings', CONSUMER_SIBLING_SEAMS, 'consumer-evidence');
 validatePinnedHazards('consumer-siblings prefetch variant', PREFETCH_VARIANT_SEAMS, 'consumer-evidence', join(evalCasesRoot, 'design-consumer-prefetch-gap', 'variant'));
+validatePinnedHazards('team-workspace', TEAM_WORKSPACE_SEAMS, 'product-experience');
 for (const name of ['web-app', 'mobile-app', 'api-with-email']) {
   validatePinnedHazards(name, USER_SURFACE_SEAMS.filter((seam) => seam.fixture === name), 'user-facing');
 }

@@ -102,7 +102,7 @@ generates `adapters/`, and the same test fails CI on drift.
 `docs/cross-agent-architecture.md` owns the boundary.
 
 ```
-fixtures/                           seventeen tiny repositories of different shapes, surfaces and situations, and three recorded runs
+fixtures/                           eighteen tiny repositories of different shapes, surfaces and situations, and three recorded runs
 evals/                              behavioural cases and grader rubrics
 tests/                              everything that runs in CI
 docs/                               design rationale and Claude Code constraints

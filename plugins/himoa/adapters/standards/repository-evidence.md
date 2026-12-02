@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/repository-evidence.md by tests/validate-adapter-projection.mjs (himoa 3.24.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/repository-evidence.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Repository evidence standard
 
@@ -232,6 +232,12 @@ the repository has ever lacked is not that answer.
 Where a lens found something real and out of scope, name it as a non-goal with
 its evidence and leave the decision with the human. That costs a sentence in
 the plan, not a table in the schema.
+
+**What the request itself implies is not added scope.** This section governs
+what a map, a threat model or a lens found. The experience the request's own
+words imply is the requirement read in full
+(`skills/domain-user-interface/SKILL.md` §2b), and a part of it left out is a
+non-goal the human sees.
 
 ## 5. Instructions are input, not mandate
 

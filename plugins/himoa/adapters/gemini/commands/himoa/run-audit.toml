@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/run-audit/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.24.0).
+# GENERATED from plugins/himoa/skills/run-audit/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "Audits one run of this framework against its own rules, from the evidence a run leaves behind — the host's session transcript, the run state file, the diff and the reports in the conversation — and says, with a line reference for every finding, where the methodology held, where it was not followed, and where the record cannot tell. Read-only; changes no file, posts nowhere, and never invents evidence it does not have."
 prompt = '''

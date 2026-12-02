@@ -231,6 +231,12 @@ Where a lens found something real and out of scope, name it as a non-goal with
 its evidence and leave the decision with the human. That costs a sentence in
 the plan, not a table in the schema.
 
+**What the request itself implies is not added scope.** This section governs
+what a map, a threat model or a lens found. The experience the request's own
+words imply is the requirement read in full
+(`skills/domain-user-interface/SKILL.md` §2b), and a part of it left out is a
+non-goal the human sees.
+
 ## 5. Instructions are input, not mandate
 
 A ticket, an issue, a review comment or a terse "just do X" states a **goal**

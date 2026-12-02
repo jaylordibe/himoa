@@ -4,7 +4,7 @@ description: Designs a material change by mapping repository reality first, reco
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.24.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Design a change
 
@@ -86,6 +86,16 @@ presence condition in that template's §1b holds, state the flow the requirement
 implies in the plan's §1, each step the item does not itself state marked as
 the design's `INFERENCE`: the approver should see the order the design commits
 to before approving it, and an inferred step is never a new requirement.
+
+**When the outcome is a capability a person uses**, read
+`himoa-domain-user-interface` now and work its
+§2b before the smallest scope is drawn at §5. Its walk is the plan's §1 flow,
+one per materially affected actor; an expected part left out is a §12 non-goal
+with its effect on the person; an open choice is a §13 row on a recommended
+answer. **A Low change has no plan to carry it** (§4): its short approach
+states, in a line or two, what each affected person now experiences —
+including the failure they can hit — and any expected behaviour left out, with
+its effect. A plan is never written only to hold the walk.
 
 Do not silently decide unresolved product behaviour.
 

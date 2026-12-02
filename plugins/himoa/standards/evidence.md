@@ -72,6 +72,7 @@ when all three passed.
 | Manual runtime exercise | That path worked once, in that environment | Reproducibility, load behaviour, or other paths |
 | A dependency scanner is quiet | No *known* advisory matched | That the code is not vulnerable |
 | A request for a sensitive resource returns nothing sensitive | That layer, for that path, did not serve it | That the deployed path — proxy, edge, production artifact — does not |
+| One actor's action succeeded — a send, a submit, an upload | That actor's request was accepted | That the actor it was for was told, can find it, or can act on it |
 | A rendered surface was looked at, or captured | That state, at that size, in that renderer, once | Other states, sizes, renderers or content; that it is usable or accessible |
 | An automated accessibility check passes | The rules that tool checks, on the states it reached | Usability with assistive technology, or conformance to any standard |
 | It ran in one browser, emulator or device | That runtime, at that version | Other engines, real hardware, other operating-system versions |

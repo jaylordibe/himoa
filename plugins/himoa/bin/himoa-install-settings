@@ -148,7 +148,7 @@ visible while a run works; current models are not given the task tools by
 default. A file that already states that key, either way, is left as it is.
 
 Changes nothing outside <repository>/.claude/settings.json. Its scratch files
-(a lock and a temporary file in .claude/, a snapshot in $TMPDIR) are removed
+(a temporary file in .claude/, a snapshot in $TMPDIR) are removed
 before it exits.
 USAGE
       exit 0
@@ -284,38 +284,29 @@ if [ "$check_only" = false ] && [ -f "$settings" ] && [ ! -w "$settings" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# One run at a time, and one snapshot per run
+# One snapshot per run
 # ---------------------------------------------------------------------------
 #
 # The guarantee, and its limits, stated once:
-#   - Two runs of this installer cannot lose each other's changes: a writing run
-#     holds a lock directory in .claude/ (mkdir is atomic everywhere; flock is
-#     not on macOS) from before it reads the file until after it replaces it,
-#     and a second run refuses rather than waits.
 #   - Everything is decided from one private snapshot of the file, read once.
-#   - An edit by anything else (an editor, a teammate's script) between the
-#     snapshot and the replacement is detected by comparing the file with the
-#     snapshot byte for byte just before the rename, and nothing is written. A
-#     file that appears where there was none is never overwritten: creation is
-#     a hard link, which fails rather than replaces.
-#   - What remains: other programs do not take this lock, so a change landing
-#     in the instant between that comparison and the rename is not seen — an
-#     edit there is lost, and a directory swapped in there receives the file;
-#     a run killed outright (SIGKILL) cannot remove its lock, which the next
-#     run names for a human to delete; and creation needs a filesystem with
-#     hard links.
-#   - The lock directory and the temporary file live in .claude/ only while a
-#     run is working, and are removed on exit, HUP, INT and TERM.
-# --check takes no lock and writes nothing anywhere in the repository.
+#   - An edit by anything else (an editor, another run of this installer)
+#     between the snapshot and the replacement is detected by comparing the
+#     file with the snapshot byte for byte just before the rename, and nothing
+#     is written; a file that appears where there was none is detected the same
+#     way.
+#   - What remains: a change landing in the instant between that comparison
+#     and the rename is not seen. No lock closes it: a lock would cover only
+#     this installer, and a run killed outright would leave it behind for a
+#     human to delete — a lasting failure traded for a sub-second window.
+#   - The temporary file lives in .claude/ only while a run is working, and is
+#     removed on exit, HUP, INT and TERM.
+# --check writes nothing anywhere in the repository.
 
 work_directory=''
 temporary=''
-lock_directory="${settings_directory}/.himoa-install.lock"
-lock_held=false
 cleanup() {
   [ -n "$temporary" ] && rm -f "$temporary"
   [ -n "$work_directory" ] && rm -rf "$work_directory"
-  [ "$lock_held" = true ] && rmdir "$lock_directory" 2>/dev/null
   return 0
 }
 trap cleanup EXIT
@@ -338,13 +329,6 @@ if [ "$check_only" = false ]; then
       exit 1
     fi
   fi
-  if ! mkdir "$lock_directory" 2>/dev/null; then
-    fail 'another himoa-install-settings run is working on this file; nothing was written.'
-    note "Re-run when it finishes. If none is running, a run was killed before it"
-    note "could clean up: remove ${lock_directory} and re-run."
-    exit 1
-  fi
-  lock_held=true
 fi
 
 snapshot="${work_directory}/settings.json"
@@ -621,15 +605,21 @@ fi
 # Rendered into a temporary file allocated by mktemp in the destination's own
 # directory, so the rename below is atomic and the name cannot be predicted or
 # pre-planted. An existing file's mode is carried over by copying it first and
-# then writing the content into the copy; a new file keeps mktemp's 0600, so
-# nothing is readable by others until its owner decides it should be.
+# then writing the content into the copy; a new file gets the umask mode, as a
+# file the shell created would — it is a committed repository document, and
+# mktemp's 0600 would hide it from anything else that reads the checkout.
 temporary=$(mktemp "${settings_directory}/.settings.json.himoa.XXXXXX") || {
   temporary=''
   fail "could not create a temporary file in ${settings_directory}; nothing was written."
   exit 1
 }
-if [ "$settings_exists" = true ] && ! cp -p -- "$settings" "$temporary" 2>/dev/null; then
-  fail 'could not carry the existing permissions over; the original file is untouched.'
+if [ "$settings_exists" = true ]; then
+  if ! cp -p -- "$settings" "$temporary" 2>/dev/null; then
+    fail 'could not carry the existing permissions over; the original file is untouched.'
+    exit 1
+  fi
+elif ! chmod "$(printf '%o' $((0666 & ~$(umask))))" "$temporary" 2>/dev/null; then
+  fail 'could not set the new file'"'"'s permissions; nothing was written.'
   exit 1
 fi
 if ! printf '%s\n' "$merged" | jq --indent 2 '.' >"$temporary" 2>/dev/null; then
@@ -657,18 +647,13 @@ else
   if [ -e "$settings" ] || [ -L "$settings" ]; then
     changed_underneath
   fi
-  # A hard link refuses an existing name, so a file that appeared since the
-  # check above is never replaced. The temporary name is removed by cleanup.
-  if ! ln -- "$temporary" "$settings" 2>/dev/null; then
-    if [ -e "$settings" ] || [ -L "$settings" ]; then
-      changed_underneath
-    fi
+  # mv, not a hard link: a link would close only the same instant the update
+  # path above accepts, and fails outright on filesystems without hard links.
+  if ! mv -f -- "$temporary" "$settings"; then
     fail "could not create ${settings}; nothing was written."
     exit 1
   fi
 fi
-# After a hard link the temporary name is a second name for the new file.
-rm -f -- "$temporary"
 temporary=''
 
 if [ "$settings_exists" = true ]; then

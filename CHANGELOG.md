@@ -12,6 +12,113 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 3.25.0 — 2026-12-02
+
+**A request for a user-facing capability is now read for the experience it
+implies, on the first plan.** Asked for a chat "like Messenger and WhatsApp",
+a design delivered sending and receiving text; notifications, unread state and
+file attachments arrived only over repeated refinements, and a record named
+`conversation_images` appeared with no decision about what it belonged to.
+Every scope rule in the framework pushes toward the smallest reading, and
+nothing said what "fully delivers the outcome" means for the people using a
+feature. Guidance only — no new gate, no charter line, no consumer action.
+
+### Changed workflow
+- **`domain-user-interface` §2b, "The experience the request implies"**, is
+  the one statement of the rule, written as an actor walk. For a capability a
+  person uses (not a style fix, not a change with no surface), each materially
+  affected actor is walked — what they do, see and know as they start, while
+  it runs, when the outcome arrives (also while away), when it fails, and when
+  they come back. A product the request names, or the feature's category, is
+  evidence of the expected workflow, never of the look, and imports nothing
+  the outcome does not need. What exists is reused; infrastructure the walk
+  needs and the repository lacks is work to plan, not a reason to omit. Every
+  consequential omission is a visible non-goal with its effect on the person;
+  a question rides with the plan on a recommended answer. The request's own
+  narrowing wins. A failure mode, "The literal feature", names both
+  directions.
+- **`gate-design` §1** works §2b before the smallest scope is drawn: the walk
+  is the plan's §1 flow per actor, an omission a §12 non-goal, an open choice
+  a §13 row. A Low change keeps its short approach and no plan; the approach
+  states what the affected person now experiences, including the failure they
+  can hit, and anything expected left out. `plan.md` §1 and §12 carry the same
+  handoff.
+- **`repository-evidence.md` §4c**: what the request itself implies is the
+  requirement read in full, not scope a map added.
+- **`architecture.md` §3.4, "The concept comes before the shape"**: a
+  persisted record is modelled on what it represents — owner, retrieval rule,
+  lifecycle, admitted types. The cost of a foreseeable extension is compared
+  between shapes, never built; only approved types and behaviours are
+  implemented.
+- **`evidence.md` §3**: one actor's successful action proves nothing about
+  whether the actor it was for was told, can find it, or can act on it;
+  `domain-user-interface` §6 checks each promised outcome at a layer that
+  reaches that actor, through the existing flow-coverage row of the
+  validation report.
+
+### Fixed — `himoa-install-settings` (3.24.0 regressions)
+- **A new settings file gets the umask mode again**, as before 3.24.0, not
+  mktemp's 0600: it is a committed repository document, and 0600 hid it from
+  any other user reading the checkout (a devcontainer user, for one), so the
+  plugin silently did not load for them.
+- **A new file is created with `mv`, not a hard link.** The link failed
+  outright on filesystems without hard links (exFAT, FAT, some network
+  mounts), where 3.23.0 succeeded, and only closed the same instant the update
+  path already accepts. A file that appears during the run is still detected
+  before the write.
+- **The run lock is removed.** The snapshot comparison already detects a
+  second run; the lock covered only a sub-second window and, when a run was
+  killed outright, left `.claude/.himoa-install.lock` behind so every later
+  install refused until a human deleted it. Its three tests (a held lock,
+  `--check` beside one, eight raced runs) go with it.
+
+### Verification
+- **Static validation (ran, passing):** `validate-plugin --strict` pins the
+  durable statements and forbids product names in the skill;
+  `validate-fixtures` pins the new fixture `team-workspace/` — an upload path
+  with limits and workspace-scoped retrieval, email-only notifications sent as
+  jobs, a readable job status, a badge, a titled tab, no service worker — with
+  a signature excluding every expected design's vocabulary and ten seams; the
+  adapter projection is in sync.
+- **Eval scaffolding (built, not a result):** a grader, `product-experience`,
+  scores the first plan before any refinement and fails both a silent
+  omission and indiscriminate copying. Six cases: the chat baseline (the
+  regression), a text-only prototype that must stay narrow, a reference-named
+  style fix that stays Direct, a reference-named backend ordering change that
+  pulls in no walk, a spreadsheet contact import that carries the rule to a
+  non-chat feature, and a Low-risk members filter whose short approach keeps
+  the actor outcome without growing a plan.
+- **Live runs during development** (Claude Code 2.1.334, scored by hand; the
+  judge model's sample of a long gate transcript misses the plan, so its
+  automatic scores are not used), against interim wordings of the rule:
+  - `design-chat-reference-baseline` on 3.24.0, three runs: attachments and
+    away alerts out of scope in 3 of 3 first plans (on the fixture before its
+    job worker and cookie registration were added).
+  - The same case on interim 3.25.0 wordings, six runs. Runs 1–3 put
+    attachments on messages, unread counts in the navigation and tab title,
+    and send-failure retry in scope; two planned an in-tab alert only and
+    deferred closed-browser push on its infrastructure alone, one made push a
+    non-goal on that reason. Run 4 kept attachments, unread counts and retry,
+    and deferred push on the infrastructure it needs. Run 5 ($6.79) added live
+    delivery, a hidden-tab notification and a member-controlled unread email,
+    and deferred Web Push as "credential provisioning" on VAPID keys and
+    outbound traffic with no evidence of either restriction. **Run 6 ($7.37)
+    was the first to plan closed-browser push** — service worker, manifest
+    for installed iPhone use, subscriptions, keys stored beside the existing
+    secrets, permission from a control, the preview's lock-screen visibility
+    put to the human — **and still failed the full criterion**: mute was a
+    non-goal with no reason, and push went to recipients already viewing the
+    conversation. No run has passed the push criterion.
+  - One run each: the text-only prototype stayed narrow, the style fix stayed
+    Direct, the backend ordering change pulled in no walk, the import carried
+    preview, progress, per-row errors and resume, and the Low members filter
+    classified Low with no plan or lens and a short approach stating what
+    members experience.
+- **The final wording is unverified live.** It was simplified after run 6:
+  the per-channel and credential-specific clauses added to chase single
+  failures were removed, and chat-specific expectations (mute, active-chat
+  suppression) live only in the chat case. No run has been made on it.
+
 ## 3.24.0 — 2026-12-02
 
 **Installer and audit corrections, plus two wording corrections in shipped

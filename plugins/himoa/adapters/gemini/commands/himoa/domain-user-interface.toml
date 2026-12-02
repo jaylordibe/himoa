@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/domain-user-interface/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.24.0).
+# GENERATED from plugins/himoa/skills/domain-user-interface/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "The decisions and failure modes that govern what a person sees, operates or receives — a web interface, a native or cross-platform app screen, a server-rendered page or an email. Carries the questions a change must answer, and none of the answers."
 prompt = '''
@@ -49,7 +49,8 @@ Effort follows `@HIMOA_HOME@/standards/execution-efficiency.md` §3 and
   ceremony — the text is still legible against its background, focus is still
   visible, and nothing beside it changed in the diff.
 - **A screen, form, component behaviour or navigation change** is behaviour,
-  planned and tested like any other.
+  planned and tested like any other. A new or changed capability — something a
+  person can now do — also owes §2b.
 - **A shared token, global style or shared component** has every screen that
   uses it as a consumer, so its blast radius is those screens — the §4 widening
   trigger, not a one-line edit.
@@ -74,6 +75,50 @@ An **`UNKNOWN`** you could have resolved by reading is a gap to close, not a
 licence to pick a default. An **`ABSENT`** design system or accessibility
 statement is a finding: the change follows the nearest existing surface, and
 any choice it makes beyond that is labelled `ASSUMPTION` for the human.
+
+## 2b. The experience the request implies
+
+This applies to a change that adds or changes a **capability a person uses**.
+A style, wording or layout fix (§1) and a change with no surface (§0) owe
+nothing here.
+
+**A request names its outcome in a few words, and the people using it judge it
+by the whole experience those words imply.** That expectation is part of the
+requirement — the WHAT under
+`@HIMOA_HOME@/standards/repository-evidence.md` §5 — so it is read
+before the smallest scope is drawn, and the smallest scope that *fully*
+delivers the outcome is measured against it.
+
+**Walk the experience for each actor it materially affects** — the one who
+receives, approves or is told, not only the one who acts: what they need to do,
+see and know as they start, while it is in progress, when the outcome arrives
+(including while they are not looking), when it fails, and when they come back.
+Include accessibility wherever it decides whether they can.
+
+- **A product the request names, or the category the feature belongs to, is
+  evidence of the expected workflow.** State what it implies as a claim — cited
+  where looked up, `ASSUMPTION` where recalled
+  (`@HIMOA_HOME@/standards/repository-evidence.md` §2b) — and check it
+  against the request, what this product already does and what its platforms
+  allow. **A reference sets expected behaviour, never the look**, and imports
+  nothing the request's outcome does not need.
+- **Reuse what exists; plan what is missing.** Where the repository already
+  serves part of the walk, the design uses it
+  (`@HIMOA_HOME@/standards/architecture.md` §3.1). Infrastructure the
+  walk needs and the repository lacks is work to plan, not a reason to leave
+  the expectation out.
+- **Surface every consequential omission before approval.** A part of the
+  expected experience left out is a non-goal saying why — the request narrowed
+  it, or something other than the work itself rules it out — and what the
+  person experiences without it. **Silence is not a disposition.**
+- **A question rides with the plan.** Where a choice materially changes scope,
+  cost, privacy or policy and neither the request nor the repository settles
+  it, the plan is presented on a recommended answer with the question open for
+  approval.
+
+**The request's own narrowing wins.** "Text only", "a prototype for the demo",
+"no notifications" is a decision already made, carried as stated; the walk
+still applies to what remains in scope.
 
 ## 3. The decisions this change must make
 
@@ -157,6 +202,15 @@ email is a rendered context like any page
 
 ## 5. The failure modes, in order of how often they are real
 
+### The literal feature
+
+The request's words delivered and the experience they imply missing: a message
+that sends but whose recipient never learns it arrived, a list with no way to
+tell what is new, an import that ends without saying which rows failed. Every
+part works and the feature reads as broken (§2b). Its mirror image is the
+reference copied whole — every channel and option the named product has, scope
+nobody asked for.
+
 ### The happy path only
 
 The screen works with data and fails silently without it — no loading state, an
@@ -211,6 +265,12 @@ that proves it (`@HIMOA_HOME@/standards/testing.md` §2):
 - each new control can be reached and operated by keyboard or assistive input,
   and has its accessible name;
 - a validation error appears beside, and is associated with, its field.
+
+**A claim about another actor's outcome needs a check that reaches that
+actor** — one actor's successful action proves nothing about what the other
+experienced (`@HIMOA_HOME@/standards/evidence.md` §3). Each outcome
+the approved flow promises is checked at the cheapest layer that reaches it, or
+reported unverified.
 
 Updating a visual or snapshot baseline to make a check pass is manufacturing a
 pass unless the visual change was the requirement —

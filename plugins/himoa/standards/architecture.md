@@ -129,6 +129,17 @@ the store can no longer enforce, queries it can no longer index, per-entry
 state with nowhere to live, concurrent writers contending for one value. That
 is a shortcut, and the shape it departed from is the comparison it owes.
 
+**The concept comes before the shape.** A persisted record is modelled on the
+domain concept it represents, established from the requirement: what it belongs
+to, who owns it and who may retrieve it, what creates and ends it, and which
+kinds of content it admits. A record named for a content type rather than for
+what it belongs to — images of a conversation, where the requirement is files
+attached to a message — has not been given a concept yet, and any shape chosen
+for it is a guess. The cost of an extension the requirement makes
+foreseeable — another admitted type, another owner — is a property to compare
+between candidate shapes, never a reason to build that extension now (§3.5).
+Only the approved types and behaviours are implemented.
+
 **How established practice is determined**, strongest first:
 
 1. how this repository already solves the same class of problem — a

@@ -1383,6 +1383,46 @@ const NORMATIVE_ANCHORS = [
   // traceability, the skill's grounding rule against a plausible sequence, and
   // the stages that carry the flow into the plan, the tests and the consumer
   // handoff.
+  // 3.25.0. A request for a user-facing capability was read as its literal
+  // words: a chat built from "like Messenger and WhatsApp" sent and received
+  // text, and notifications, unread state and attachments entered only over
+  // repeated refinements. The rule lives once, in the user-interface skill's
+  // actor walk; design loads it, §4c stops counting it as added scope, the
+  // architecture standard models records on what they belong to, and the
+  // evidence table keeps one actor's success from standing for another's. The
+  // skill names no product: a feature checklist there would be the universal
+  // list this design refused. Only the durable statements are pinned.
+  {
+    file: 'skills/domain-user-interface/SKILL.md',
+    guarantee: 'the experience a request implies is part of the requirement: each affected actor walked, a reference read as workflow not look, missing infrastructure planned rather than a reason to omit, every omission visible, the request\'s own narrowing kept',
+    patterns: [/## 2b\. The experience the request implies/, /Walk the experience for each actor it materially affects/, /A reference sets expected behaviour, never the look/, /Infrastructure the\s+walk needs and the repository lacks is work to plan/, /Silence is not a disposition/, /The request's own narrowing wins/, /### The literal feature/, /A claim about another actor's outcome needs a check that reaches that\s+actor/],
+    forbid: [/whatsapp|messenger|slack|hubspot|mailchimp/i],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'design works the user-interface skill\'s §2b before drawing the smallest scope, and a Low change carries the actor outcome in its short approach without a plan',
+    patterns: [/domain-user-interface\/SKILL\.md` now and work its\s+§2b before the smallest scope is drawn/, /A Low change has no plan to carry it/, /A plan is never written only to hold the walk/],
+  },
+  {
+    file: 'standards/repository-evidence.md',
+    guarantee: 'what the request itself implies is the requirement, not scope a map added',
+    patterns: [/What the request itself implies is not added scope/],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'a persisted record is modelled on the concept it belongs to; a foreseeable extension is compared, never built',
+    patterns: [/The concept comes before the shape/, /never a reason to build that extension now/, /Only the approved types and behaviours are implemented/],
+  },
+  {
+    file: 'templates/plan.md',
+    guarantee: 'a non-goal that leaves out an expected part of the experience says what the person experiences without it',
+    patterns: [/says what that user experiences without it/],
+  },
+  {
+    file: 'standards/evidence.md',
+    guarantee: 'one actor\'s successful action proves nothing about the actor it was for',
+    patterns: [/One actor's action succeeded[^|]*\| That actor's request was accepted \| That the actor it was for was told, can find it, or can act on it/],
+  },
   // 3.24.0. The repository contract is AGENTS.md, else CLAUDE.md — himoa-doctor
   // always resolved it that way, but gate-validate named only AGENTS.md, so on a
   // host that does not auto-load CLAUDE.md a CLAUDE.md-only repository's

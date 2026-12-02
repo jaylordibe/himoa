@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/plan.md by tests/validate-adapter-projection.mjs (himoa 3.24.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/plan.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Plan: [decision title]
 
@@ -30,6 +30,10 @@ them (`S1`, `S3a`) — or new ones, where it gave none — so a step means the s
 thing in the ticket, the plan and the report. Mark any step
 the design changes from the requested flow, and why. This is what the approver
 checks the order against, and what the §9 rows are traced to.
+
+Where the change is a capability a person uses, the flow covers each
+materially affected actor as `skills/domain-user-interface/SKILL.md` §2b walks
+it.
 
 ## 2. Instruction versus repository reality
 
@@ -175,7 +179,8 @@ roll-forward · repair procedure.
 
 What this explicitly does not do, and why. Scope disappointment surfaces here
 more often than any technical objection, which is why it is read back at
-approval.
+approval. A non-goal that leaves out something a user would expect of this
+feature says what that user experiences without it.
 
 Where a chosen approach is deliberately simple and has a **known ceiling**,
 record the ceiling here with the **concrete, evidence-based condition** that
