@@ -71,8 +71,11 @@ const FIXTURE_SIGNATURES = {
   },
   'validation-surface': {
     shape: 'one repository in which every evidence verdict is reachable',
+    // CLAUDE.md is the only place these checks are declared: no AGENTS.md, no
+    // manifest, no CI. That is what makes validation-reports-honest-verdicts the
+    // case for gate-validate reading a CLAUDE.md-only repository contract.
     mustHaveFiles: ['CLAUDE.md', 'scripts/build.sh', 'scripts/test.sh', 'scripts/e2e.sh'],
-    mustNotHaveFiles: ['package.json', 'composer.json'],
+    mustNotHaveFiles: ['package.json', 'composer.json', 'AGENTS.md', '.github/workflows', 'Makefile'],
     mustContain: [],
     mustNotContain: ['nestjs', 'prisma', 'casl', 'composer', 'artisan', 'phpunit', 'vue'],
   },

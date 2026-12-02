@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/gate-validate/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.23.0).
+# GENERATED from plugins/himoa/skills/gate-validate/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.24.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "Performs read-only evidence validation for a reviewed change using the repository's own canonical commands and test topology, covering static gates, tests, data and migration safety, security and contract evidence, and runtime behaviour; returns exactly PASS, FAIL or BLOCKED with an evidence table. Never modifies anything to manufacture a pass."
 prompt = '''
@@ -28,7 +28,8 @@ The vocabulary for everything below is
 
 ## 1. Establish scope
 
-Read: the repository's `AGENTS.md` · the approved plan · the review report ·
+Read: the repository contract (`@HIMOA_HOME@/standards/repository-evidence.md`
+§6b) · the approved plan · the review report ·
 the current diff · the dependency manifest and its scripts · the test runner
 configuration · the CI workflow · any service or container definitions the
 tests depend on.
@@ -41,10 +42,12 @@ unavailable.
 
 Take them, in this order of authority:
 
-1. the repository's `AGENTS.md` canonical-commands section — the repository's
-   own statement of how it is verified. A row that is absent was deliberately
-   not declared: treat it as undiscovered here and fall through, never as a
-   gate that does not exist;
+1. the canonical-commands section of the repository contract — `AGENTS.md`, or
+   `AGENTS.md` when there is none (`@HIMOA_HOME@/standards/repository-evidence.md` §6b).
+   It is the repository's own statement of how it is verified: a check it
+   declares is required, and one that cannot run here is `BLOCKED`. A row that
+   is absent was deliberately not declared: treat it as undiscovered here and
+   fall through, never as a gate that does not exist;
 2. the dependency manifest's scripts;
 3. the CI workflow — the most reliable statement of what actually must pass.
 
@@ -56,7 +59,7 @@ When a command cannot be established, distinguish the two cases —
 
 - **`N/A`** — this repository genuinely has no such step. State what you
   searched: the dependency manifest, the scripts, the CI workflow, the
-  `AGENTS.md` command table. A repository with no linter is a normal
+  repository contract's command table. A repository with no linter is a normal
   repository, and an absent gate must not make `PASS` unreachable.
 - **`BLOCKED`** — the step exists but could not run here. That is a problem,
   and it prevents an overall `PASS`.

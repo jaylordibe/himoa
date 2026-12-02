@@ -16,7 +16,7 @@
 //
 // No dependencies. Run: node tests/validate-adapter-install.mjs
 
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, symlinkSync, lstatSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, symlinkSync, lstatSync, chmodSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -423,6 +423,198 @@ installAndAssert('codex', AWKWARD_HOME);
   const leftA = existsSync(join(geminiHome, 'agents')) ? readdirSync(join(geminiHome, 'agents')).filter((n) => n.startsWith('himoa-')).length : 0;
   check('gemini: uninstall removes subagents, commands and himoa home',
     leftA === 0 && !existsSync(join(geminiHome, 'himoa')) && !existsSync(join(geminiHome, 'commands/himoa')));
+}
+
+// --- Repository bootstrap: success is reported only after every write ------
+// Gemini wrote AGENTS.md, then failed to parse its settings file, said it had
+// left the settings untouched, and exited 0 with half a bootstrap. The shared
+// helper's prepend ran `write && mv` inside a list `set -e` does not stop, so a
+// failed write still printed "Prepended" and returned 0; and its temporary file
+// came from $TMPDIR, so the move was not atomic and AGENTS.md became mode 0600.
+{
+  const gbinRepo = join(pluginRoot, 'bin', 'himoa-gemini-install');
+  const realMv = spawnSync('bash', ['-c', 'command -v mv'], { encoding: 'utf8' }).stdout.trim();
+  // A PATH shim standing in for a failed rename: it fails when the destination
+  // ends with the given name, and is a plain `mv` otherwise. Test-only.
+  const mvShim = (failingName) => {
+    const d = freshHome('himoa-mvshim-');
+    writeFileSync(join(d, 'mv'), `#!/usr/bin/env bash\nfor last in "$@"; do :; done\ncase "$last" in *${failingName}) exit 1 ;; esac\nexec "${realMv}" "$@"\n`);
+    chmodSync(join(d, 'mv'), 0o755);
+    return d;
+  };
+  const runIn = (binary, args, repo, extraPath) => spawnSync(binary, args, {
+    cwd: repo, encoding: 'utf8',
+    env: { ...process.env, HOME: freshHome(), CODEX_HOME: '', GEMINI_HOME: '', ...(extraPath ? { PATH: `${extraPath}:${process.env.PATH}` } : {}) },
+  });
+  const outside = () => { const d = mkdtempSync(join(tmpdir(), "himoa-outside-")); tmpRoots.push(d); return d; };
+  const tree = (repo) => [...snapshot(repo).entries()].map(([p, c]) => `${p.slice(repo.length)}\n${c}`).sort().join('\n--\n');
+  const repoWith = (files) => {
+    const repo = outside();
+    for (const [rel, content] of Object.entries(files)) { mkdirSync(dirname(join(repo, rel)), { recursive: true }); writeFileSync(join(repo, rel), content); }
+    return repo;
+  };
+
+  for (const [label, content] of [
+    ['malformed JSON', '{ "theme": '],
+    ['two documents', '{"theme": "a"} {"theme": "b"}'],
+    ['an array', '["GEMINI.md"]'],
+    ['an empty file', ''],
+    ['a numeric context.fileName', '{"context": {"fileName": 7}}'],
+    ['a context that is a string', '{"context": "GEMINI.md"}'],
+    ['a context that is false', '{"context": false}'],
+    ['a fileName list holding a number', '{"context": {"fileName": ["GEMINI.md", 1]}}'],
+  ]) {
+    for (const agents of [null, '# Our repository\n']) {
+      const files = { '.gemini/settings.json': content };
+      if (agents) files['AGENTS.md'] = agents;
+      const repo = repoWith(files);
+      const before = tree(repo);
+      const r = runIn(gbinRepo, ['--repo'], repo);
+      const name = `gemini --repo with ${label} settings${agents ? ' and an existing AGENTS.md' : ''}`;
+      check(`${name}: refused (non-zero exit)`, r.status !== 0, `exit ${r.status}: ${r.stdout}${r.stderr}`);
+      check(`${name}: the repository is exactly as it was`, tree(repo) === before, tree(repo).slice(0, 300));
+      check(`${name}: no success is reported`, !/Created|Prepended|Ensured/.test(r.stdout), r.stdout);
+      check(`${name}: the refusal names the settings file`, `${r.stdout}${r.stderr}`.includes('.gemini/settings.json'), `${r.stdout}${r.stderr}`);
+    }
+  }
+
+  // Supported forms of context.fileName are kept: a string, and a list.
+  for (const [label, content, expected] of [
+    ['a string fileName', '{"theme": "keep", "context": {"fileName": "CONTEXT.md"}}', ['CONTEXT.md', 'AGENTS.md']],
+    ['a list fileName', '{"theme": "keep", "context": {"fileName": ["A.md"], "other": 1}}', ['A.md', 'AGENTS.md']],
+  ]) {
+    const repo = repoWith({ '.gemini/settings.json': content });
+    const r = runIn(gbinRepo, ['--repo'], repo);
+    let merged = {};
+    try { merged = JSON.parse(readFileSync(join(repo, '.gemini/settings.json'), 'utf8')); } catch { /* left empty */ }
+    check(`gemini --repo keeps ${label}`, r.status === 0 && merged.theme === 'keep' && JSON.stringify(merged.context.fileName) === JSON.stringify(expected), `${r.status} ${JSON.stringify(merged)}`);
+  }
+
+  // A dry run writes nothing, whatever the starting state.
+  for (const files of [{}, { 'AGENTS.md': '# Ours\n', '.gemini/settings.json': '{"theme": "x"}' }]) {
+    const repo = repoWith(files);
+    const before = tree(repo);
+    const r = runIn(gbinRepo, ['--repo', '--check'], repo);
+    check(`gemini --repo --check (${Object.keys(files).length ? 'existing files' : 'empty repository'}) exits 0 and writes nothing`, r.status === 0 && tree(repo) === before, `exit ${r.status}: ${r.stderr}`);
+  }
+
+  // Repeated bootstrap converges: the second run changes nothing.
+  {
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n', '.gemini/settings.json': '{"theme": "x"}' });
+    const first = runIn(gbinRepo, ['--repo'], repo);
+    const once = tree(repo);
+    const second = runIn(gbinRepo, ['--repo'], repo);
+    check('gemini --repo twice: both runs exit 0', first.status === 0 && second.status === 0, `${first.status}/${second.status} ${first.stderr}${second.stderr}`);
+    check('gemini --repo twice: the second run changes nothing', tree(repo) === once);
+    check('gemini --repo: existing AGENTS.md content preserved', readFileSync(join(repo, 'AGENTS.md'), 'utf8').endsWith('# Ours\n'));
+  }
+
+  // A failed rename of the settings file changes nothing at all.
+  {
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n', '.gemini/settings.json': '{"theme": "x"}' });
+    const before = tree(repo);
+    const r = runIn(gbinRepo, ['--repo'], repo, mvShim('settings.json'));
+    check('gemini --repo, settings rename fails: refused', r.status !== 0, `exit ${r.status}`);
+    check('gemini --repo, settings rename fails: nothing changed, no temporary file left', tree(repo) === before, tree(repo).slice(0, 300));
+    check('gemini --repo, settings rename fails: no success reported', !/Prepended|Ensured|Created/.test(r.stdout), r.stdout);
+  }
+
+  // A failed rename of AGENTS.md after the settings file was replaced is a
+  // partial state: it is named, and a plain retry completes it.
+  {
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n', '.gemini/settings.json': '{"theme": "x"}' });
+    const r = runIn(gbinRepo, ['--repo'], repo, mvShim('AGENTS.md'));
+    check('gemini --repo, AGENTS.md rename fails: refused', r.status !== 0, `exit ${r.status}`);
+    check('gemini --repo, AGENTS.md rename fails: the partial state is named', /partial/i.test(`${r.stdout}${r.stderr}`) && `${r.stdout}${r.stderr}`.includes('AGENTS.md'), `${r.stdout}${r.stderr}`);
+    check('gemini --repo, AGENTS.md rename fails: AGENTS.md unchanged, no temporary file left', readFileSync(join(repo, 'AGENTS.md'), 'utf8') === '# Ours\n' && !walk(repo).some((f) => f.includes('.himoa.')), walk(repo).join(', '));
+    const retry = runIn(gbinRepo, ['--repo'], repo);
+    const clean = repoWith({ 'AGENTS.md': '# Ours\n', '.gemini/settings.json': '{"theme": "x"}' });
+    runIn(gbinRepo, ['--repo'], clean);
+    check('gemini --repo, after a partial run: a retry exits 0 and matches a clean run', retry.status === 0 && tree(repo) === tree(clean), retry.stderr);
+  }
+
+  // The shared helper, through every caller: a failed write or rename is a
+  // failure, never "Prepended"; and the prepend keeps AGENTS.md's mode.
+  for (const [host, args] of [['codex', ['--repo']], ['cursor', ['--repo']], ['copilot', []], ['gemini', ['--repo']]]) {
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n' });
+    const r = runIn(bin(host), args, repo, mvShim('AGENTS.md'));
+    check(`bootstrap ${host}: a failed AGENTS.md rename is refused`, r.status !== 0, `exit ${r.status}: ${r.stdout}`);
+    check(`bootstrap ${host}: no success reported`, !/Prepended|Bootstrapped|Created \.\/AGENTS/.test(r.stdout), r.stdout);
+    check(`bootstrap ${host}: AGENTS.md unchanged, no temporary file left`, readFileSync(join(repo, 'AGENTS.md'), 'utf8') === '# Ours\n' && !walk(repo).some((f) => /himoa-agents|\.himoa\./.test(f)), walk(repo).join(', '));
+
+    const kept = repoWith({ 'AGENTS.md': '# Ours\n' });
+    chmodSync(join(kept, 'AGENTS.md'), 0o644);
+    const ok = runIn(bin(host), args, kept);
+    const mode = statSync(join(kept, 'AGENTS.md')).mode & 0o777;
+    check(`bootstrap ${host}: a prepend keeps AGENTS.md's mode`, ok.status === 0 && mode === 0o644, `exit ${ok.status}, mode ${mode.toString(8)}`);
+  }
+
+  // A new AGENTS.md takes the umask mode, as `>` would — not mktemp's 0600.
+  for (const [host, args] of [['codex', ['--repo']], ['gemini', ['--repo']]]) {
+    const repo = repoWith({});
+    const r = spawnSync('bash', ['-c', 'umask 022; exec "$0" "$@"', bin(host), ...args], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: freshHome() } });
+    const mode = existsSync(join(repo, 'AGENTS.md')) ? (statSync(join(repo, 'AGENTS.md')).mode & 0o777) : -1;
+    check(`bootstrap ${host}: a new AGENTS.md is 0644 under umask 022`, r.status === 0 && mode === 0o644, `exit ${r.status}, mode ${mode.toString(8)}`);
+  }
+
+  // A .gemini directory the run created is removed again when the run fails.
+  {
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n' });
+    const r = runIn(gbinRepo, ['--repo'], repo, mvShim('settings.json'));
+    check('gemini --repo, settings rename fails with no .gemini: the directory it made is removed', r.status !== 0 && !existsSync(join(repo, '.gemini')), `exit ${r.status}, .gemini ${existsSync(join(repo, '.gemini'))}`);
+  }
+
+  // A linked .gemini is refused before anything is written.
+  {
+    const repo = repoWith({});
+    const target = outside();
+    symlinkSync(target, join(repo, '.gemini'));
+    const r = runIn(gbinRepo, ['--repo'], repo);
+    check('gemini --repo refuses a linked .gemini, writing nothing anywhere', r.status !== 0 && readdirSync(target).length === 0 && !existsSync(join(repo, 'AGENTS.md')), `exit ${r.status}: ${r.stderr}`);
+  }
+
+  // Without jq nothing is written — this path used to write AGENTS.md and then
+  // print a snippet with exit 0. PATH is rebuilt from links to every command on
+  // it except jq, so the test does not depend on where jq is installed.
+  {
+    const noJq = freshHome('himoa-nojq-');
+    for (const dir of (process.env.PATH || '').split(':')) {
+      if (!dir || !existsSync(dir)) continue;
+      for (const entry of readdirSync(dir)) {
+        if (entry === 'jq' || existsSync(join(noJq, entry))) continue;
+        try { symlinkSync(join(dir, entry), join(noJq, entry)); } catch { /* a name already linked */ }
+      }
+    }
+    const repo = repoWith({ 'AGENTS.md': '# Ours\n' });
+    const before = tree(repo);
+    const r = spawnSync(gbinRepo, ['--repo'], { cwd: repo, encoding: 'utf8', env: { ...process.env, HOME: freshHome(), PATH: noJq } });
+    check('gemini --repo without jq: refused, the repository exactly as it was', r.status !== 0 && tree(repo) === before && !existsSync(join(repo, '.gemini')) && /jq/.test(r.stderr), `exit ${r.status}: ${r.stderr}`);
+  }
+
+  // A read-only AGENTS.md is refused by name through every caller.
+  if (typeof process.getuid === 'function' && process.getuid() === 0) console.log('SKIP  bootstrap: read-only and unwritable cases (root ignores file modes)');
+  if (typeof process.getuid !== 'function' || process.getuid() !== 0) {
+    for (const [host, args] of [['codex', ['--repo']], ['gemini', ['--repo']]]) {
+      const repo = repoWith({ 'AGENTS.md': '# Ours\n' });
+      chmodSync(join(repo, 'AGENTS.md'), 0o444);
+      const before = tree(repo);
+      const r = runIn(bin(host), args, repo);
+      check(`bootstrap ${host}: a read-only AGENTS.md is refused by name`, r.status !== 0 && /read-only/.test(r.stderr), `exit ${r.status}: ${r.stderr}`);
+      check(`bootstrap ${host}: a read-only AGENTS.md leaves the repository as it was`, tree(repo) === before, tree(repo).slice(0, 300));
+    }
+  }
+
+  // A repository directory that cannot be written: nothing claimed. Skipped as
+  // root, where permissions do not stop a write.
+  if (typeof process.getuid !== 'function' || process.getuid() !== 0) {
+    for (const [host, args] of [['codex', ['--repo']], ['gemini', ['--repo']]]) {
+      const repo = repoWith({});
+      chmodSync(repo, 0o555);
+      const r = runIn(bin(host), args, repo);
+      chmodSync(repo, 0o755);
+      check(`bootstrap ${host}: an unwritable repository is refused, nothing claimed`, r.status !== 0 && !/Created|Ensured|Prepended/.test(r.stdout), `exit ${r.status}: ${r.stdout}`);
+    }
+  }
 }
 
 // --- Adapter doctors assert their own exit codes ---------------------------

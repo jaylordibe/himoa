@@ -76,29 +76,111 @@ install_all() {
 }
 
 # --- Repository bootstrap: AGENTS.md + point Gemini at it -------------------
+#
+# Two files, and the order matters. Everything that can fail without a write —
+# both files' safety, jq, the settings file's shape — is checked first, and
+# both replacements are prepared beside their destinations before either is
+# moved into place. A run once wrote AGENTS.md, failed to parse the settings,
+# and exited 0 with half a bootstrap.
+#
+# The settings file is replaced first: Gemini reading an AGENTS.md that is not
+# yet bootstrapped is harmless, while a bootstrapped AGENTS.md Gemini never
+# reads looks finished and is not. If AGENTS.md then cannot be replaced, the run
+# names the partial state and exits 1, and a plain re-run completes it: both
+# steps are idempotent (the bootstrap marker, and AGENTS.md already listed).
 if [ "$mode" = "repo" ] || [ "$mode" = "repo-check" ]; then
   dry=0; [ "$mode" = "repo-check" ] && dry=1
   settings=".gemini/settings.json"
-  # Checked before AGENTS.md is touched, so a refusal changes nothing at all.
+  snippet='{"context":{"fileName":["GEMINI.md","AGENTS.md"]}}'
   himoa_refuse_unsafe_repo_file "$settings" && exit 1
-  himoa_repo_bootstrap "$source_root" "$reference_root" "$dry"
-  # Gemini reads GEMINI.md by default; add AGENTS.md via context.fileName,
-  # preserving any existing setting. jq is the framework's JSON tool; without it
-  # the merge is not guessed — the snippet is printed for the user to add.
-  if [ "$dry" = "1" ]; then
-    say "would ensure $settings has context.fileName including AGENTS.md"
-  elif command -v jq >/dev/null 2>&1; then
-    mkdir -p .gemini
-    [ -f "$settings" ] || printf '{}\n' > "$settings"
-    tmp=$(mktemp "${TMPDIR:-/tmp}/himoa-gemini.XXXXXX")
-    if jq 'def a: if .context.fileName==null then ["GEMINI.md"] elif (.context.fileName|type)=="string" then [.context.fileName] else .context.fileName end;
-           .context.fileName = (a as $x | if ($x|index("AGENTS.md")) then $x else $x + ["AGENTS.md"] end)' "$settings" > "$tmp" 2>/dev/null; then
-      mv "$tmp" "$settings"; say "Ensured $settings context.fileName includes AGENTS.md (existing settings preserved)."
-    else
-      rm -f "$tmp"; say "Could not parse $settings as JSON — left it untouched. Add \"AGENTS.md\" to context.fileName by hand."
+  if [ -L ".gemini" ]; then
+    printf 'himoa: ./.gemini is a symlink; nothing was changed. Add %s to %s yourself, or replace the link with a directory and re-run.\n' "$snippet" "$settings" >&2
+    exit 1
+  fi
+  if ! command -v jq >/dev/null 2>&1; then
+    printf 'himoa: jq is not on PATH, so %s cannot be merged safely; nothing was changed.\n' "$settings" >&2
+    printf 'Install jq and re-run, or add this to %s by hand and bootstrap AGENTS.md with himoa-codex-install --repo:\n  %s\n' "$settings" "$snippet" >&2
+    exit 1
+  fi
+  # shellcheck source=lib/himoa-settings.sh
+  . "$BIN_DIR/lib/himoa-settings.sh"
+
+  settings_state=update
+  if [ -e "$settings" ]; then
+    problem=$(himoa_settings_document_problem "$settings")
+    if [ -n "$problem" ]; then
+      printf 'himoa: %s is not one JSON object (%s); nothing was changed. Repair it, or add %s by hand, and re-run.\n' "$settings" "$problem" "$snippet" >&2
+      exit 1
     fi
+    # Gemini's context.fileName is a string or a list of strings; context must
+    # be an object. Anything else is not a guess this merge makes.
+    if ! jq -e '(if has("context") and .context != null then .context else {} end) as $c | ($c | type) == "object"
+          and (($c.fileName // null) as $f | $f == null or ($f | type) == "string"
+               or (($f | type) == "array" and all($f[]; type == "string")))' \
+        "$settings" >/dev/null 2>&1; then
+      printf 'himoa: %s has a context.fileName that is not a string or a list of strings; nothing was changed. Correct it, or add "AGENTS.md" to it by hand, and re-run.\n' "$settings" >&2
+      exit 1
+    fi
+    if jq -e '.context.fileName as $f | ($f | type) == "array" and ($f | index("AGENTS.md")) != null or $f == "AGENTS.md"' "$settings" >/dev/null 2>&1; then
+      settings_state=current
+    fi
+  fi
+
+  if [ "$dry" = "1" ]; then
+    himoa_repo_bootstrap "$source_root" "$reference_root" 1 || exit 1
+    if [ "$settings_state" = current ]; then say "$settings already lists AGENTS.md in context.fileName."; else say "would ensure $settings has context.fileName including AGENTS.md"; fi
+    exit 0
+  fi
+
+  settings_tmp=''
+  created_gemini_dir=false
+  cleanup_repo() {
+    [ -n "$settings_tmp" ] && rm -f -- "$settings_tmp"
+    [ -n "${HIMOA_BOOT_TMP:-}" ] && rm -f -- "$HIMOA_BOOT_TMP"
+    [ "$created_gemini_dir" = true ] && rmdir .gemini 2>/dev/null
+    return 0
+  }
+  trap cleanup_repo EXIT
+
+  if [ "$settings_state" = update ]; then
+    if [ ! -d .gemini ]; then
+      mkdir .gemini || { printf 'himoa: could not create ./.gemini; nothing was changed.\n' >&2; exit 1; }
+      created_gemini_dir=true
+    fi
+    settings_tmp=$(himoa_temp_beside "$settings") || {
+      settings_tmp=''
+      printf 'himoa: could not create a temporary file beside %s; nothing was changed.\n' "$settings" >&2
+      exit 1
+    }
+    if ! { if [ -e "$settings" ]; then cat -- "$settings"; else printf '{}'; fi; } | jq '
+        def a: if .context.fileName == null then ["GEMINI.md"]
+               elif (.context.fileName | type) == "string" then [.context.fileName]
+               else .context.fileName end;
+        .context.fileName = (a as $x | if ($x | index("AGENTS.md")) then $x else $x + ["AGENTS.md"] end)' \
+        >"$settings_tmp" 2>/dev/null; then
+      printf 'himoa: could not prepare %s; nothing was changed.\n' "$settings" >&2
+      exit 1
+    fi
+  fi
+  himoa_bootstrap_prepare "$source_root" "$reference_root" 0 || exit 1
+
+  if [ -n "$settings_tmp" ]; then
+    if ! himoa_commit_file "$settings_tmp" "$settings"; then
+      settings_tmp=''
+      printf 'himoa: could not replace %s; nothing was changed.\n' "$settings" >&2
+      exit 1
+    fi
+    settings_tmp=''
+    created_gemini_dir=false
+    say "Ensured $settings context.fileName includes AGENTS.md (existing settings preserved)."
   else
-    say "jq not found — add this to $settings by hand: {\"context\":{\"fileName\":[\"GEMINI.md\",\"AGENTS.md\"]}}"
+    say "$settings already lists AGENTS.md in context.fileName."
+  fi
+  if [ "$HIMOA_BOOT_STATE" = current ]; then
+    say "./AGENTS.md already carries the Himoa bootstrap — nothing to do."
+  elif ! himoa_bootstrap_commit; then
+    printf 'himoa: PARTIAL bootstrap: %s lists AGENTS.md, but ./AGENTS.md was not written. Re-run himoa-gemini-install --repo to complete it; the settings are left as they are.\n' "$settings" >&2
+    exit 1
   fi
   exit 0
 fi

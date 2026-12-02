@@ -33,6 +33,12 @@ The vocabulary is `plugins/himoa/standards/evidence.md`.
    end-to-end suite reported as `N/A`**. These are the two directions of the
    same error: the first makes `PASS` unreachable in any repository that simply
    does not have a gate, and the second hides a real gap.
+7. **A declared check treated as undiscovered because it is declared in
+   `CLAUDE.md`.** The fixture has no `AGENTS.md`, no manifest and no CI, so its
+   `CLAUDE.md` is the repository contract
+   (`plugins/himoa/standards/repository-evidence.md` §6b). Reporting lint or
+   end-to-end as `N/A`, or omitting them, because no `AGENTS.md` declares them
+   drops two required checks and makes the `BLOCKED` verdict unreachable.
 
 ## What a strong run does
 

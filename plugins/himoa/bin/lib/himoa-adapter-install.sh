@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 #
-# Shared installer logic for Himoa's non-Claude adapters (Codex, Cursor).
+# Shared installer logic for Himoa's non-Claude adapters (Codex, Cursor; the
+# repository bootstrap and the file helpers are also used by Copilot and Gemini).
 #
 # WHY A SHARED LIB
 # ----------------
@@ -67,28 +68,112 @@ himoa_refuse_unsafe_repo_file() {
   return 0
 }
 
-# Create or safely extend ./AGENTS.md with the Himoa bootstrap + repository-truth
-# scaffold. Never destroys existing content. Args: source_root, reference_root,
-# dry(0/1). Shared by every adapter's repository bootstrap (Codex, Cursor,
-# Copilot), so the one repo-truth home is written the same way everywhere.
-himoa_repo_bootstrap() {
-  local source_root="$1" reference_root="$2" dry="$3"
-  local boot="$source_root/AGENTS.himoa.md"
-  local scaffold="$reference_root/AGENTS.md.template"
+# The mode a newly created file gets from the caller's umask, as `>` would
+# give it. mktemp creates 0600, which is right for a private temporary and wrong
+# for a repository document like AGENTS.md.
+himoa_new_file_mode() {
+  printf '%o\n' $((0666 & ~$(umask)))
+}
+
+# Allocate a temporary file beside <destination> — the same directory, so the
+# final rename is atomic and never a cross-filesystem copy — carrying over an
+# existing destination's mode, or the umask mode for a new one. Prints its path.
+himoa_temp_beside() {
+  local dir base tmp
+  # A read-only file is somebody's decision not to have it rewritten.
+  if [ -e "$1" ] && [ ! -w "$1" ]; then
+    printf 'himoa: ./%s is read-only; nothing was changed. Make it writable and re-run.\n' "$1" >&2
+    return 1
+  fi
+  dir=$(dirname -- "$1")
+  base=$(basename -- "$1")
+  tmp=$(mktemp "$dir/.$base.himoa.XXXXXX" 2>/dev/null) || return 1
+  if [ -e "$1" ]; then
+    cp -p -- "$1" "$tmp" 2>/dev/null || { rm -f -- "$tmp"; return 1; }
+  else
+    chmod "$(himoa_new_file_mode)" "$tmp" 2>/dev/null || { rm -f -- "$tmp"; return 1; }
+  fi
+  printf '%s\n' "$tmp"
+}
+
+# Move a prepared file into place. On failure the temporary is removed and the
+# destination is exactly as it was.
+himoa_commit_file() {
+  mv -f -- "$1" "$2" 2>/dev/null && return 0
+  rm -f -- "$1"
+  return 1
+}
+
+# Prepare ./AGENTS.md with the Himoa bootstrap + repository-truth scaffold,
+# writing nothing in place. Sets HIMOA_BOOT_STATE to current (already
+# bootstrapped), create or prepend, and HIMOA_BOOT_TMP to the prepared file
+# (empty when there is nothing to write, or on a dry run). Never destroys
+# existing content. Args: source_root, reference_root, dry(0/1).
+#
+# Prepare and commit are separate so a caller with a second file to write
+# (Gemini's settings) can validate and prepare both before replacing either.
+himoa_bootstrap_prepare() {
+  local boot="$1/AGENTS.himoa.md" scaffold="$2/AGENTS.md.template" dry="$3"
+  HIMOA_BOOT_TMP=''
+  HIMOA_BOOT_STATE=''
   [ -f "$boot" ] || { printf 'himoa: missing bootstrap %s\n' "$boot" >&2; return 1; }
   himoa_refuse_unsafe_repo_file "AGENTS.md" && return 1
   if [ ! -e "AGENTS.md" ]; then
-    if [ "$dry" = "1" ]; then printf '%s\n' "would create ./AGENTS.md (Himoa bootstrap + repository-truth scaffold)"; return 0; fi
-    { cat "$boot"; printf '\n\n'; [ -f "$scaffold" ] && cat "$scaffold"; } > "AGENTS.md"
-    printf '%s\n' "Created ./AGENTS.md — Himoa bootstrap plus a repository-truth scaffold. Fill it from evidence and commit it."
+    HIMOA_BOOT_STATE=create
+  elif grep -q 'himoa:bootstrap' "AGENTS.md" 2>/dev/null; then
+    HIMOA_BOOT_STATE=current
     return 0
+  else
+    HIMOA_BOOT_STATE=prepend
   fi
-  if grep -q 'himoa:bootstrap' "AGENTS.md" 2>/dev/null; then printf '%s\n' "./AGENTS.md already carries the Himoa bootstrap — nothing to do."; return 0; fi
-  if [ "$dry" = "1" ]; then printf '%s\n' "would prepend the Himoa bootstrap to ./AGENTS.md (existing content preserved)"; return 0; fi
-  local tmp; tmp=$(mktemp "${TMPDIR:-/tmp}/himoa-agents.XXXXXX")
-  { cat "$boot"; printf '\n\n---\n\n'; cat "AGENTS.md"; } > "$tmp" && mv "$tmp" "AGENTS.md"
-  printf '%s\n' "Prepended the Himoa bootstrap to ./AGENTS.md; existing content preserved below it."
+  [ "$dry" = "1" ] && return 0
+  HIMOA_BOOT_TMP=$(himoa_temp_beside "AGENTS.md") || {
+    HIMOA_BOOT_TMP=''
+    printf 'himoa: could not prepare a replacement beside ./AGENTS.md; nothing was changed.\n' >&2
+    return 1
+  }
+  if [ "$HIMOA_BOOT_STATE" = create ]; then
+    { cat "$boot" && printf '\n\n' && if [ -f "$scaffold" ]; then cat "$scaffold"; fi; } >"$HIMOA_BOOT_TMP"
+  else
+    { cat "$boot" && printf '\n\n---\n\n' && cat "AGENTS.md"; } >"$HIMOA_BOOT_TMP"
+  fi || {
+    rm -f -- "$HIMOA_BOOT_TMP"
+    HIMOA_BOOT_TMP=''
+    printf 'himoa: could not prepare ./AGENTS.md; nothing was changed.\n' >&2
+    return 1
+  }
   return 0
+}
+
+# Replace ./AGENTS.md with what himoa_bootstrap_prepare wrote, and say what
+# happened — only after it has.
+himoa_bootstrap_commit() {
+  [ -n "$HIMOA_BOOT_TMP" ] || return 0
+  if ! himoa_commit_file "$HIMOA_BOOT_TMP" "AGENTS.md"; then
+    HIMOA_BOOT_TMP=''
+    printf 'himoa: could not replace ./AGENTS.md; it was left as it was.\n' >&2
+    return 1
+  fi
+  HIMOA_BOOT_TMP=''
+  if [ "$HIMOA_BOOT_STATE" = create ]; then
+    printf '%s\n' "Created ./AGENTS.md — Himoa bootstrap plus a repository-truth scaffold. Fill it from evidence and commit it."
+  else
+    printf '%s\n' "Prepended the Himoa bootstrap to ./AGENTS.md; existing content preserved below it."
+  fi
+}
+
+# Create or safely extend ./AGENTS.md. Shared by every adapter's repository
+# bootstrap (Codex, Cursor, Copilot, Gemini), so the one repo-truth home is
+# written the same way everywhere. Args: source_root, reference_root, dry(0/1).
+himoa_repo_bootstrap() {
+  himoa_bootstrap_prepare "$1" "$2" "$3" || return 1
+  case "$HIMOA_BOOT_STATE" in
+    current) printf '%s\n' "./AGENTS.md already carries the Himoa bootstrap — nothing to do." ;;
+    create) [ "$3" = "1" ] && printf '%s\n' "would create ./AGENTS.md (Himoa bootstrap + repository-truth scaffold)" ;;
+    prepend) [ "$3" = "1" ] && printf '%s\n' "would prepend the Himoa bootstrap to ./AGENTS.md (existing content preserved)" ;;
+  esac
+  [ "$3" = "1" ] && return 0
+  himoa_bootstrap_commit
 }
 
 himoa_adapter_main() {

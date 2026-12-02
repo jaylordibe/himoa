@@ -313,6 +313,19 @@ leave the next reader with the same trap.
 The fix is an edit in place that makes the document true, not a correction
 appended beneath it — `${CLAUDE_PLUGIN_ROOT}/standards/coding.md` §9.
 
+## 6b. Which file is the repository contract
+
+`AGENTS.md` when the repository has one; otherwise its
+`CLAUDE.md`. A repository whose contract predates `AGENTS.md` keeps it in
+`CLAUDE.md`, and it is read the same way — its canonical commands, high-risk
+paths and consumers are as authoritative as they would be in `AGENTS.md`. A
+`CLAUDE.md` that only imports `AGENTS.md` is not a second contract, and an
+`AGENTS.md` holding only the Himoa bootstrap and an unfilled scaffold is not
+yet the contract while `CLAUDE.md` still carries it — read `CLAUDE.md` until
+the content moves. Every reference in this framework to the repository's
+`AGENTS.md` means this file. A host that does not load `CLAUDE.md` on its own
+does not change which file it is: read it.
+
 ## 7. What belongs in `AGENTS.md`
 
 `AGENTS.md` is loaded into every agent's context on every request, so every

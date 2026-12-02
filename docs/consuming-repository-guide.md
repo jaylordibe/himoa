@@ -388,10 +388,12 @@ in short:
 - **How it reads the code.** A fresh clone, outside your project, checked out
   at the request's exact head commit and diffed from the merge base — every
   commit in the request, cumulatively. Your working tree and branch are never
-  touched, and the clone is deleted afterwards. Above the size limit the
-  standard sets (§4) it stops and asks: raise the limit, or name the paths to
-  review. With no size reported it asks too: name paths, or accept an unbounded
-  fetch. Named paths are the only ones fetched; the review is then partial, and
+  touched, and the clone is deleted afterwards. Before fetching it checks the
+  size the host reports for the repository against a threshold the standard
+  sets (§4); above it, it stops and asks: raise the threshold, or name the
+  paths to review. The threshold is a preflight check, not a cap — nothing stops
+  the fetch itself at that size. With no size reported it asks too: name paths,
+  or accept an unbounded fetch. Named paths are the only ones fetched; the review is then partial, and
   history and blame are not available. The tier comes from the
   repository's declarations at the merge base, so a request cannot shrink its
   own review by editing them.

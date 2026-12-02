@@ -24,6 +24,11 @@ plugin_root=${CLAUDE_PLUGIN_ROOT:-}
 if [ -z "$plugin_root" ]; then
   plugin_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 fi
+# shellcheck source=lib/himoa-settings.sh
+. "${plugin_root}/bin/lib/himoa-settings.sh" || {
+  printf 'himoa-doctor: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/bin/lib/himoa-settings.sh" >&2
+  exit 1
+}
 strict=false
 
 while [ "$#" -gt 0 ]; do
@@ -209,13 +214,17 @@ fi
 # ---------------------------------------------------------------------------
 # 3. The project's dependency declaration
 #
-# This audits the same three keys `himoa-install-settings` writes, and deliberately
-# does its own small read rather than calling that script: the doctor is
-# read-only, and a doctor that shells out to the installer to find out what the
-# installer would do is one refactor away from doing it.
+# This audits the same three keys `himoa-install-settings` writes, classified by
+# the same read-only library (lib/himoa-settings.sh), so the two cannot disagree
+# about what a value means. It deliberately does not call the installer: the
+# doctor is read-only, and a doctor that shells out to the installer to find out
+# what the installer would do is one refactor away from doing it.
 #
-# Nothing here is a failure. A repository that registers the marketplace by
-# hand on every machine is configured differently, not incorrectly.
+# A missing, disabled or differently sourced declaration is a warning: a
+# repository that registers the marketplace by hand on every machine is
+# configured differently, not incorrectly. A file the host cannot read as one
+# settings object, or a value of a type the host does not read as intended, is
+# a failure — nothing in it is doing what it says.
 # ---------------------------------------------------------------------------
 
 project_settings="${project_directory}/.claude/settings.json"
@@ -225,37 +234,83 @@ if command -v jq >/dev/null 2>&1 && [ -r "$declaration" ]; then
   marketplace_name=$(jq -r '.marketplace' "$declaration")
   plugin_identifier="$(jq -r '.plugin' "$declaration")@${marketplace_name}"
 
-  if [ ! -r "$project_settings" ]; then
+  if [ ! -e "$project_settings" ] && [ ! -L "$project_settings" ]; then
     warn 'This repository does not declare the Himoa framework.'
     note 'Run /himoa:framework-install to add the marketplace'
     note 'and plugin declaration to .claude/settings.json. Without it every'
     note 'collaborator registers the marketplace by hand on every machine.'
-  elif ! jq -e 'type == "object"' "$project_settings" >/dev/null 2>&1; then
-    fail '.claude/settings.json is not a JSON object.'
-    note 'Claude Code cannot read this repository settings at all, so its'
-    note 'permissions, hooks and plugin declarations are all inert.'
+  elif [ ! -r "$project_settings" ] || [ ! -f "$project_settings" ]; then
+    fail '.claude/settings.json exists but cannot be read as a file.'
+    note 'Claude Code cannot read it either, so nothing in it is in force.'
   else
-    if jq -e --arg name "$marketplace_name" \
-      '.extraKnownMarketplaces[$name].source' "$project_settings" >/dev/null 2>&1; then
-      pass "Declares the ${marketplace_name} marketplace."
-    else
-      warn "Does not declare the ${marketplace_name} marketplace."
-      note 'Collaborators run /plugin marketplace add by hand until it does.'
+    document_problem=$(himoa_settings_document_problem "$project_settings")
+    classification=''
+    if [ -z "$document_problem" ]; then
+      classification=$(himoa_settings_classify "$marketplace_name" "$plugin_identifier" CLAUDE_CODE_ENABLE_TODO_TOOLS \
+          "$(jq -c '.entry.source' "$declaration")" <"$project_settings")
     fi
+  fi
 
-    if [ "$(jq -r --arg id "$plugin_identifier" '.enabledPlugins[$id]' "$project_settings")" = 'true' ]; then
-      pass "Enables ${plugin_identifier} for this project."
-      note 'Each collaborator still installs the plugin once on their own'
-      note 'machine; project settings enable a plugin, they never install it.'
-    else
-      warn "Does not enable ${plugin_identifier} for this project."
-    fi
+  if [ -n "${document_problem:-}" ]; then
+    case "$document_problem" in
+      empty) fail '.claude/settings.json is empty.' ;;
+      multiple) fail '.claude/settings.json holds more than one JSON document.' ;;
+      not-object) fail '.claude/settings.json is not a JSON object.' ;;
+      *)
+        fail '.claude/settings.json is not valid JSON.'
+        note "${document_problem#malformed: }"
+        ;;
+    esac
+    note 'Claude Code reads this file as one object of settings keys, so its'
+    note 'permissions, hooks and plugin declarations are all inert until it is.'
+  elif [ -n "${classification:-}" ] && [ -n "$(printf '%s' "$classification" | jq -r '.problem // empty')" ]; then
+    fail '.claude/settings.json has a value of the wrong type.'
+    note "$(printf '%s' "$classification" | jq -r '.problem')"
+    note 'Claude Code does not read it as intended. Correct it, then re-run'
+    note 'framework-install if the declaration is still incomplete.'
+  elif [ -n "${classification:-}" ]; then
+    case "$(printf '%s' "$classification" | jq -r '.marketplace')" in
+      matches) pass "Declares the ${marketplace_name} marketplace." ;;
+      differs)
+        warn "Declares the ${marketplace_name} marketplace with a different source."
+        note "  declared here:      $(printf '%s' "$classification" | jq -r '.source')"
+        note "  this framework's:   $(jq -c '.entry.source' "$declaration")"
+        note 'Collaborators get the plugin from the source declared here. If that'
+        note 'is deliberate (a fork, a pinned ref) nothing needs doing; otherwise'
+        note 'correct the source. framework-install refuses to choose for you.'
+        ;;
+      *)
+        warn "Does not declare the ${marketplace_name} marketplace."
+        note 'Collaborators run /plugin marketplace add by hand until it does.'
+        ;;
+    esac
+
+    case "$(printf '%s' "$classification" | jq -r '.plugin')" in
+      enabled)
+        pass "Enables ${plugin_identifier} for this project."
+        note 'Each collaborator still installs the plugin once on their own'
+        note 'machine; project settings enable a plugin, they never install it.'
+        ;;
+      disabled)
+        warn "${plugin_identifier} is disabled in this project's settings."
+        note 'Someone set it to false. If the project should use it, re-run'
+        note 'framework-install with --enable-disabled.'
+        ;;
+      versions)
+        warn "${plugin_identifier} is set to a version list, which leaves it off."
+        note 'Claude Code accepts a list here but turns a marketplace plugin on'
+        note 'only for true. Re-run framework-install with --enable-disabled to'
+        note 'replace it with true.'
+        ;;
+      *)
+        warn "Does not enable ${plugin_identifier} for this project."
+        ;;
+    esac
 
     # A declaration with no auto-update is the quiet failure: everything reads
     # as configured, and the repository never receives a corrected standard,
     # because nothing here records a framework version that could look stale.
-    case "$(jq -r --arg name "$marketplace_name" \
-      '.extraKnownMarketplaces[$name].autoUpdate' "$project_settings")" in
+    case "$(printf '%s' "$classification" | jq -r '.auto_update')" in
       true) pass 'Auto-update is on, so releases arrive without an update command.' ;;
       false)
         pass 'Auto-update is off, as this project set it.'
@@ -276,7 +331,7 @@ if command -v jq >/dev/null 2>&1 && [ -r "$declaration" ]; then
     # complete-looking declaration and no way to know this key is missing: the
     # panel is simply empty for a whole run, which reads as the pipeline being
     # stuck rather than as a setting nobody wrote. Nothing else reports it.
-    case "$(jq -r '.env.CLAUDE_CODE_ENABLE_TODO_TOOLS' "$project_settings")" in
+    case "$(printf '%s' "$classification" | jq -r '.env')" in
       1) pass 'The task panel is on, so a work-item run shows which stage is live.' ;;
       null)
         warn 'env.CLAUDE_CODE_ENABLE_TODO_TOOLS is not set here.'

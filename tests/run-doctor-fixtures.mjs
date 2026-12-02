@@ -283,6 +283,81 @@ const CASES = [
     exit: 0,
     mustNotReport: ['FAIL'],
   },
+  // ── The same classes the installer acts on — lib/himoa-settings.sh ─────
+  // The doctor once counted any `source` as declared and only `true` as
+  // enabled, so a conflicting source passed and a version list read as absent.
+  {
+    name: 'a conflicting marketplace source is named, not counted as declared',
+    build: {
+      'CLAUDE.md': HEALTHY_CLAUDE_MD,
+      '.claude/settings.json': {
+        extraKnownMarketplaces: { [MARKETPLACE]: { source: { source: 'github', repo: 'someone-else/fork' }, autoUpdate: true } },
+        enabledPlugins: { [PLUGIN_ID]: true },
+      },
+    },
+    exit: 0,
+    mustReport: [`WARN  Declares the ${MARKETPLACE} marketplace with a different source.`, 'someone-else/fork'],
+    mustNotReport: [`PASS  Declares the ${MARKETPLACE} marketplace.`],
+  },
+  {
+    name: 'an explicit false is reported as a project decision',
+    build: {
+      'CLAUDE.md': HEALTHY_CLAUDE_MD,
+      '.claude/settings.json': { extraKnownMarketplaces: { [MARKETPLACE]: DECLARATION.entry }, enabledPlugins: { [PLUGIN_ID]: false } },
+    },
+    exit: 0,
+    mustReport: [`WARN  ${PLUGIN_ID} is disabled in this project's settings.`, '--enable-disabled'],
+    mustNotReport: ['FAIL', `PASS  Enables ${PLUGIN_ID}`],
+  },
+  {
+    name: 'a version list is reported as accepted by the host but off',
+    build: {
+      'CLAUDE.md': HEALTHY_CLAUDE_MD,
+      '.claude/settings.json': { extraKnownMarketplaces: { [MARKETPLACE]: DECLARATION.entry }, enabledPlugins: { [PLUGIN_ID]: ['^3.0.0'] } },
+    },
+    exit: 0,
+    mustReport: [`WARN  ${PLUGIN_ID} is set to a version list, which leaves it off.`],
+    mustNotReport: ['FAIL', `PASS  Enables ${PLUGIN_ID}`, `WARN  Does not enable ${PLUGIN_ID}`],
+  },
+  {
+    name: 'a string "true" is invalid, not enabled and not absent',
+    build: {
+      'CLAUDE.md': HEALTHY_CLAUDE_MD,
+      '.claude/settings.json': { extraKnownMarketplaces: { [MARKETPLACE]: DECLARATION.entry }, enabledPlugins: { [PLUGIN_ID]: 'true' } },
+    },
+    exit: 1,
+    mustReport: ['FAIL  .claude/settings.json has a value of the wrong type.', `enabledPlugins["${PLUGIN_ID}"] is "true"`],
+    mustNotReport: [`PASS  Enables ${PLUGIN_ID}`],
+  },
+  {
+    name: 'a marketplace source that is not an object is invalid',
+    build: {
+      'CLAUDE.md': HEALTHY_CLAUDE_MD,
+      '.claude/settings.json': { extraKnownMarketplaces: { [MARKETPLACE]: { source: 'github:jaylordibe/himoa' } } },
+    },
+    exit: 1,
+    mustReport: ['FAIL  .claude/settings.json has a value of the wrong type.'],
+    mustNotReport: [`PASS  Declares the ${MARKETPLACE} marketplace.`],
+  },
+  {
+    name: 'an empty settings file is a failure',
+    build: { 'CLAUDE.md': HEALTHY_CLAUDE_MD, '.claude/settings.json': '' },
+    exit: 1,
+    mustReport: ['FAIL  .claude/settings.json is empty.'],
+  },
+  {
+    name: 'a settings file holding two documents is a failure',
+    build: { 'CLAUDE.md': HEALTHY_CLAUDE_MD, '.claude/settings.json': '{"enabledPlugins": {}} {"env": {}}' },
+    exit: 1,
+    mustReport: ['FAIL  .claude/settings.json holds more than one JSON document.'],
+    mustNotReport: ['PASS  Declares', 'PASS  Enables'],
+  },
+  {
+    name: 'a settings file that does not parse is a failure',
+    build: { 'CLAUDE.md': HEALTHY_CLAUDE_MD, '.claude/settings.json': '{ "permissions": ' },
+    exit: 1,
+    mustReport: ['FAIL  .claude/settings.json is not valid JSON.'],
+  },
   {
     name: 'a directory that does not exist fails rather than passing vacuously',
     path: join(tmpdir(), 'himoa-doctor-definitely-not-here'),

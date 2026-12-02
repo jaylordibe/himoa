@@ -12,6 +12,109 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 3.24.0 — 2026-12-02
+
+**Installer and audit corrections, plus two wording corrections in shipped
+standards. `himoa-install-settings` now refuses a settings file that is not
+exactly one JSON object, a symlinked or non-regular destination, and a version
+list for the plugin, which Claude Code accepts but leaves off. It writes through
+a private same-directory temporary file, keeps the file's permissions, and
+detects an edit made during the run. `himoa-doctor` classifies the declaration
+the same way. The Gemini bootstrap and the shared AGENTS.md bootstrap report
+success only after their writes succeed. `gate-validate` reads canonical
+commands from `CLAUDE.md` when there is no `AGENTS.md`. Hosted review calls its
+size check what it is: a preflight threshold, not a transfer cap. Runs that
+used to exit 0 over a broken state now stop with the repair to make — MINOR,
+following 3.20.0. No consumer action unless an installer now names something to
+fix — including a read-only settings file or AGENTS.md, which is now refused
+rather than replaced.**
+
+### Changed workflow
+- **`himoa-install-settings` reads one snapshot and refuses what is not one
+  settings object.** An empty file, a stream such as `{} {}` (previously
+  rewritten as two documents with exit 0), and malformed or non-object JSON are
+  refused, and the file is left byte for byte. A symlinked `.claude` or
+  `settings.json`, a dangling link (previously reported as "Created"), a
+  directory or a FIFO is refused before anything is read. A project root
+  reached through a link still installs.
+- **The write is private and atomic, and concurrent runs cannot lose a change.**
+  The temporary file comes from `mktemp` in `.claude/`, takes the existing
+  file's mode (previously 640 became 644), and a new file is 0600. A lock
+  directory serialises installer runs. The file is compared with the snapshot
+  just before the rename, so an edit made during the run is reported and never
+  overwritten, and a new file is created with a hard link, which fails rather
+  than replaces. The script states the limits: another program's edit in the
+  instant between that comparison and the rename is lost, and a run killed with
+  SIGKILL leaves its lock behind; the next run names it for removal. `--check`
+  takes no lock and writes nothing in the repository.
+- **A version list for the plugin is "accepted but off", and both tools say
+  so.** Claude Code 2.1.334's settings schema: *"Only true turns on a
+  marketplace plugin: a list of versions is accepted but leaves it off."* The
+  installer used to report such a list as enabled and leave it. It now stops
+  the way it stops on `false`; `--enable-disabled` replaces the list with
+  `true` and says so.
+- **`himoa-doctor` and the installer share one classifier**
+  (`bin/lib/himoa-settings.sh`, read-only). The doctor now distinguishes a
+  matching marketplace source from a different one (WARN, both sources shown),
+  and `true` (PASS) from absent, `false` and a version list (WARN each) and
+  from an invalid value such as `"true"` (FAIL). An empty, multi-document or unparseable
+  settings file is a FAIL.
+- **Repository bootstraps report success only after the write.** The Gemini
+  `--repo` path checks jq, the settings file's shape and both destinations, and
+  prepares both files beside their destinations before replacing either. A
+  malformed settings file used to be reported as left untouched while AGENTS.md
+  had already been written, with exit 0. If AGENTS.md cannot be replaced after
+  the settings were, the run reports a partial bootstrap and exits 1, and a
+  re-run completes it. Without jq it now writes nothing and exits 1. The
+  shared AGENTS.md bootstrap (Codex, Cursor, Copilot, Gemini) writes beside
+  the file, keeps its mode (previously 0600 after a prepend), and no longer
+  prints "Prepended" with exit 0 when the write or rename failed.
+- **`gate-validate` reads the repository contract, not only `AGENTS.md`.**
+  `standards/repository-evidence.md` §6b states the lookup once:
+  `AGENTS.md`, else `CLAUDE.md`. Every framework reference to the repository's
+  `AGENTS.md` means that file. The gate cites it, so a CLAUDE.md-only
+  repository's declared checks are required, and are `BLOCKED` when they
+  cannot run, on hosts that do not load `CLAUDE.md` themselves.
+- **Hosted review's size check is a preflight threshold**
+  (`standards/hosted-review.md` §4). The host-reported repository size is
+  compared with the human's threshold, or 1 GiB, before fetching. Nothing caps
+  the fetch itself, so the report no longer calls the threshold a "limit
+  applied". Exact head and merge-base verification, the isolated clone, the
+  read-only default and *size unknown, accepted* are unchanged.
+
+### Verification
+- `validate-install-settings` replaces the case that asserted a version list
+  was a kept, enabled choice. It adds cases for empty, whitespace-only and
+  multi-document files; linked, dangling, directory and FIFO destinations; a
+  linked `.claude` and a linked project root; kept and private modes; a
+  read-only file; a failed render; an edit, a file creation and a file
+  appearing at the moment of creation during the run; a held lock; `--check`
+  beside a held lock; and eight concurrent runs, half with `--no-task-tools`,
+  raced in five repositories. The interleavings come from test-only `jq` and
+  `ln` wrappers on `PATH`. A blocked FIFO read now fails the case instead of
+  hanging the suite.
+- `run-doctor-fixtures` adds a conflicting source, `false`, a version list,
+  `"true"`, a non-object source, and empty, multi-document and unparseable
+  files.
+- `validate-adapter-install` adds:
+  - malformed and wrong-shaped Gemini settings, with and without an AGENTS.md;
+  - supported `fileName` forms;
+  - unchanged dry runs and a converging repeat;
+  - failed settings and AGENTS.md renames, including the partial state and a
+    retry that matches a clean run;
+  - every bootstrap caller's failed rename and kept mode;
+  - a new AGENTS.md's umask mode, and a read-only AGENTS.md;
+  - a linked `.gemini`, a `.gemini` the run made and must remove, and no jq;
+  - an unwritable repository.
+  The failed renames come from a test-only `mv` wrapper.
+- `validate-fixtures` pins that `validation-surface/` declares its checks only
+  in `CLAUDE.md`. Its grader fails a run that treats them as undiscovered for
+  that reason.
+- The cases for each defect above failed against 3.23.0 before the change.
+  The cases for behaviour 3.23.0 already got right pin it in place: a failed
+  render, concurrent runs, a linked project root, `--check`, the supported
+  `fileName` forms and dry runs.
+
 ## 3.23.0 — 2026-11-21
 
 **A design that would oblige a consumer to change now compares the best design

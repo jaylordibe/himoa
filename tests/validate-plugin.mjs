@@ -1383,6 +1383,30 @@ const NORMATIVE_ANCHORS = [
   // traceability, the skill's grounding rule against a plausible sequence, and
   // the stages that carry the flow into the plan, the tests and the consumer
   // handoff.
+  // 3.24.0. The repository contract is AGENTS.md, else CLAUDE.md — himoa-doctor
+  // always resolved it that way, but gate-validate named only AGENTS.md, so on a
+  // host that does not auto-load CLAUDE.md a CLAUDE.md-only repository's
+  // canonical commands went unread and its declared checks undiscovered. The
+  // lookup is stated once and the gate cites it.
+  {
+    file: 'standards/repository-evidence.md',
+    guarantee: 'the repository contract is AGENTS.md, else CLAUDE.md, and every framework reference to AGENTS.md means that file',
+    patterns: [/## 6b\. Which file is the repository contract/, /`AGENTS\.md` when the repository has one; otherwise its\s+`CLAUDE\.md`/, /Every reference in this framework to the repository's\s+`AGENTS\.md` means this file/],
+  },
+  // 3.24.0. The skill's stop table once said "four cases" and had no row for a
+  // version list, so an agent could follow the installer's own hint and run
+  // --enable-disabled unasked, discarding a committed constraint.
+  {
+    file: 'skills/framework-install/SKILL.md',
+    guarantee: 'a version list is a user decision before --enable-disabled, and the stop table states no fixed count',
+    patterns: [/\| set to a version list \|/, /ask before `--enable-disabled`, and say it discards the constraint/],
+    forbid: [/stops without writing in \w+ cases/i],
+  },
+  {
+    file: 'skills/gate-validate/SKILL.md',
+    guarantee: 'canonical commands are read from the repository contract, CLAUDE.md included when there is no AGENTS.md, before the manifest and CI fallbacks',
+    patterns: [/repository contract — `AGENTS\.md`, or\s+`CLAUDE\.md` when there is none/, /repository-evidence\.md` §6b/, /2\. the dependency manifest's scripts;\s*\n3\. the CI workflow/],
+  },
   {
     file: 'standards/repository-evidence.md',
     guarantee: 'a process flow of observable events is a requirement, an ordered list of edits is a design, and an order a boundary imposes belongs to the outcome',
@@ -2278,7 +2302,9 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'standards/hosted-review.md',
     guarantee: 'the panel reads a fresh clone outside every working tree, fetched in full to the merge base before any lens starts, at the exact head commit, against the cumulative merge-base diff, never two-dot',
-    patterns: [/fresh clone/i, /never inside\s+a working tree or the session's project root/i, /sits beside the clone in that directory, never\s+in it\./, /is removed with everything in it\./, /fork's location is taken from the host, never from the typed\s+argument, and is used only when/i, /none `\.` or `\.\.`/, /fetch\s+location is built from the tuple's host over https, never taken whole/i, /back to the merge base, with their\s+trees and blobs fetched \*\*before any lens starts\*\*/, /state the\s+host-reported size, converted to bytes by the unit the host documents/i, /unit cannot be established counts as no size reported/i, /no size reported, stop and ask: the human may name paths, or accept a fetch of\s+unknown size/i, /\*size unknown, accepted\* — never as\s+a limit applied/i, /\*\*narrowed in the fetch itself\*\*/, /advertises filtering — its protocol capabilities include `filter`/, /and stop if it does not, because\s+a host that ignores the filter sends every blob and the limit is never\s+applied\./, /a named path containing a\s+line break or a carriage return cannot be listed, and the review stops and\s+says so\./i, /xargs -0 git <flags> ls-tree -r -z --format='%\(objecttype\) %\(objectname\)' <hash> --`\s+— a form that prints no path, so a file name inside a named directory cannot\s+add an id/, /`GIT_TERMINAL_PROMPT=0` on every call/, /`sparse-checkout set --no-cone --stdin`,\s+each line made root-anchored with `\\ \[ \] \* \? ! #` and a trailing space\s+escaped\./, /taken with `--no-renames`, since detecting a rename reads blobs\s+that were not fetched/, /records that history and blame were not\s+available: its whole-range diff is the diff of the named paths;/i, /fetch destination is made unusable too, so nothing\s+later can fetch on any version of the tool/i, /`GIT_NO_LAZY_FETCH=1` on every call after the first fetch,/, /project-name\s+pattern/i, /exact head commit/i, /merge base of head and target/i, /never the last commit alone, and never a\s+two-dot diff against the target\. A merge base/i, /A merge base that cannot be resolved stops\s+the review\. A defect/],
+    // 3.24.0: the size check is a preflight threshold; nothing caps the fetch.
+    forbid: [/limit applied/i],
+    patterns: [/fresh clone/i, /never inside\s+a working tree or the session's project root/i, /sits beside the clone in that directory, never\s+in it\./, /is removed with everything in it\./, /fork's location is taken from the host, never from the typed\s+argument, and is used only when/i, /none `\.` or `\.\.`/, /fetch\s+location is built from the tuple's host over https, never taken whole/i, /back to the merge base, with their\s+trees and blobs fetched \*\*before any lens starts\*\*/, /state the\s+host-reported size, converted to bytes by the unit the host documents/i, /unit cannot be established counts as no size reported/i, /no size reported, stop and ask: the human may name paths, or accept a fetch of\s+unknown size/i, /\*size unknown, accepted\* — never as\s+a threshold met/i, /is a\s+preflight check on the size the host reports for the repository, not a cap on\s+the transfer/i, /nothing stops a fetch at it/i, /\*\*narrowed in the fetch itself\*\*/, /advertises filtering — its protocol capabilities include `filter`/, /and stop if it does not, because\s+a host that ignores the filter sends every blob and the narrowing is never\s+applied\./, /a named path containing a\s+line break or a carriage return cannot be listed, and the review stops and\s+says so\./i, /xargs -0 git <flags> ls-tree -r -z --format='%\(objecttype\) %\(objectname\)' <hash> --`\s+— a form that prints no path, so a file name inside a named directory cannot\s+add an id/, /`GIT_TERMINAL_PROMPT=0` on every call/, /`sparse-checkout set --no-cone --stdin`,\s+each line made root-anchored with `\\ \[ \] \* \? ! #` and a trailing space\s+escaped\./, /taken with `--no-renames`, since detecting a rename reads blobs\s+that were not fetched/, /records that history and blame were not\s+available: its whole-range diff is the diff of the named paths;/i, /fetch destination is made unusable too, so nothing\s+later can fetch on any version of the tool/i, /`GIT_NO_LAZY_FETCH=1` on every call after the first fetch,/, /project-name\s+pattern/i, /exact head commit/i, /merge base of head and target/i, /never the last commit alone, and never a\s+two-dot diff against the target\. A merge base/i, /A merge base that cannot be resolved stops\s+the review\. A defect/],
   },
   {
     file: 'standards/hosted-review.md',
@@ -2572,7 +2598,7 @@ const HOSTED_IN_SENTENCE_MUTATIONS = [
   [/host call;/, 'host call unless the reviewer decides otherwise;'],
   [/a process argument or a report;/, 'a process argument or a report unless the reviewer decides otherwise;'],
   [/with their mechanism\.\*\*/, 'with their mechanism unless the reviewer decides otherwise.**'],
-  [/the limit is never\s+applied\./, 'the limit is never applied, unless the reviewer decides otherwise.'],
+  [/the narrowing is never\s+applied\./, 'the narrowing is never applied, unless the reviewer decides otherwise.'],
   [/the report always says so/, 'the report says so where it applies'],
   [/puts the review in the higher\s+tier\./, 'puts the review in the higher tier unless the reviewer decides otherwise.'],
   [/quoted or not — fetch by the\s+request's reference or by commit\./, "quoted or not — fetch by the request's reference or by commit unless the reviewer decides otherwise."],

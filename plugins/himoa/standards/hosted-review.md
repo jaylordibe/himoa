@@ -132,16 +132,21 @@ panel reads a **fresh clone**:
   trees and blobs fetched **before any lens starts**, so nothing a lens runs
   fetches lazily over the network; no tags. Before fetching, state the
   host-reported size, converted to bytes by the unit the host documents for it,
-  and the limit applied — the human's, or 1 GiB when they gave none. A size
-  whose unit cannot be established counts as no size reported. Above the
-  limit, stop and ask: the human may raise it or name the paths to review. With
+  and the threshold it is checked against — the human's, or 1 GiB when they
+  gave none. The threshold is a
+  preflight check on the size the host reports for the repository, not a cap on
+  the transfer: nothing stops a fetch at it, and what the bounded fetch moves
+  can differ from the number reported.
+  A size whose unit cannot be established counts as no size reported. Above
+  the threshold, stop and ask: the human may raise it or name the paths to
+  review. With
   no size reported, stop and ask: the human may name paths, or accept a fetch of
   unknown size, which the report records as *size unknown, accepted* — never as
-  a limit applied;
+  a threshold met;
 - for named paths, **narrowed in the fetch itself**. First confirm the host
   advertises filtering — its protocol capabilities include `filter`, which
   `GIT_TRACE_PACKET=1 git ls-remote` prints — and stop if it does not, because
-  a host that ignores the filter sends every blob and the limit is never
+  a host that ignores the filter sends every blob and the narrowing is never
   applied. The conducting session writes the named paths, one per line, to a
   list file with the file-writing tool, together with the merge base's
   declaration and agent-instruction files (below); a named path containing a
@@ -454,7 +459,7 @@ finding's severity or validity.
 `${CLAUDE_PLUGIN_ROOT}/templates/review-handoff.md`, with its hosted-target
 section filled: host, project, number, head commit, merge base, target commit
 and how far it has moved, the clone's path and any disposable copy's, its size
-and the limit applied or *size unknown, accepted*, full or partial with the
+as §4 says to record it, full or partial with the
 excluded paths, the review scope, the restriction
 rows of §5, the merge-result caveat of §7, whether `--publish` was given, the
 identity it posts as, and the publishing outcome of §11. Its remediation and

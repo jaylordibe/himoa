@@ -94,6 +94,12 @@ plugin_root=${CLAUDE_PLUGIN_ROOT:-}
 if [ -z "$plugin_root" ]; then
   plugin_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 fi
+# shellcheck source=lib/himoa-settings.sh
+. "${plugin_root}/bin/lib/himoa-settings.sh" || {
+  printf 'himoa-install-settings: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/bin/lib/himoa-settings.sh" >&2
+  exit 1
+}
+
 check_only=false
 enable_disabled=false
 auto_update=true
@@ -141,7 +147,9 @@ env.CLAUDE_CODE_ENABLE_TODO_TOOLS is set to "1" so work-item's seven stages are
 visible while a run works; current models are not given the task tools by
 default. A file that already states that key, either way, is left as it is.
 
-Writes nothing outside <repository>/.claude/settings.json.
+Changes nothing outside <repository>/.claude/settings.json. Its scratch files
+(a lock and a temporary file in .claude/, a snapshot in $TMPDIR) are removed
+before it exits.
 USAGE
       exit 0
       ;;
@@ -227,8 +235,119 @@ intended_block() {
 }
 
 # ---------------------------------------------------------------------------
-# Read the current file, refusing rather than repairing
+# The destination — checked before anything is read or written
 # ---------------------------------------------------------------------------
+#
+# This script may write exactly one file, <repository>/.claude/settings.json.
+# A symlinked `.claude` or settings.json would put that write somewhere else,
+# and replacing the link would silently end somebody's deliberate setup; a
+# dangling link used to be "Created" through. A directory, FIFO or device is not
+# a settings file, and reading a FIFO blocks forever. All of them stop here,
+# with nothing touched. The repository root itself may be reached through a
+# link — that is where the repository is, not a redirection of the write.
+
+if [ -L "$settings_directory" ]; then
+  fail ".claude is a symbolic link; nothing was written."
+  note 'Writing through it would put the settings outside this repository, and'
+  note 'replacing it would undo a link someone made on purpose. Add the block'
+  note 'below to the file it points at yourself, or replace the link with a'
+  note 'directory and re-run.'
+  printf '\n'
+  intended_block
+  exit 1
+fi
+if [ -e "$settings_directory" ] && [ ! -d "$settings_directory" ]; then
+  fail ".claude exists and is not a directory; nothing was written."
+  exit 1
+fi
+if [ -L "$settings" ]; then
+  fail ".claude/settings.json is a symbolic link; nothing was written."
+  note 'Writing through it lands outside the one file this installer may write,'
+  note 'and replacing it would end a link someone made on purpose. Add the'
+  note 'block below to the file it points at yourself, or replace the link with'
+  note 'a regular file and re-run.'
+  printf '\n'
+  intended_block
+  exit 1
+fi
+if [ -e "$settings" ] && [ ! -f "$settings" ]; then
+  fail ".claude/settings.json exists and is not a regular file; nothing was written."
+  note 'A directory, pipe or device cannot hold settings. Move it aside and re-run.'
+  exit 1
+fi
+# A read-only file is somebody's decision not to have it rewritten; replacing
+# it through the writable directory would override that silently.
+if [ "$check_only" = false ] && [ -f "$settings" ] && [ ! -w "$settings" ]; then
+  fail ".claude/settings.json is read-only; nothing was written."
+  note 'Make it writable if the install should change it, then re-run.'
+  exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# One run at a time, and one snapshot per run
+# ---------------------------------------------------------------------------
+#
+# The guarantee, and its limits, stated once:
+#   - Two runs of this installer cannot lose each other's changes: a writing run
+#     holds a lock directory in .claude/ (mkdir is atomic everywhere; flock is
+#     not on macOS) from before it reads the file until after it replaces it,
+#     and a second run refuses rather than waits.
+#   - Everything is decided from one private snapshot of the file, read once.
+#   - An edit by anything else (an editor, a teammate's script) between the
+#     snapshot and the replacement is detected by comparing the file with the
+#     snapshot byte for byte just before the rename, and nothing is written. A
+#     file that appears where there was none is never overwritten: creation is
+#     a hard link, which fails rather than replaces.
+#   - What remains: other programs do not take this lock, so a change landing
+#     in the instant between that comparison and the rename is not seen — an
+#     edit there is lost, and a directory swapped in there receives the file;
+#     a run killed outright (SIGKILL) cannot remove its lock, which the next
+#     run names for a human to delete; and creation needs a filesystem with
+#     hard links.
+#   - The lock directory and the temporary file live in .claude/ only while a
+#     run is working, and are removed on exit, HUP, INT and TERM.
+# --check takes no lock and writes nothing anywhere in the repository.
+
+work_directory=''
+temporary=''
+lock_directory="${settings_directory}/.himoa-install.lock"
+lock_held=false
+cleanup() {
+  [ -n "$temporary" ] && rm -f "$temporary"
+  [ -n "$work_directory" ] && rm -rf "$work_directory"
+  [ "$lock_held" = true ] && rmdir "$lock_directory" 2>/dev/null
+  return 0
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+# Private, outside the repository, so --check stays read-only there.
+work_directory=$(mktemp -d "${TMPDIR:-/tmp}/himoa-install.XXXXXX") || {
+  fail 'could not create a private working directory; nothing was written.'
+  exit 1
+}
+
+if [ "$check_only" = false ]; then
+  if [ ! -d "$settings_directory" ]; then
+    if ! mkdir "$settings_directory" 2>/dev/null && [ ! -d "$settings_directory" ]; then
+      fail "could not create ${settings_directory}"
+      exit 1
+    fi
+    if [ -L "$settings_directory" ]; then
+      fail ".claude became a symbolic link during this run; nothing was written."
+      exit 1
+    fi
+  fi
+  if ! mkdir "$lock_directory" 2>/dev/null; then
+    fail 'another himoa-install-settings run is working on this file; nothing was written.'
+    note "Re-run when it finishes. If none is running, a run was killed before it"
+    note "could clean up: remove ${lock_directory} and re-run."
+    exit 1
+  fi
+  lock_held=true
+fi
+
+snapshot="${work_directory}/settings.json"
 
 current='{}'
 settings_exists=false
@@ -236,147 +355,133 @@ settings_exists=false
 if [ -e "$settings" ]; then
   settings_exists=true
 
-  if [ ! -r "$settings" ]; then
+  if ! cat -- "$settings" >"$snapshot" 2>/dev/null; then
     fail '.claude/settings.json exists but cannot be read.'
     note 'Nothing was written. Fix the file permissions and re-run.'
     exit 1
   fi
 
-  parse_error=$(jq -e '.' "$settings" 2>&1 >/dev/null)
-  parse_status=$?
-  if [ "$parse_status" -ne 0 ]; then
-    fail '.claude/settings.json is not valid JSON. It was left exactly as it is.'
-    note 'The parser reported:'
-    note "  ${parse_error}"
-    note 'Destroying a settings file to complete an install is never the right'
-    note 'trade: it may hold permission rules, hooks and environment this'
-    note 'repository depends on. Repair the JSON, then re-run. The framework'
-    note 'intended to merge:'
-    printf '\n'
-    intended_block
-    exit 1
-  fi
-
-  if ! jq -e 'type == "object"' "$settings" >/dev/null 2>&1; then
-    fail '.claude/settings.json is valid JSON but is not an object.'
-    note 'Claude Code reads this file as an object of settings keys, so the'
-    note 'current contents are not settings at all. Nothing was written.'
-    note 'The framework intended to merge:'
-    printf '\n'
-    intended_block
-    exit 1
-  fi
-
-  current=$(cat "$settings")
-
-  # The three keys this script merges into must themselves be objects. Without
-  # this, a `"enabledPlugins": "yes"` reaches jq's indexing and the run ends in
-  # raw parser noise and a generic refusal - safe, but undiagnosable. Valid
-  # JSON of the wrong shape is a failure this project has met before, and the
-  # lesson was that the shape has to be checked where the value is read.
-  for owned_key in extraKnownMarketplaces enabledPlugins env; do
-    # The parentheses are load-bearing: `|` binds looser than `or` in jq, so
-    # `has($key) | not or (...)` pipes a boolean into `.[$key]` and errors.
-    if ! printf '%s' "$current" | jq -e --arg key "$owned_key" '
-      (has($key) | not) or (.[$key] | type == "object")' >/dev/null 2>&1; then
-      fail ".claude/settings.json has a \`${owned_key}\` that is not an object."
-      note 'Claude Code reads it as a map, so whatever is there configures'
-      note 'nothing today. Merging into it would need a guess about what was'
-      note 'meant. Nothing was written. The framework intended to merge:'
+  document_problem=$(himoa_settings_document_problem "$snapshot")
+  case "$document_problem" in
+    '') ;;
+    empty)
+      fail '.claude/settings.json is empty. It was left exactly as it is.'
+      note 'Claude Code reads this file as one object of settings keys. Write'
+      note '{} into it if it is meant to be empty, then re-run. The framework'
+      note 'intended to merge:'
       printf '\n'
       intended_block
       exit 1
-    fi
-  done
+      ;;
+    multiple)
+      fail '.claude/settings.json holds more than one JSON document. It was left exactly as it is.'
+      note 'Claude Code reads one object. Merging into a stream would write a'
+      note 'second copy of the settings rather than one corrected file, and which'
+      note 'document was meant is not a guess to make. Keep one, then re-run.'
+      note 'The framework intended to merge:'
+      printf '\n'
+      intended_block
+      exit 1
+      ;;
+    not-object)
+      fail '.claude/settings.json is valid JSON but is not an object.'
+      note 'Claude Code reads this file as an object of settings keys, so the'
+      note 'current contents are not settings at all. Nothing was written.'
+      note 'The framework intended to merge:'
+      printf '\n'
+      intended_block
+      exit 1
+      ;;
+    *)
+      fail '.claude/settings.json is not valid JSON. It was left exactly as it is.'
+      note 'The parser reported:'
+      note "  ${document_problem#malformed: }"
+      note 'Destroying a settings file to complete an install is never the right'
+      note 'trade: it may hold permission rules, hooks and environment this'
+      note 'repository depends on. Repair the JSON, then re-run. The framework'
+      note 'intended to merge:'
+      printf '\n'
+      intended_block
+      exit 1
+      ;;
+  esac
 
-  # The three values this script reads must have the type the host reads them
-  # as. Without this, `"enabledPlugins": {"<id>": "false"}` was reported as
-  # PASS enabled and kept, while the host ignores an entry that is not a
-  # boolean or a list. Types, and where each is from:
-  #   enabledPlugins[<id>]  true, false, or a list of version-constraint
-  #                         strings - Claude Code 2.1.303's own message for an
-  #                         invalid entry says exactly that
-  #   env.<key>             a string - the host's own validation tip
-  #   the marketplace entry an object with an object `source` and an optional
-  #                         boolean `autoUpdate` - the SchemaStore settings
-  #                         schema; consistent with the host's own description
-  # null is accepted as absent, as it always was here — except for the env key:
-  # its merge tests key presence, so an explicit null was kept while the run
-  # reported it would set "1".
-  value_problem=$(printf '%s' "$current" | jq -r \
-    --arg marketplace "$marketplace" --arg id "$plugin_id" --arg key "$task_tools_key" '
-    (.extraKnownMarketplaces[$marketplace]) as $m
-    | (.enabledPlugins[$id]) as $p
-    | (.env[$key]) as $e
-    | if $m != null and ($m | type) != "object" then
-        "extraKnownMarketplaces.\($marketplace) is \($m | tojson); it must be an object with a \"source\"."
-      elif $m != null and ($m.source | type) != "object" then
-        "extraKnownMarketplaces.\($marketplace).source is \($m.source | tojson); it must be an object such as {\"source\": \"github\", \"repo\": \"...\"}."
-      elif $m != null and ($m | has("autoUpdate")) and ($m.autoUpdate | type) != "boolean" then
-        "extraKnownMarketplaces.\($marketplace).autoUpdate is \($m.autoUpdate | tojson); it must be true or false, unquoted."
-      elif $p != null and ($p | type) != "boolean"
-           and (($p | type) != "array" or any($p[]; type != "string")) then
-        "enabledPlugins[\"\($id)\"] is \($p | tojson); it must be true or false, unquoted, or a list of version-constraint strings."
-      elif $e == null and ((.env // {}) | has($key)) then
-        "env.\($key) is null; set it to a string such as \"1\" or \"0\", or remove the key."
-      elif $e != null and ($e | type) != "string" then
-        "env.\($key) is \($e | tojson); environment values must be strings, such as \"1\" or \"0\"."
-      else empty end')
-  if [ -n "$value_problem" ]; then
-    fail '.claude/settings.json has a value of the wrong type.'
-    note "$value_problem"
-    note 'Claude Code does not read it as intended, and reporting it as'
-    note 'configured would be false. Nothing was written. Correct the value'
-    note 'and re-run.'
-    exit 1
-  fi
+  current=$(cat -- "$snapshot")
 fi
+
+# ---------------------------------------------------------------------------
+# Classify the three values — lib/himoa-settings.sh, shared with himoa-doctor
+# ---------------------------------------------------------------------------
+#
+# A value of the wrong type for the host is refused here: the host does not read
+# it as intended, so reporting it as configured would be false, and merging
+# into it would need a guess about what was meant.
+
+classification=$(printf '%s' "$current" |
+  himoa_settings_classify "$marketplace" "$plugin_id" "$task_tools_key" "$declared_source")
+value_problem=$(printf '%s' "$classification" | jq -r '.problem // empty')
+if [ -n "$value_problem" ]; then
+  fail '.claude/settings.json has a value of the wrong type.'
+  note "$value_problem"
+  note 'Claude Code does not read it as intended, and reporting it as'
+  note 'configured would be false. Nothing was written. Correct the value'
+  note 'and re-run. The framework intended to merge:'
+  printf '\n'
+  intended_block
+  exit 1
+fi
+marketplace_class=$(printf '%s' "$classification" | jq -r '.marketplace')
+plugin_class=$(printf '%s' "$classification" | jq -r '.plugin')
 
 # ---------------------------------------------------------------------------
 # Material conflicts — reported, never resolved on the human's behalf
 # ---------------------------------------------------------------------------
 
-existing_source=$(printf '%s' "$current" |
-  jq -c --arg marketplace "$marketplace" '.extraKnownMarketplaces[$marketplace].source // empty')
-
 marketplace_declared=false
-if [ -n "$existing_source" ]; then
-  if [ "$(printf '%s' "$existing_source" | jq -S -c '.')" = "$(printf '%s' "$declared_source" | jq -S -c '.')" ]; then
-    marketplace_declared=true
-  else
+case "$marketplace_class" in
+  matches) marketplace_declared=true ;;
+  differs)
     fail "Marketplace \"${marketplace}\" is already declared here with a different source."
-    note "  declared in this repository: ${existing_source}"
+    note "  declared in this repository: $(printf '%s' "$classification" | jq -r '.source')"
     note "  this framework's source:     ${declared_source}"
     note 'A marketplace name maps to exactly one source, so one of these is'
     note 'wrong and only you know which. Silently replacing it would repoint'
     note 'every plugin the other source serves. Nothing was written.'
     exit 1
-  fi
-fi
+    ;;
+esac
 
-# `false` is an explicit decision by someone, and the same file may be shared
-# with a whole team. Running the installer is strong evidence of the opposite
-# intent - which is why this stops and says so rather than either ignoring the
-# request or flipping a committed decision without a word.
-#
-# Read with a plain index, NOT with `// empty`: jq's alternative operator treats
-# `false` as absent, so `.enabledPlugins[$id] // empty` returns nothing for the
-# one value this check exists to catch. An absent key reads as `null` here.
-plugin_state=$(printf '%s' "$current" | jq -c --arg id "$plugin_id" '.enabledPlugins[$id]')
+# `false` and a version list are both somebody's decision in a file that may be
+# shared with the whole team, and both leave the plugin off: the host turns a
+# marketplace plugin on only for `true`. Running the installer is strong
+# evidence of the opposite intent — which is why this stops and says so rather
+# than either ignoring the request or replacing a committed decision without a
+# word. Replacing a list also discards its constraint, so it is named.
 plugin_enabled=false
-
-if [ "$plugin_state" = 'false' ]; then
-  if [ "$enable_disabled" = false ]; then
-    fail "${plugin_id} is explicitly disabled in this project's settings."
-    note 'Someone set this to false deliberately, and this file is committed,'
-    note 'so the decision may belong to the whole team. Installing implies you'
-    note 'want the opposite. Re-run with --enable-disabled to flip it, which'
-    note 'reports the change explicitly. Nothing was written.'
-    exit 1
-  fi
-elif [ -n "$plugin_state" ] && [ "$plugin_state" != 'null' ]; then
-  plugin_enabled=true
-fi
+case "$plugin_class" in
+  enabled) plugin_enabled=true ;;
+  disabled)
+    if [ "$enable_disabled" = false ]; then
+      fail "${plugin_id} is explicitly disabled in this project's settings."
+      note 'Someone set this to false deliberately, and this file is committed,'
+      note 'so the decision may belong to the whole team. Installing implies you'
+      note 'want the opposite. Re-run with --enable-disabled to flip it, which'
+      note 'reports the change explicitly. Nothing was written.'
+      exit 1
+    fi
+    ;;
+  versions)
+    if [ "$enable_disabled" = false ]; then
+      fail "${plugin_id} is set to a version list, which leaves it off."
+      note "  enabledPlugins[\"${plugin_id}\"]: $(printf '%s' "$current" | jq -c --arg id "$plugin_id" '.enabledPlugins[$id]')"
+      note 'Claude Code accepts a version list here but turns a marketplace plugin'
+      note 'on only for true. Someone wrote this list deliberately, so it is not'
+      note 'replaced silently. Re-run with --enable-disabled to replace it with'
+      note 'true, which discards the constraint. Nothing was written.'
+      exit 1
+    fi
+    ;;
+esac
 
 # ---------------------------------------------------------------------------
 # Merge — add only what is missing, and touch nothing else
@@ -385,11 +490,7 @@ fi
 # An existing marketplace entry is left alone except for one case: it states no
 # `autoUpdate` at all. Claude Code writes `autoUpdate`, `lastUpdated` and
 # `installLocation` into that entry itself, so a wholesale rewrite would discard
-# a user's own auto-update choice and a field the host maintains. An entry with
-# whatever it says, except that an entry with NO opinion on auto-update gains
-# one. Claude Code writes `autoUpdate`, `lastUpdated` and `installLocation` into
-# that entry itself, so a wholesale rewrite would discard a user's own choice
-# and a field the host maintains.
+# a user's own auto-update choice and a field the host maintains.
 #
 # `has("autoUpdate")` rather than a truthiness test, deliberately: `false` is a
 # decision, and a test that cannot tell `false` from absent would reverse it on
@@ -408,7 +509,9 @@ merged=$(printf '%s' "$current" | jq \
     then .extraKnownMarketplaces[$marketplace].autoUpdate = $entry.autoUpdate
     else .
   end
-  | if (.enabledPlugins[$plugin_id] == null or .enabledPlugins[$plugin_id] == false)
+  # Only reached for an absent entry, or for false or a version list that
+  # --enable-disabled has authorised replacing; the host enables only `true`.
+  | if .enabledPlugins[$plugin_id] != true
       then .enabledPlugins[$plugin_id] = true
       else .
     end
@@ -499,8 +602,10 @@ fi
 
 if [ "$plugin_enabled" = true ]; then
   pass "${plugin_id} is enabled for this project."
-elif [ "$plugin_state" = 'false' ]; then
+elif [ "$plugin_class" = 'disabled' ]; then
   todo "Re-enable ${plugin_id}, which this project had set to false."
+elif [ "$plugin_class" = 'versions' ]; then
+  todo "Enable ${plugin_id}, replacing its version list with true."
 else
   todo "Enable ${plugin_id} for this project."
 fi
@@ -513,27 +618,58 @@ if [ "$check_only" = true ]; then
   exit 0
 fi
 
-if [ "$settings_exists" = false ]; then
-  mkdir -p "$settings_directory" || {
-    fail "could not create ${settings_directory}"
-    exit 1
-  }
+# Rendered into a temporary file allocated by mktemp in the destination's own
+# directory, so the rename below is atomic and the name cannot be predicted or
+# pre-planted. An existing file's mode is carried over by copying it first and
+# then writing the content into the copy; a new file keeps mktemp's 0600, so
+# nothing is readable by others until its owner decides it should be.
+temporary=$(mktemp "${settings_directory}/.settings.json.himoa.XXXXXX") || {
+  temporary=''
+  fail "could not create a temporary file in ${settings_directory}; nothing was written."
+  exit 1
+}
+if [ "$settings_exists" = true ] && ! cp -p -- "$settings" "$temporary" 2>/dev/null; then
+  fail 'could not carry the existing permissions over; the original file is untouched.'
+  exit 1
 fi
-
-# Write through a temporary file in the same directory, so an interrupted write
-# cannot leave a partial settings file where a complete one used to be.
-temporary="${settings}.himoa-install.$$"
 if ! printf '%s\n' "$merged" | jq --indent 2 '.' >"$temporary" 2>/dev/null; then
-  rm -f "$temporary"
   fail 'could not render the merged settings; the original file is untouched.'
   exit 1
 fi
 
-if ! mv -f "$temporary" "$settings"; then
-  rm -f "$temporary"
-  fail "could not write ${settings}; the original file is untouched."
+changed_underneath() {
+  fail '.claude/settings.json changed while this run was working; nothing was written.'
+  note 'Something else edited or created the file after it was read, and'
+  note 'replacing it would discard that edit. Re-run to merge into what is'
+  note 'there now.'
   exit 1
+}
+
+if [ "$settings_exists" = true ]; then
+  if [ -L "$settings" ] || [ ! -f "$settings" ] || ! cmp -s -- "$snapshot" "$settings"; then
+    changed_underneath
+  fi
+  if ! mv -f -- "$temporary" "$settings"; then
+    fail "could not write ${settings}; the original file is untouched."
+    exit 1
+  fi
+else
+  if [ -e "$settings" ] || [ -L "$settings" ]; then
+    changed_underneath
+  fi
+  # A hard link refuses an existing name, so a file that appeared since the
+  # check above is never replaced. The temporary name is removed by cleanup.
+  if ! ln -- "$temporary" "$settings" 2>/dev/null; then
+    if [ -e "$settings" ] || [ -L "$settings" ]; then
+      changed_underneath
+    fi
+    fail "could not create ${settings}; nothing was written."
+    exit 1
+  fi
 fi
+# After a hard link the temporary name is a second name for the new file.
+rm -f -- "$temporary"
+temporary=''
 
 if [ "$settings_exists" = true ]; then
   note 'Wrote .claude/settings.json. Everything already in the file was kept.'

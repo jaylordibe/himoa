@@ -101,8 +101,8 @@ The script merges structurally: it adds only what is missing, leaves an
 existing correct declaration byte for byte alone, and rewrites nothing when the
 configuration is already right. Report its output rather than paraphrasing it.
 
-It stops without writing in four cases, and each one is a decision for the
-user, not for you:
+Every `FAIL` it reports stops the run without writing, and each one is a
+decision for the user, not for you. The ones that ask for a judgement:
 
 | It reports | What it means | What you do |
 |---|---|---|
@@ -110,6 +110,11 @@ user, not for you:
 | is not an object | Valid JSON of a shape Claude Code cannot read as settings | Report it. The repository's settings are already inert; that is the finding |
 | declared with a different source | This marketplace name already points somewhere else | Report both sources. Replacing it would repoint every plugin the other source serves. The user decides |
 | explicitly disabled | Someone set this plugin to `false` deliberately, in a committed file | Say so, say the decision may be the whole team's, and ask before re-running with `--enable-disabled` |
+| set to a version list | Someone pinned versions, which the host accepts but leaves the plugin off | Same as `false`: ask before `--enable-disabled`, and say it discards the constraint |
+
+Any other `FAIL` — an empty or multi-document file, a link or read-only file,
+a value of the wrong type, another run in progress, a file that changed while
+it worked — names its own repair. Report it as written.
 
 Do not work around any of these. Do not edit `.claude/settings.json` by hand to
 get past one — a merge the script refused is a merge that needed a human.

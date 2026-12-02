@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/repository-evidence.md by tests/validate-adapter-projection.mjs (himoa 3.23.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/repository-evidence.md by tests/validate-adapter-projection.mjs (himoa 3.24.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Repository evidence standard
 
@@ -314,6 +314,19 @@ leave the next reader with the same trap.
 
 The fix is an edit in place that makes the document true, not a correction
 appended beneath it — `@HIMOA_HOME@/standards/coding.md` §9.
+
+## 6b. Which file is the repository contract
+
+`AGENTS.md` when the repository has one; otherwise its
+`AGENTS.md`. A repository whose contract predates `AGENTS.md` keeps it in
+`AGENTS.md`, and it is read the same way — its canonical commands, high-risk
+paths and consumers are as authoritative as they would be in `AGENTS.md`. A
+`AGENTS.md` that only imports `AGENTS.md` is not a second contract, and an
+`AGENTS.md` holding only the Himoa bootstrap and an unfilled scaffold is not
+yet the contract while `AGENTS.md` still carries it — read `AGENTS.md` until
+the content moves. Every reference in this framework to the repository's
+`AGENTS.md` means this file. A host that does not load `AGENTS.md` on its own
+does not change which file it is: read it.
 
 ## 7. What belongs in `AGENTS.md`
 
