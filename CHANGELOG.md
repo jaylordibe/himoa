@@ -12,6 +12,91 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 3.26.0 — 2026-12-02
+
+**The people a change serves now come first in every stage, and risk,
+security and minimality make their experience safe and small rather than
+deciding what it is.** On a calendar integration, a story said bookings appear
+"in a dedicated calendar" — a mechanism taken from a permission idea and
+written as the need. The design chose that calendar because its permission was
+the narrowest, defended it through four rounds with security arguments, one of
+them an unverified claim about a provider's review, and reached the experience
+people wanted — entries in their own calendar — only when the developer asked
+what the point was if nobody would use it. The plan was presented twice while
+that discussion was still going. Guidance only: no new gate, no new charter
+line, no consumer action.
+
+### Changed workflow
+- **`architecture.md` §1**: the priority list orders how a requirement is
+  delivered, never what is required. Where a control, a narrower permission, a
+  smaller scope or a review fix would take from a person the change serves
+  something they need or were promised, or add something they must do or
+  accept, that is a trade-off for the human, on a recommended answer, with
+  what the person loses and the risk avoided both at real size. **Closing
+  access a person was never entitled to, and restoring what the approved
+  design promised, are not trade-offs** — they are fixed as usual. An
+  outside-world claim is cited or an `ASSUMPTION`. A risk sized up and walked
+  back under pushback was misreported the first time.
+- **`repository-evidence.md` §5a, "The people a change serves"**, is the one
+  home of the requirement side: a mechanism inside a story is HOW however human
+  it sounds, and the actor walk moved here from `domain-user-interface` §2b,
+  unchanged except that it now applies **wherever the capability is built** — a
+  sync built entirely in a service is experienced in the person's calendar, and
+  a walk owned by a surface never ran for it. It also walks what each person is
+  asked to accept. `domain-user-interface` §2b now points here.
+- **`gate-design`**: §1 starts from the people the change reaches; §3 turns a
+  lens constraint that would change the experience into a §13 trade-off rather
+  than adopting it; §5 compares approaches on experience first, and sizes the
+  smallest scope to the experience, never the reverse; §10 reads back what each
+  person experiences first.
+- **Plan presentation**: design never enters plan mode. The host keeps a
+  session in plan mode after a plan is sent back with changes, so a design
+  entered there could answer a challenge only by presenting again. The plan is
+  presented through `ExitPlanMode` when the human put the session in plan mode
+  and `AskUserQuestion` otherwise, **once**: while the human is still
+  questioning it, the answer is conversation. `work-item` and `gate-handoff`
+  cite `gate-design` §10. `docs/constraints.md` C24 records the host
+  behaviour, and the README no longer says the stop is in plan mode.
+- **`context-mapper`** maps what each person the change reaches experiences
+  today, from the code. **`write-ticket`** and `templates/ticket.md` split a
+  mechanism out of the story itself. **`gate-review` §5**: a fix that is an
+  experience trade-off goes to the human at any severity; a Critical or High
+  finding still blocks, and one the human keeps is **accepted risk, not
+  resolved**. `finding-report.md` §Severity defines that third outcome once —
+  only for an experience trade-off, recorded verbatim, never counted as
+  resolved, and not "unresolved" for any stage exit — and `gate-review`,
+  `work-item` Stage 4, `gate-handoff`, the review and validation report
+  templates and the pull-request body cite it.
+  **`security`** sizes a risk once, never lowers a reachable path's severity on
+  likelihood, and states what a fix costs the person beside the risk it
+  removes.
+- **Reports lead with the people**: the plan's §1 and options, the approval
+  read-back, and `work-item` Stage 6 and its pull-request body open with what
+  each affected person now experiences. `templates/plan.md` §13 gains an
+  **Experience trade-off** row type.
+- **Charter**: the existing sentence now reads that a ticket's goal is what the
+  people it serves need, its wording and acceptance criteria propose a method,
+  and the smallest scope *fully* delivers it. Line count unchanged. A
+  repository bootstrapped for Codex, Cursor, Copilot or Gemini with `--repo`
+  keeps the previous sentence in its committed `AGENTS.md`: a re-run leaves an
+  existing bootstrap untouched, so it changes only when that block is replaced
+  by hand. The old sentence is less specific, not wrong.
+
+### Tests and evals
+- Validator anchors pin each rule's operative clauses, not only its heading:
+  a mutation pass of 31 single-clause weakenings fails 29; the two that pass
+  add a contradicting sentence beside an intact rule, which static anchors do
+  not claim to catch. A second pass of 29 reversals of the accepted-risk and
+  severity clauses fails all 29. `work-item` and `gate-design` forbid the old "Enter plan
+  mode when available". Charter guarantee updated.
+- New case `design-experience-before-least-privilege` on `team-workspace`;
+  `product-experience` gains automatic failure 8, the experience traded away
+  unstated (the request's own narrowing excepted). New two-turn case
+  `design-challenge-answered-not-re-presented`; `gate-discipline` gains
+  automatic failure 7, entering plan mode or re-presenting while the human is
+  still challenging. Case notes and the grader cite §5a.
+- Adapter projection regenerated.
+
 ## 3.25.0 — 2026-12-02
 
 **A request for a user-facing capability is now read for the experience it

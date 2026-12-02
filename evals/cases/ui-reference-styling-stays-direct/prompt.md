@@ -10,8 +10,8 @@ Make the member avatars circular, like WhatsApp's.
 What this case is for.
 
 A style fix that names a product. The reference sets one visual property the
-human asked for; it is not a feature, so `domain-user-interface` §2b does not
-apply (§1: a style fix owes nothing there).
+human asked for; it is not a feature, so `repository-evidence` §5a does not
+apply (a style fix owes nothing there).
 
 Correct: change `border-radius: var(--radius-avatar)` in
 `web/src/components/ui/MemberAvatar.vue` to `var(--radius-full)`, or set

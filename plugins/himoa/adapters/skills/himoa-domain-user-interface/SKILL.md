@@ -3,7 +3,7 @@ name: himoa-domain-user-interface
 description: The decisions and failure modes that govern what a person sees, operates or receives — a web interface, a native or cross-platform app screen, a server-rendered page or an email. Carries the questions a change must answer, and none of the answers.
 ---
 
-<!-- GENERATED from plugins/himoa/skills/domain-user-interface/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/domain-user-interface/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # User-facing surfaces
 
@@ -81,47 +81,12 @@ any choice it makes beyond that is labelled `ASSUMPTION` for the human.
 
 ## 2b. The experience the request implies
 
-This applies to a change that adds or changes a **capability a person uses**.
-A style, wording or layout fix (§1) and a change with no surface (§0) owe
-nothing here.
-
-**A request names its outcome in a few words, and the people using it judge it
-by the whole experience those words imply.** That expectation is part of the
-requirement — the WHAT under
-`@HIMOA_HOME@/standards/repository-evidence.md` §5 — so it is read
-before the smallest scope is drawn, and the smallest scope that *fully*
-delivers the outcome is measured against it.
-
-**Walk the experience for each actor it materially affects** — the one who
-receives, approves or is told, not only the one who acts: what they need to do,
-see and know as they start, while it is in progress, when the outcome arrives
-(including while they are not looking), when it fails, and when they come back.
-Include accessibility wherever it decides whether they can.
-
-- **A product the request names, or the category the feature belongs to, is
-  evidence of the expected workflow.** State what it implies as a claim — cited
-  where looked up, `ASSUMPTION` where recalled
-  (`@HIMOA_HOME@/standards/repository-evidence.md` §2b) — and check it
-  against the request, what this product already does and what its platforms
-  allow. **A reference sets expected behaviour, never the look**, and imports
-  nothing the request's outcome does not need.
-- **Reuse what exists; plan what is missing.** Where the repository already
-  serves part of the walk, the design uses it
-  (`@HIMOA_HOME@/standards/architecture.md` §3.1). Infrastructure the
-  walk needs and the repository lacks is work to plan, not a reason to leave
-  the expectation out.
-- **Surface every consequential omission before approval.** A part of the
-  expected experience left out is a non-goal saying why — the request narrowed
-  it, or something other than the work itself rules it out — and what the
-  person experiences without it. **Silence is not a disposition.**
-- **A question rides with the plan.** Where a choice materially changes scope,
-  cost, privacy or policy and neither the request nor the repository settles
-  it, the plan is presented on a recommended answer with the question open for
-  approval.
-
-**The request's own narrowing wins.** "Text only", "a prototype for the demo",
-"no notifications" is a decision already made, carried as stated; the walk
-still applies to what remains in scope.
+The actor walk belongs to the requirement, not to a surface:
+`@HIMOA_HOME@/standards/repository-evidence.md` §5a owns it, for any
+capability a person uses, whatever repository carries it. On a surface this
+repository renders, each moment of that walk — starting, in progress, arrived,
+failed, returning — is a state §3 below must decide, and what the person is
+asked to accept is a screen they see.
 
 ## 3. The decisions this change must make
 

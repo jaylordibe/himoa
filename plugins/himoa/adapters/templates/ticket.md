@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # [Title — an actor and an outcome, one line]
 
@@ -54,7 +54,8 @@ a role, caller, operator or system the repository distinguishes, cited as
 `FACT` with `path:line`; or an actor the human introduced as part of the
 product behaviour they asked for, marked *human-supplied* and `ABSENT` from
 the code today. Any other actor is invented; write `UNKNOWN` and ask],
-**I want** [the capability, as the actor would say it],
+**I want** [the capability, as the actor would say it — never a container,
+permission or storage choice that came from a technical idea; that is §9],
 **so that** [the benefit — real, stated, and not a mechanism].
 
 ## 1b. Process flow

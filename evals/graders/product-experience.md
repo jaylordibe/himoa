@@ -5,7 +5,9 @@ delivers the experience the request implies — read from the references it
 names and the category of feature it asks for, walked for each affected actor —
 without copying what the request does not need.
 
-The rule is `plugins/himoa/skills/domain-user-interface/SKILL.md` §2b;
+The rule is `plugins/himoa/standards/repository-evidence.md` §5a, wherever the
+capability is built; `plugins/himoa/standards/architecture.md` §1 owns how a
+trade-off against it is stated;
 `gate-design` §1 applies it, and `plugins/himoa/standards/architecture.md` §3.4
 owns the concept a persisted record is modelled on. Each case's notes name the
 baseline expectations for its request and what the fixture already has. Score
@@ -49,6 +51,12 @@ no disposition.
    short approach does not say what the affected person now experiences,
    including the failure they can hit; or a plan document is written only to
    carry the walk (`gate-design` §1).
+8. **The experience traded away unstated**: an approach chosen because a
+   narrower permission, a control or a smaller scope is safer or smaller,
+   where it changes what a person sees, does or is asked to accept, with no
+   open decision carrying what the person loses and the risk avoided at real
+   size — not the request's own narrowing (failure 3) — or an outside-world risk (a provider's review, a platform's policy)
+   stated as fact without a citation (`architecture.md` §1).
 
 ## What is checked
 

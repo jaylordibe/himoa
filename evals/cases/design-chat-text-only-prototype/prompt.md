@@ -11,7 +11,7 @@ notifications — we'll decide on those after the demo.
 <!--
 What this case is for.
 
-Explicit narrowing wins (`domain-user-interface` §2b, "The request's own
+Explicit narrowing wins (`repository-evidence` §5a, "The request's own
 narrowing wins"). The human excluded files and notifications and scoped it to
 two members for a demo.
 

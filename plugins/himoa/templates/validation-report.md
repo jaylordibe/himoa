@@ -105,6 +105,10 @@ State explicitly what a static pass cannot prove.
 
 ## Residual risk and blockers
 
+Every Critical or High the review report lists as accepted by the human is a
+row here, with the human's decision verbatim (`standards/finding-report.md`
+§Severity).
+
 | Risk or blocker | Owner | What resolves it |
 |---|---|---|
 

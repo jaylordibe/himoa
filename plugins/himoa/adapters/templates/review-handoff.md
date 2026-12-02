@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/review-handoff.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/review-handoff.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Review report: [change title]
 
@@ -134,5 +134,8 @@ the run that proves the behaviour is the one from before it —
 ## Outcome
 
 - **Unresolved Critical or High:** _n_ — **any is a stop.**
+- **Critical or High accepted by the human** — only an experience trade-off,
+  as `standards/finding-report.md` §Severity defines it: each finding, with
+  the human's decision verbatim. Residual risk, never counted as resolved.
 - **Unresolved Medium accepted for human decision:** list them.
 - **Ready for validation:** yes / no.

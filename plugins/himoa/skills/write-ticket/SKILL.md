@@ -280,6 +280,16 @@ Step:    "The customer learns whether the card was accepted, and the order shows
 Idea:    "order service calls the provider; result saved on the order" → §9, non-binding.
 ```
 
+The same move, applied to the story itself — the place a mechanism is hardest
+to see, because it reads as the person's own wish
+(`${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md` §5a):
+
+```text
+Given:   "As a host, I want bookings to appear in a dedicated bookings calendar."
+Story:   "As a host, I want my bookings to appear where I already look at my day."
+Idea:    "a separate calendar, reachable with a narrower permission" → §9, non-binding.
+```
+
 The human will keep saying HOW. That is normal and it is not argued with. The
 outcome goes into the acceptance criteria, the mechanism goes into **Ideas from
 discussion**, and the draft says in one line that it did so. The idea is

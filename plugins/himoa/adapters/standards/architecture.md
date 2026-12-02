@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Architecture standard
 
@@ -20,6 +20,34 @@ assumption about how this repository is built.
 
 When two priorities conflict, the higher one wins and the trade-off is stated
 rather than absorbed silently.
+
+**These order how a requirement is delivered, never what is required.** The
+requirement is what the people a change serves experience
+(`standards/repository-evidence.md` §5a).
+
+**Where one of them would make that experience worse, that is a trade-off for
+the human, not a priority quietly winning.** It is the case whenever a control,
+a narrower permission, a smaller scope or a review fix would take away, narrow
+or relocate something a person the change serves needs or was promised, or add
+something they must do or accept. Measure it against what they are entitled
+to and what the approved design promised them: **closing access, data or an
+action a person was never entitled to is not an experience cost, and restoring
+what the approved design promised is not a trade-off** — both are ordinary
+correctness and security work. State a trade-off once, as a decision with a
+recommended answer, carrying both sides at their real size:
+
+- **what the person loses** — concretely, as they would notice it;
+- **the risk avoided** — what happens, to whom, through which path, and how
+  likely on the evidence. A claim about the outside world — what a provider's
+  review, a platform or a regulator would do — is cited or labelled
+  `ASSUMPTION` (`standards/repository-evidence.md` §2b), never stated as the
+  fact that settles the choice.
+
+A risk sized up to win an argument and walked back under pushback was
+misreported the first time. Size it once, honestly; where it is small, say it
+is small. A control that blocks an exploitable defect is still recommended
+— the human decides whether the experience it costs is worth it, and decides
+knowing both.
 
 ## 2. Boundaries
 

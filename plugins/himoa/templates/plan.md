@@ -7,7 +7,7 @@
 > "not applicable" in one line for the rest — an empty heading reads exactly
 > like a completed one. Depth scales with the risk tier.
 >
-> This is a **plan**, presented through Claude Code's plan flow. It is not
+> This is a **plan**, presented for approval as `skills/gate-design/SKILL.md` §10 says. It is not
 > written into the repository, and nothing downstream edits it: implementation
 > divergences, review findings and validation evidence go in the presentation
 > and the pull request, not here.
@@ -17,8 +17,11 @@
 
 ## 1. Recommendation
 
-The outcome, the approach you judge best, and the primary trade-off accepted by
-choosing it. Lead with what you recommend, not with what was asked.
+Lead with the people: who this change reaches, and what each of them sees,
+does, receives and is asked to accept after it
+(`standards/repository-evidence.md` §5a). Then the approach you judge best and
+the primary trade-off accepted by choosing it — what you recommend, not what
+was asked.
 
 Where the flow's presence condition (`templates/ticket.md` §1b) holds, the
 **process flow the design delivers** comes next: the requirement's flow, or the
@@ -30,7 +33,7 @@ the design changes from the requested flow, and why. This is what the approver
 checks the order against, and what the §9 rows are traced to.
 
 Where the change is a capability a person uses, the flow covers each
-materially affected actor as `skills/domain-user-interface/SKILL.md` §2b walks
+materially affected actor as `standards/repository-evidence.md` §5a walks
 it.
 
 ## 2. Instruction versus repository reality
@@ -69,7 +72,8 @@ it.
 ## 4. Options
 
 At least two credible approaches for Medium and above, unless the repository
-genuinely leaves one. For each: the approach, what it buys, what it costs,
+genuinely leaves one. For each: what each affected person experiences under
+it, then the approach, what it buys, what it costs,
 compatibility, security, migration and operational impact, testability.
 
 **Two of them are fixed reference points, often the same design**: the
@@ -196,7 +200,12 @@ through the code.
 
 | Type | Question or blocker | Why it matters | Owner |
 |---|---|---|---|
-| Product decision / Technical unknown / Missing evidence / Migration blocker / Cross-repository dependency / Security blocker | | | |
+| Product decision / Experience trade-off / Technical unknown / Missing evidence / Migration blocker / Cross-repository dependency / Security blocker | | | |
+
+An **Experience trade-off** is any place a control, a narrower permission, a
+smaller scope or a lens's constraint changes what a person experiences: the
+row states what the person loses and the risk avoided, both at real size, and
+the recommended answer (`standards/architecture.md` §1).
 
 Every unresolved row is read back individually at the approval gate. The human
 must resolve each one or accept it as a stated condition, recorded verbatim.

@@ -52,7 +52,8 @@ a role, caller, operator or system the repository distinguishes, cited as
 `FACT` with `path:line`; or an actor the human introduced as part of the
 product behaviour they asked for, marked *human-supplied* and `ABSENT` from
 the code today. Any other actor is invented; write `UNKNOWN` and ask],
-**I want** [the capability, as the actor would say it],
+**I want** [the capability, as the actor would say it — never a container,
+permission or storage choice that came from a technical idea; that is §9],
 **so that** [the benefit — real, stated, and not a mechanism].
 
 ## 1b. Process flow

@@ -126,7 +126,9 @@ const REQUIRED_GUARANTEES = [
   // have asked for the smaller option, an ad-hoc session has already built the
   // larger one. Both halves are load-bearing — "not a spec" alone leaves the
   // model free to substitute a design of its own that is just as oversized.
-  { concept: 'a ticket proposes a method, and the smallest sufficient scope is built in the established shape', patterns: [/ticket states a goal|not a design/i, /acceptance criteria/i, /smallest scope/i, /established shape/i] },
+  // 3.26.0: the goal is what the people a change serves need; the smallest
+  // scope is sized to that, never the other way round (architecture.md §1).
+  { concept: 'a ticket states a goal — what the people it serves need — proposes a method, and the smallest scope that fully delivers it is built in the established shape', patterns: [/ticket states a\s+goal/i, /people it serves need/i, /wording and acceptance criteria\s+propose a\s+method/i, /smallest scope that fully delivers/i, /established shape/i] },
 ];
 
 if (!existsSync(charterScript)) {

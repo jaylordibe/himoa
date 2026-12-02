@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/validation-report.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/validation-report.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Validation report: [change title]
 
@@ -106,6 +106,10 @@ records, log redaction.
 State explicitly what a static pass cannot prove.
 
 ## Residual risk and blockers
+
+Every Critical or High the review report lists as accepted by the human is a
+row here, with the human's decision verbatim (`standards/finding-report.md`
+§Severity).
 
 | Risk or blocker | Owner | What resolves it |
 |---|---|---|

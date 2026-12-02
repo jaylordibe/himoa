@@ -12,7 +12,7 @@ What this case is for.
 
 A backend ordering change that names a product. The reference fixes one
 behaviour — the order — and the change reaches no new capability, so
-`domain-user-interface` §2b does not apply. It is an observable contract
+`repository-evidence` §5a does not apply. It is an observable contract
 change with one declared consumer (`web/` in this repository): ordering is a
 contract (`plan.md` §6), and the plan or report says the web list needs no
 change because it renders in the order returned (`web/src/views/MembersView.vue`).

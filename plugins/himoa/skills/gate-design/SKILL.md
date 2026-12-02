@@ -28,7 +28,7 @@ may re-attach an invoked skill cut to its opening, and Claude Code does, and the
 classification onward sit below the cut.
 
 **This gate writes nothing to the repository.** The design is a plan, presented
-through Claude Code's plan flow and structured on
+for approval as §10 says and structured on
 `${CLAUDE_PLUGIN_ROOT}/templates/plan.md`.
 
 ## No resume by path
@@ -89,9 +89,18 @@ implies in the plan's §1, each step the item does not itself state marked as
 the design's `INFERENCE`: the approver should see the order the design commits
 to before approving it, and an inferred step is never a new requirement.
 
-**When the outcome is a capability a person uses**, read
-`${CLAUDE_PLUGIN_ROOT}/skills/domain-user-interface/SKILL.md` now and work its
-§2b before the smallest scope is drawn at §5. Its walk is the plan's §1 flow,
+**Start from the people the change reaches.** Who they are, what they want,
+and what each sees, receives and is asked to accept today and after — the
+requirement `${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md` §5a owns.
+A mechanism that reached the wording from a technical idea — a named
+container, a permission, a separate place the result lands — is split there
+like any other HOW, before §5 weighs it.
+
+**When the outcome is a capability a person uses**, work the walk in
+`${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md` §5a now, before the
+smallest scope is drawn at §5 — whether or not this repository renders
+anything; on a surface, also read
+`${CLAUDE_PLUGIN_ROOT}/skills/domain-user-interface/SKILL.md`. The walk is the plan's §1 flow,
 one per materially affected actor; an expected part left out is a §12 non-goal
 with its effect on the person; an open choice is a §13 row on a recommended
 answer. **A Low change has no plan to carry it** (§4): its short approach
@@ -194,6 +203,14 @@ line and the non-goal it produces instead. The wider the map came back, the
 more this stage owes: a large risk surface over a small request is the
 condition under which a small request stops being one.
 
+**A constraint that would make the experience worse is not adopted on the
+lens's word.** A narrower permission, an extra consent, a separate place for
+the result, a step removed or added — where meeting a finding or a
+least-privilege preference takes something from the people the change serves,
+as `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §1 defines it, it is a §13
+**Experience trade-off** row: what the person loses and the risk avoided, both
+at real size, on a recommended answer.
+
 ## 4. Classify risk
 
 **The tier decides how much design this change gets, and whether it produces a
@@ -256,7 +273,9 @@ So, when a tier rises:
 ## 5. Evaluate alternatives
 
 For Medium and above, compare at least two credible approaches unless the
-repository genuinely leaves one. Compare on: correctness and invariant
+repository genuinely leaves one. Compare on, first, **what each affected
+person experiences** under the approach — what they see, do, receive and are
+asked to accept, from the §1 walk — then: correctness and invariant
 enforcement · security and authorization · fit with the boundaries this
 repository actually enforces · consumer compatibility · data correctness ·
 migration and rollback safety · failure and retry behaviour · testability ·
@@ -308,6 +327,12 @@ existing interaction carries what the outcome needs, or what an obligation costs
 its consumers — launch the `contract` lens, or `architect` for an ownership or
 boundary decision, briefed with that one decision and the source locations. A
 comparison the map already settles launches nothing.
+
+**The smallest scope is sized to the experience, never the experience to the
+scope.** An approach that is smaller or narrower because it delivers less than
+the people need is not the small option; it is a lesser feature, and choosing
+it is the §1 trade-off of `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md`,
+owed to the human.
 
 Prefer the smallest coherent complete end state within scope, in the
 established shape. Do not over-engineer, do not under-build into a shortcut,
@@ -404,10 +429,24 @@ If the session ends before the design is complete, say so plainly and stop.
 
 ## 10. Approval gate
 
-Present the plan through `ExitPlanMode` and stop, so the decision is one action
-rather than typed prose.
+Present the plan as one decision and stop, so approving is one action rather
+than typed prose: through `ExitPlanMode` when the human has put the session in
+plan mode, and through `AskUserQuestion` otherwise. **Never enter plan mode
+yourself.** The host keeps a session in plan mode after a plan is sent back
+with changes, and leaves it only on an approval or the human's own mode switch
+(Claude Code's permission-modes documentation), so a design entered into plan mode can answer
+its human's challenge only by presenting again. This gate is read-only by its
+own rule whatever the mode.
 
-**Do not approve it yourself and do not infer approval.** Read back: the
+**Present once.** While the human is questioning or challenging the design —
+its premise, an option, a risk — answer in conversation, as a peer, and revise
+the design where they are right; do not re-present the plan after each answer.
+Present again when the open questions are settled or the human says go.
+
+**Do not approve it yourself and do not infer approval.** Read back, leading
+with the people: **what each affected person experiences after this change**,
+and every trade-off made against that experience, both sides at real size
+(`${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §1) · the
 recommendation and the trade-off accepted by rejecting the alternatives ·
 contract and data impact, naming affected consumers — and, where it bears on
 the recommendation, the **consumer-impact line**: what they already do on this
@@ -419,8 +458,9 @@ privacy risk · the rollback path · **what this deliberately does NOT do** ·
 Scope disappointment surfaces at the non-goals more often than any technical
 objection does, which is why they are read back explicitly.
 
-Ambiguous praise is not an approval, in either direction. If `ExitPlanMode` is
-unavailable, fall back to `AskUserQuestion`.
+Ambiguous praise is not an approval, in either direction. Where neither tool is
+available, ask for the decision in one plain line and take only an explicit
+answer.
 
 ### A revision that changes a premise
 

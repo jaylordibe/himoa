@@ -4,7 +4,7 @@ description: Writes a work ticket the way a business analyst or product owner wo
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/write-ticket/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/write-ticket/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Write a ticket
 
@@ -276,6 +276,16 @@ The same move, applied to a step of the process flow:
 Given:   "The order service calls the card provider, then saves the result on the order."
 Step:    "The customer learns whether the card was accepted, and the order shows the result."
 Idea:    "order service calls the provider; result saved on the order" → §9, non-binding.
+```
+
+The same move, applied to the story itself — the place a mechanism is hardest
+to see, because it reads as the person's own wish
+(`@HIMOA_HOME@/standards/repository-evidence.md` §5a):
+
+```text
+Given:   "As a host, I want bookings to appear in a dedicated bookings calendar."
+Story:   "As a host, I want my bookings to appear where I already look at my day."
+Idea:    "a separate calendar, reachable with a narrower permission" → §9, non-binding.
 ```
 
 The human will keep saying HOW. That is normal and it is not argued with. The

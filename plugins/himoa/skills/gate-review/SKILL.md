@@ -289,6 +289,17 @@ is the deliverable — `${CLAUDE_PLUGIN_ROOT}/standards/hosted-review.md` §7.
 Everything below is the local review, unchanged.
 
 - Fix verified Critical and High findings within the approved scope.
+- **A fix that is an experience trade-off is not routine remediation**, at
+  any severity — one that takes from, or adds a burden to, a person the change
+  serves beyond what the approved design promised, as
+  `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §1 defines it. Stop before
+  making it and bring it to the human on a recommended fix, with what the
+  person loses and the risk avoided, both at real size. Closing access nobody
+  was entitled to, and restoring what the approved design promised, are fixed
+  as usual. A Critical or High finding still blocks the gate until the human
+  decides; **one the human decides not to fix is accepted risk, not resolved**
+  — `${CLAUDE_PLUGIN_ROOT}/standards/finding-report.md` §Severity owns that
+  outcome and what it carries.
 - Fix Medium findings unless they require product or architecture approval.
 - Fix Low findings only when the fix is safe and local.
 - Add regression tests for every fix.
@@ -330,7 +341,9 @@ its report, and does not offer it — §2 of that file.
 
 **Conductor** — re-emit the pipeline ledger and go straight into validation.
 
-**An unresolved Critical or High finding stops the work in both modes.** Name
+**An unresolved Critical or High finding stops the work in both modes** — one
+the human accepted is not unresolved
+(`${CLAUDE_PLUGIN_ROOT}/standards/finding-report.md` §Severity). Name
 what remains and stop. This is not the inter-stage prompt that conductor mode
 removes; it is the gate doing its only job, and a pipeline that runs past it
 has not saved anyone time.

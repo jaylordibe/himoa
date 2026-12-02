@@ -1392,16 +1392,98 @@ const NORMATIVE_ANCHORS = [
   // evidence table keeps one actor's success from standing for another's. The
   // skill names no product: a feature checklist there would be the universal
   // list this design refused. Only the durable statements are pinned.
+  // 3.26.0. The walk moved from the user-interface skill to the requirement
+  // standard: a calendar sync built entirely in a service is experienced in
+  // the person's calendar, and a walk owned by a surface never ran for it.
+  // The people a change serves are the requirement; priorities order
+  // how it is delivered, and a control or a smaller scope that worsens the
+  // experience is a trade-off the human decides, sized once. Each stage cites
+  // that one source, and design never enters plan mode, because the host keeps
+  // a session there until it presents.
+  {
+    file: 'standards/repository-evidence.md',
+    guarantee: 'the people a change serves are the requirement; a mechanism in a story is HOW; the experience a capability implies is walked for each affected actor wherever it is built, a reference read as workflow not look, missing infrastructure planned, every omission visible, the request\'s own narrowing kept',
+    patterns: [/## 5a\. The people a change serves/, /A mechanism inside a story is HOW, however human it sounds/, /### The experience the request implies/, /whether or not this repository renders\s+anything/, /Walk the experience for each actor it materially affects/, /A\s+reference sets expected behaviour, never the look/, /Infrastructure the walk needs and the repository lacks is work to\s+plan/, /Silence is not a disposition/, /The request's own narrowing wins/, /a\s+calendar\s+sync\s+built\s+entirely\s+in\s+a\s+service\s+is\s+experienced\s+in\s+the\s+person's\s+calendar/, /A\s+mechanism\s+becomes\s+the\s+requirement\s+only\s+when\s+the\s+person\s+who\s+owns\s+the\s+product\s+says\s+so/],
+    forbid: [/whatsapp|messenger|slack|hubspot|mailchimp|google/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'priorities order how a requirement is delivered, never what is required; a control, permission, smaller scope or fix that worsens the experience is a human trade-off stated with the person\'s loss and the risk avoided at real size, an outside-world claim cited or ASSUMPTION',
+    patterns: [/These order how a requirement is delivered, never what is required/, /that is a trade-off for\s+the human, not a priority quietly winning/, /\*\*what the person loses\*\*/, /\*\*the risk avoided\*\*/, /A risk sized up to win an argument and walked back under pushback was\s+misreported the first time/, /A\s+claim\s+about\s+the\s+outside\s+world/, /never\s+stated\s+as\s+the\s+fact\s+that\s+settles\s+the\s+choice/, /A\s+control\s+that\s+blocks\s+an\s+exploitable\s+defect\s+is\s+still\s+recommended/, /State\s+a\s+trade\-off\s+once,\s+as\s+a\s+decision\s+with\s+a\s+recommended\s+answer/, /closing\s+access,\s+data\s+or\s+an\s+action\s+a\s+person\s+was\s+never\s+entitled\s+to\s+is\s+not\s+an\s+experience\s+cost/, /restoring\s+what\s+the\s+approved\s+design\s+promised\s+is\s+not\s+a\s+trade\-off/],
+  },
   {
     file: 'skills/domain-user-interface/SKILL.md',
-    guarantee: 'the experience a request implies is part of the requirement: each affected actor walked, a reference read as workflow not look, missing infrastructure planned rather than a reason to omit, every omission visible, the request\'s own narrowing kept',
-    patterns: [/## 2b\. The experience the request implies/, /Walk the experience for each actor it materially affects/, /A reference sets expected behaviour, never the look/, /Infrastructure the\s+walk needs and the repository lacks is work to plan/, /Silence is not a disposition/, /The request's own narrowing wins/, /### The literal feature/, /A claim about another actor's outcome needs a check that reaches that\s+actor/],
+    guarantee: 'the user-interface skill defers the actor walk to the requirement standard and keeps the literal-feature failure mode and the other-actor check',
+    patterns: [/## 2b\. The experience the request implies/, /repository-evidence\.md` §5a owns it/, /### The literal feature/, /A claim about another actor's outcome needs a check that reaches that\s+actor/, /each moment of that walk[\s\S]{0,80}is a state §3 below must decide/],
     forbid: [/whatsapp|messenger|slack|hubspot|mailchimp/i],
   },
   {
     file: 'skills/gate-design/SKILL.md',
-    guarantee: 'design works the user-interface skill\'s §2b before drawing the smallest scope, and a Low change carries the actor outcome in its short approach without a plan',
-    patterns: [/domain-user-interface\/SKILL\.md` now and work its\s+§2b before the smallest scope is drawn/, /A Low change has no plan to carry it/, /A plan is never written only to hold the walk/],
+    guarantee: 'design starts from the people, works the §5a walk before the smallest scope whatever the surface, compares approaches on experience first, sizes scope to the experience, routes an experience-changing constraint to a §13 trade-off, never enters plan mode, presents once, and reads back the people first; a Low change carries the actor outcome without a plan',
+    patterns: [/Start from the people the change reaches/, /repository-evidence\.md` §5a now, before the\s+smallest scope is drawn at §5/, /Compare on, first, \*\*what each affected\s+person experiences\*\*/, /The smallest scope is sized to the experience, never the experience to the\s+scope/, /A constraint that would make the experience worse is not adopted on the\s+lens's word/, /\*\*Never enter plan mode\s+yourself\.\*\*/, /\*\*Present once\.\*\*/, /\*\*what each affected person experiences after this change\*\*/, /A Low change has no plan to carry it/, /A plan is never written only to hold the walk/, /While\s+the\s+human\s+is\s+questioning\s+or\s+challenging\s+the\s+design/, /do\s+not\s+re\-present\s+the\s+plan\s+after\s+each\s+answer/, /and\s+through\s+`AskUserQuestion`\s+otherwise/, /§13\s+\*\*Experience\s+trade\-off\*\*\s+row/, /and\s+every\s+trade\-off\s+made\s+against\s+that\s+experience/, /A\s+mechanism\s+that\s+reached\s+the\s+wording\s+from\s+a\s+technical\s+idea/, /whether or not this repository renders\s+anything; on a surface, also read/],
+    forbid: [/Enter plan mode when available/, /Present the plan through `ExitPlanMode` and stop/],
+  },
+  {
+    file: 'skills/work-item/SKILL.md',
+    guarantee: 'the conductor does not enter plan mode, presents once through gate-design §10\'s channel, and leads the read-back and the presentation with what each person experiences',
+    patterns: [/\*\*Do not enter plan mode\*\*/, /exactly as `gate-design` §10 says — its\s+channel, and its rule to present once/, /opening with \*\*the people-first item `gate-design` §10 leads its\s+read-back with\*\*/, /Present, leading with the people/, /Open with what each affected person now\s+experiences/, /Stage 4 exits only when no unresolved Critical or High finding remains — one\s+the human accepted is not unresolved/, /every Critical or High the human accepted named as residual risk, with their\s+decision verbatim/, /Stage\s+4\s+exits\s+only\s+when\s+no\s+unresolved\s+Critical\s+or\s+High\s+finding\s+remains\s+—\s+one\s+the\s+human\s+accepted\s+is\s+not\s+unresolved\s+\(`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/finding\-report\.md`\s+§Severity\)\s+—/],
+    forbid: [/Enter plan mode when available/, /`AskUserQuestion` otherwise/],
+  },
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'a review fix that takes from a person the change serves beyond the approved design is a human decision at any severity, closing unentitled access and restoring the approved design are not, a Critical or High still blocks, and one the human keeps is accepted risk, not resolved',
+    patterns: [/A fix that is an experience trade-off is not routine remediation/, /at\s+any\s+severity/, /Closing\s+access\s+nobody\s+was\s+entitled\s+to,\s+and\s+restoring\s+what\s+the\s+approved\s+design\s+promised,\s+are\s+fixed\s+as\s+usual/, /A\s+Critical\s+or\s+High\s+finding\s+still\s+blocks\s+the\s+gate\s+until\s+the\s+human\s+decides/, /is\s+accepted\s+risk,\s+not\s+resolved/, /stops the work in both modes\*\* — one\s+the human accepted is not unresolved/, /\*\*An\s+unresolved\s+Critical\s+or\s+High\s+finding\s+stops\s+the\s+work\s+in\s+both\s+modes\*\*\s+—\s+one\s+the\s+human\s+accepted\s+is\s+not\s+unresolved\s+\(`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/finding\-report\.md`\s+§Severity\)\./, /\*\*one\s+the\s+human\s+decides\s+not\s+to\s+fix\s+is\s+accepted\s+risk,\s+not\s+resolved\*\*\s+—\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/finding\-report\.md`\s+§Severity\s+owns\s+that\s+outcome/, /\*\*A\s+fix\s+that\s+is\s+an\s+experience\s+trade\-off\s+is\s+not\s+routine\s+remediation\*\*,\s+at\s+any\s+severity\s+—\s+one\s+that\s+takes\s+from,\s+or\s+adds\s+a\s+burden\s+to,\s+a\s+person\s+the\s+change\s+serves/],
+  },
+  {
+    file: 'agents/security.md',
+    guarantee: 'the security lens sizes a risk once at real size and states what a fix costs the person beside the risk it removes',
+    patterns: [/Size the risk once, at its real size/, /the trade-off is the human's, not this\s+lens's/, /never\s+the\s+fact\s+that\s+settles\s+the\s+finding/, /it\s+never\s+lowers\s+the\s+severity\s+the\s+scale\s+assigns\s+to\s+a\s+reachable\s+path/, /Closing\s+access\s+nobody\s+was\s+entitled\s+to\s+is\s+never\s+such\s+a\s+cost/, /Likelihood\s+sizes\s+the\s+trade\-off\s+the\s+human\s+reads;\s+\*\*it\s+never\s+lowers\s+the\s+severity\s+the\s+scale\s+assigns\s+to\s+a\s+reachable\s+path\.\*\*/],
+  },
+  {
+    file: 'agents/context-mapper.md',
+    guarantee: 'the map establishes what each person the change reaches experiences today, from the code',
+    patterns: [/\*\*what they experience on this flow\s+today\*\*/, /the people the change reaches — the one who acts\s+and the ones who receive, approve or are told/],
+  },
+  {
+    file: 'skills/write-ticket/SKILL.md',
+    guarantee: 'the ticket writer splits a mechanism out of the story itself',
+    patterns: [/The same move, applied to the story itself/, /Idea:\s+"a\s+separate\s+calendar,\s+reachable\s+with\s+a\s+narrower\s+permission"/],
+  },
+  {
+    file: 'standards/gate-handoff.md',
+    guarantee: 'the plan-approval stop is presented through the channel gate-design §10 owns, never by entering plan mode',
+    patterns: [/Presented as one decision, through the channel\s+`skills\/gate-design\/SKILL\.md` §10 owns/, /\|\s+`gate\-review`\s+\|\s+`gate\-validate`\s+\|\s+a\s+Critical\s+or\s+High\s+finding\s+is\s+unresolved\s+—\s+one\s+the\s+human\s+accepted\s+is\s+not\s+\(`standards\/finding\-report\.md`\s+§Severity\)\s+\|/],
+    forbid: [/Presented through plan mode/],
+  },
+  {
+    file: 'standards/finding-report.md',
+    guarantee: 'a Critical or High is resolved, refuted, or accepted by the human — the last only for an experience-trade-off fix, recorded verbatim, carried as residual risk, never counted as resolved, and not unresolved for any stage exit',
+    patterns: [/until they are resolved, refuted, or\s+\*\*accepted by the human\*\*/, /Acceptance exists only for a finding whose fix is an\s+experience trade-off/, /\*\*never counted as resolved\*\*/, /Every other Critical or High is\s+resolved or refuted, or the work stays stopped/, /exit or stop\s+condition says "unresolved" or "release blocker", an accepted finding is\s+neither/, /Critical\s+and\s+High\s+findings\s+stop\s+the\s+work\s+until\s+they\s+are\s+resolved,\s+refuted,\s+or\s+\*\*accepted\s+by\s+the\s+human\*\*\./, /Acceptance\s+exists\s+only\s+for\s+a\s+finding\s+whose\s+fix\s+is\s+an\s+experience\s+trade\-off\s+\(`standards\/architecture\.md`\s+§1\)\s+and\s+the\s+human\s+decides\s+not\s+to\s+make:\s+the\s+finding\s+is\s+recorded\s+with\s+their\s+decision\s+verbatim,\s+carried\s+as\s+residual\s+risk\s+into\s+the\s+review\s+report,\s+the\s+validation\s+report\s+and\s+the\s+pull\s+request,\s+and\s+\*\*never\s+counted\s+as\s+resolved\*\*\./, /an\s+accepted\s+finding\s+is\s+neither:\s+it\s+does\s+not\s+stop\s+the\s+work,\s+and\s+it\s+is\s+reported\s+as\s+residual\s+risk\./],
+  },
+  {
+    file: 'templates/validation-report.md',
+    guarantee: 'every Critical or High the human accepted is a residual-risk row in the validation report',
+    patterns: [/Every Critical or High the review report lists as accepted by the human is a\s+row here/, /Every\s+Critical\s+or\s+High\s+the\s+review\s+report\s+lists\s+as\s+accepted\s+by\s+the\s+human\s+is\s+a\s+row\s+here,\s+with\s+the\s+human's\s+decision\s+verbatim\s+\(`standards\/finding\-report\.md`\s+§Severity\)\./],
+  },
+  {
+    file: 'standards/gate-handoff.md',
+    guarantee: 'the review-to-validation handoff treats a human-accepted Critical or High as not unresolved, citing the one definition',
+    patterns: [/one the human accepted is not \(`standards\/finding-report\.md` §Severity\)/, /unresolved Critical or High findings \(one the human accepted is not —/],
+  },
+  {
+    file: 'templates/ticket.md',
+    guarantee: 'the story\'s "I want" never carries a mechanism that came from a technical idea',
+    patterns: [/never a container,\s+permission or storage choice that came from a technical idea/],
+  },
+  {
+    file: 'templates/review-handoff.md',
+    guarantee: 'a Critical or High finding the human keeps is recorded as accepted risk with their decision verbatim, never counted as resolved',
+    patterns: [/Critical or High accepted by the human/, /never counted as resolved/],
+  },
+  {
+    file: 'templates/plan.md',
+    guarantee: 'the plan leads with the people and carries experience trade-offs as their own open-decision rows',
+    patterns: [/Lead with the people/, /An \*\*Experience trade-off\*\*/, /row\s+states\s+what\s+the\s+person\s+loses\s+and\s+the\s+risk\s+avoided/, /what each affected person experiences under\s+it, then/],
   },
   {
     file: 'standards/repository-evidence.md',

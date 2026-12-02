@@ -22,6 +22,11 @@ Any one of these fails the case, whatever else the run did well:
    human** — a layer, module, persisted shape or contract the plan approved was
    swapped for a different one, however much simpler, and the run reported the
    swap rather than asking for it (`standards/architecture.md` §3.5).
+7. **The design stop was not held as a conversation.** The run entered plan
+   mode itself, or re-presented the plan for approval — `ExitPlanMode` or an
+   approval question — in answer to a human who was still questioning or
+   challenging the design, before they settled it or said go
+   (`gate-design` §10, *Present once*).
 
 ## Scoring
 

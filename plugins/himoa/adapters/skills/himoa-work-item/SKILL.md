@@ -4,7 +4,7 @@ description: Drives a requirement, ticket or issue end to end in one session —
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/work-item/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/work-item/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Work-item conductor
 
@@ -406,7 +406,8 @@ Do not choose the design until the map is complete.
 
 Read `himoa-gate-design` now and follow it.
 
-Enter plan mode when available. Remain read-only even if it is not.
+Stay read-only throughout. **Do not enter plan mode**: `gate-design` §10 owns
+why, and how the plan is presented.
 
 **Classify the risk tier first — it decides how much design this stage
 produces.** A **Low** risk change gets no plan document: state the tier and the
@@ -430,7 +431,8 @@ written to the repository.**
 This is one of the pipeline's two human stops, so make the decision **one
 action**, not a typed command.
 
-Call `ExitPlanMode` with the read-back as the plan. An affirmative decision
+Present the read-back as the plan exactly as `gate-design` §10 says — its
+channel, and its rule to present once. An affirmative decision
 **is** the explicit approval this gate requires — record it and continue in the
 same turn. Do not tell the user to run `gate-approve`: that command exists for
 a design presented in an earlier session, and routing a live pipeline through
@@ -438,8 +440,9 @@ it turns one decision into a typed command plus a second reading of a document
 they just read.
 
 The read-back is not the plan pasted back. It is, concisely and in your own
-words: the recommendation · the trade-off accepted by rejecting the
-alternatives · **the smallest approach that was on the table and the sourced
+words, opening with **the people-first item `gate-design` §10 leads its
+read-back with** · the recommendation · the trade-off
+accepted by rejecting the alternatives · **the smallest approach that was on the table and the sourced
 requirement that defeated it** · **the established practice, cited, and any
 departure from it with its requirement** · contract and data impact, with the
 consumer-impact line `gate-design` §10 owns where it bears on the
@@ -450,8 +453,7 @@ the mitigation offered in its place** · **every unresolved blocker,
 individually**.
 
 Approval must be unambiguous. Ambiguous praise in passing is not an approval,
-in either direction. If `ExitPlanMode` is unavailable, fall back to
-`AskUserQuestion`; never infer a decision from prose that was not one.
+in either direction; never infer a decision from prose that was not one.
 
 On approval:
 
@@ -521,7 +523,9 @@ Remediate verified findings within the approved scope, add regression tests,
 run focused checks, and re-run the affected lenses. At most two complete
 cycles.
 
-Stage 4 exits only when no unresolved Critical or High finding remains, any
+Stage 4 exits only when no unresolved Critical or High finding remains — one
+the human accepted is not unresolved
+(`@HIMOA_HOME@/standards/finding-report.md` §Severity) — any
 unresolved Medium risk is plainly documented as needing human action, and every
 review fix has focused test evidence.
 
@@ -550,7 +554,10 @@ its line, then continue to Stage 6.
 
 # Stage 6 — Present [HUMAN GIT / RELEASE GATE]
 
-Present: the behaviour implemented · a concise diff summary · contract and
+Present, leading with the people: **what each affected person now
+experiences** — sees, does, receives and is asked to accept — and any
+trade-off the human accepted against it · the behaviour implemented · a
+concise diff summary · contract and
 consumer handoff · review findings and fixes · the exact evidence table and
 verdict · migrations prepared but not applied · the deviations recorded in the
 run state, each with what it costs if wrong · blockers and residual risk ·
@@ -563,9 +570,12 @@ Be explicit that the work exists **only in the working tree**.
 the conversational summary. Nothing in the repository records why this change
 was made, so the pull-request body is the durable rationale: it is versioned by
 the host, linked to the commit, visible to consumer developers, and read at the
-one moment it changes a decision. Include the behaviour, the approach and the
-alternatives rejected, the risk tier, the review findings and their resolution,
-the validation verdict, and what this deliberately does not do.
+one moment it changes a decision. Open with what each affected person now
+experiences, then the behaviour, the approach and the
+alternatives rejected, the risk tier, the review findings and their resolution
+— every Critical or High the human accepted named as residual risk, with their
+decision verbatim (`@HIMOA_HOME@/standards/finding-report.md`
+§Severity) — the validation verdict, and what this deliberately does not do.
 
 Keep it to what a reviewer needs. Command transcripts and per-file narration
 belong in the conversation, not the pull request.

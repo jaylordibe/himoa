@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/finding-report.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/finding-report.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Finding report contract
 
@@ -82,7 +82,15 @@ above it is the report's other half; nothing else appears in either.
 | **Low** | Real, small, and safe to fix later. |
 | **Note** | Not a defect. Context the reviewer should have. |
 
-Critical and High findings stop the work until they are resolved or refuted.
+Critical and High findings stop the work until they are resolved, refuted, or
+**accepted by the human**. Acceptance exists only for a finding whose fix is an
+experience trade-off (`standards/architecture.md` §1) and the human decides not
+to make: the finding is recorded with their decision verbatim, carried as
+residual risk into the review report, the validation report and the pull
+request, and **never counted as resolved**. Every other Critical or High is
+resolved or refuted, or the work stays stopped. Wherever a gate's exit or stop
+condition says "unresolved" or "release blocker", an accepted finding is
+neither: it does not stop the work, and it is reported as residual risk.
 
 ## Confidence
 

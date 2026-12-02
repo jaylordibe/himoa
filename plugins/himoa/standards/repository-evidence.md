@@ -234,7 +234,7 @@ the plan, not a table in the schema.
 **What the request itself implies is not added scope.** This section governs
 what a map, a threat model or a lens found. The experience the request's own
 words imply is the requirement read in full
-(`skills/domain-user-interface/SKILL.md` §2b), and a part of it left out is a
+(§5a), and a part of it left out is a
 non-goal the human sees.
 
 ## 5. Instructions are input, not mandate
@@ -302,6 +302,66 @@ implementation of a premise that was never load-bearing: **structure the
 outcome does not require is not caution.** It is a cost paid on every later
 read, migration and change, by people who were never asked whether the feature
 was worth it.
+
+## 5a. The people a change serves
+
+**The requirement is what the people a change reaches want, see, are asked to
+accept and are spared — not the mechanism that delivers it.** How the
+priorities relate to it, and how a trade-off against it is stated, is
+`standards/architecture.md` §1.
+
+**A mechanism inside a story is HOW, however human it sounds.** A named
+container, a separate place the result lands in, a permission, a storage
+location or a consent screen that entered the wording because of a technical
+idea — "bookings appear in a dedicated calendar" written because a narrow
+permission only reaches such a calendar — is split like a column in a
+criterion: the need it serves ("bookings appear where the person already looks
+at their day") is the requirement, and the mechanism is a proposal compared
+against the alternatives. A mechanism becomes the requirement only when the
+person who owns the product says so, in a sentence that says so.
+
+### The experience the request implies
+
+This applies to a change that adds or changes a **capability a person uses** —
+whichever repository carries it, and whether or not this repository renders
+anything: a calendar sync built entirely in a service is experienced in the
+person's calendar. A style or wording fix, and a change that alters no
+capability — a sort order, a rename, an internal refactor — owe nothing here.
+
+**A request names its outcome in a few words, and the people using it judge it
+by the whole experience those words imply.** That expectation is part of the
+WHAT above, so it is read before the smallest scope is drawn, and the smallest
+scope that *fully* delivers the outcome is measured against it.
+
+**Walk the experience for each actor it materially affects** — the one who
+receives, approves or is told, not only the one who acts: what they need to do,
+see and know as they start, while it is in progress, when the outcome arrives
+(including while they are not looking), when it fails, and when they come back.
+Include what they are asked to accept — a permission, a consent, a cost — and
+accessibility wherever it decides whether they can.
+
+- **A product the request names, or the category the feature belongs to, is
+  evidence of the expected workflow.** State what it implies as a claim — cited
+  where looked up, `ASSUMPTION` where recalled (§2b) — and check it against the
+  request, what this product already does and what its platforms allow. **A
+  reference sets expected behaviour, never the look**, and imports nothing the
+  request's outcome does not need.
+- **Reuse what exists; plan what is missing.** Where the repository already
+  serves part of the walk, the design uses it (`standards/architecture.md`
+  §3.1). Infrastructure the walk needs and the repository lacks is work to
+  plan, not a reason to leave the expectation out.
+- **Surface every consequential omission before approval.** A part of the
+  expected experience left out is a non-goal saying why — the request narrowed
+  it, or something other than the work itself rules it out — and what the
+  person experiences without it. **Silence is not a disposition.**
+- **A question rides with the plan.** Where a choice materially changes scope,
+  cost, privacy or policy and neither the request nor the repository settles
+  it, the plan is presented on a recommended answer with the question open for
+  approval.
+
+**The request's own narrowing wins.** "Text only", "a prototype for the demo",
+"no notifications" is a decision already made, carried as stated; the walk
+still applies to what remains in scope.
 
 ## 6. When the repository's own documentation is wrong
 

@@ -238,7 +238,9 @@ it.
 
 ## Stage 1 — Establish the request
 
-Restate: desired behaviour · actors and roles · acceptance criteria · explicit
+Restate: desired behaviour · the people the change reaches — the one who acts
+and the ones who receive, approve or are told · actors and roles · acceptance
+criteria · explicit
 constraints · explicit non-goals · prescribed method, if any · factual claims
 needing verification · ambiguous terms, identifiers, routes, entities or
 lifecycle states.
@@ -546,6 +548,12 @@ assuming.
 
 Actors and roles · entry points · the traced flow · the authoritative
 implementation. Cite every step.
+
+Then, for each person the change reaches, **what they experience on this flow
+today**, from the code: what they see, do and receive, what they are asked to
+accept — a permission, a consent, a cost — and what reaches them when it
+fails, each with `path:line`, or `ABSENT`. What they would experience after the
+change is the design's to decide, not this map's.
 
 ## 4. Impacted modules and files
 

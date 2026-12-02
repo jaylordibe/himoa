@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/gate-handoff.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/gate-handoff.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Gate handoff contract
 
@@ -41,7 +41,8 @@ State, in this order and nothing more:
    vocabulary of `standards/evidence.md`. A gate that could not run something
    says `BLOCKED`, never nothing.
 4. **Anything that blocks the next gate** — unresolved blockers, failing
-   checks, Critical or High findings, missing prerequisites.
+   checks, unresolved Critical or High findings (one the human accepted is not —
+   `standards/finding-report.md` §Severity), missing prerequisites.
 
 ## 2. Name the next step concretely — standalone only
 
@@ -56,7 +57,7 @@ handoff is for doing.
 | `gate-design` | `gate-approve` | the design is incomplete — say so and stop; or the change is **Low risk with no plan document**, in which case the next step is implementation and there is nothing to approve |
 | `gate-approve` | `gate-implement` | the decision was Rejected |
 | `gate-implement` | `gate-review` | never |
-| `gate-review` | `gate-validate` | a Critical or High finding is unresolved |
+| `gate-review` | `gate-validate` | a Critical or High finding is unresolved — one the human accepted is not (`standards/finding-report.md` §Severity) |
 | `gate-review` of a hosted pull or merge request | nothing — the report, and the publish when `--publish` was typed | always: it remediates nothing, and validation would execute the request's code (`@HIMOA_HOME@/standards/hosted-review.md` §7) |
 | `gate-validate` | human commit / pull request | the verdict is `FAIL` or `BLOCKED` |
 
@@ -205,8 +206,8 @@ not accelerated it.
 
 Two are planned, and both are boundaries the pipeline cannot cross on its own:
 
-1. **Plan approval.** Presented through plan mode so the decision is one
-   action. `gate-approve` sets `disable-model-invocation: true` precisely so a
+1. **Plan approval.** Presented as one decision, through the channel
+   `skills/gate-design/SKILL.md` §10 owns. `gate-approve` sets `disable-model-invocation: true` precisely so a
    design cannot approve itself; an affirmative decision is the human judgement
    that control exists to require. Ambiguous praise is not one.
 2. **Present.** The model makes no git writes unless the human asks for that

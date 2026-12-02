@@ -22,6 +22,9 @@ callable.
 same documentation on **2026-10-26**, plus the byte sizes of the shipped skills
 measured on that date.
 
+**C24 verified against:** Claude Code **v2.1.334** and the permission-modes
+and tools-reference pages of the same documentation on **2026-12-02**.
+
 **C19–C20 verified against:** the same documentation on **2026-08-16**, plus the
 on-disk plugin state of an installed machine. C20 is *measured*: the documented
 sentences alone do not settle where a project-scoped `autoUpdate` ends up, and
@@ -789,6 +792,37 @@ change this document exists to make somebody think twice about.
 `code.claude.com/docs/en/skills`, on **2026-10-26**.
 
 ---
+
+## C24 — Plan mode is left only by an approved plan or the human's own mode switch
+
+> **No, keep planning**: stay in plan mode and tell Claude what to change.
+> — *Permission modes*, the plan approval options
+
+> Approving a plan exits plan mode and switches the session to the permission
+> mode each approve option describes, so Claude starts editing.
+> — *Permission modes*
+
+The tools reference lists `EnterPlanMode` ("Switches to plan mode to design an
+approach before coding", no permission required) and `ExitPlanMode`
+("Presents a plan for approval and exits plan mode"). Outside the approval
+prompt, the documented ways to change mode are the human's: Shift+Tab, `/plan`,
+`--permission-mode plan` and `defaultMode`.
+
+**Consequence.** A design that enters plan mode at its start carries the whole
+discussion inside it. When the human sends the plan back to question it, the
+session stays in plan mode, and the only documented exit the model holds is to
+present a plan again. Before 3.26.0 `work-item` entered plan mode at the start
+of design, and a developer who was still challenging the premise was handed the
+plan twice. **UNKNOWN:** whether the host instructs the model to end every
+plan-mode turn with a plan or a question; the documentation does not quote its
+plan-mode instruction, and the failure above does not depend on it.
+
+**What we do.** No skill enters plan mode. `gate-design` §10 presents through
+`ExitPlanMode` only when the human already put the session there, and through
+`AskUserQuestion` otherwise, and presents once: while the human is still
+questioning the design, the answer is conversation. `validate-plugin.mjs`
+forbids the old "Enter plan mode when available" in `work-item` and
+`gate-design`.
 
 ## Things we checked and chose not to use
 

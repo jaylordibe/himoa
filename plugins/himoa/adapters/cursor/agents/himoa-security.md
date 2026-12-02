@@ -5,7 +5,7 @@ model: inherit
 readonly: true
 ---
 
-<!-- GENERATED from plugins/himoa/agents/security.md by tests/validate-adapter-projection.mjs (himoa 3.25.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/agents/security.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Mission
 
@@ -335,6 +335,18 @@ regression.
 
 A finding that cannot name a reachable path is a hardening suggestion. Label it
 `Note`, not `High`.
+
+**Size the risk once, at its real size.** The impact is what happens, to whom,
+and how likely on the evidence; a claim about what a provider, platform or
+regulator would do is cited or labelled `ASSUMPTION`, never the fact that
+settles the finding. Likelihood sizes the trade-off the human reads; **it never
+lowers the severity the scale assigns to a reachable path.** **Where the
+minimal fix takes something from a person the change serves** — a narrower
+permission, an added consent, a removed or relocated result — the finding says
+so beside the risk it removes, and the trade-off is the human's, not this
+lens's. Closing access nobody was entitled to is never such a cost.
+`@HIMOA_HOME@/standards/architecture.md` §1 is where that trade-off is
+defined, for a case this leaves open.
 
 Critical and High findings block progression.
 

@@ -187,7 +187,7 @@ pulls the repository runs only `/plugin install himoa@jaylordibe`.
 ```
 
 `work-item` also accepts an issue key or an issue URL. On Claude Code, the
-approval stop is a single decision in plan mode, not a command to type.
+approval stop is a single decision, not a command to type.
 
 ### Where your truth lives
 
