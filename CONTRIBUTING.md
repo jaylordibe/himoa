@@ -34,7 +34,7 @@ node tests/validate-charter.mjs
 node tests/run-doctor-fixtures.mjs
 node tests/validate-install-settings.mjs
 claude plugin validate ./plugins/himoa --strict
-shellcheck plugins/himoa/scripts/*.sh plugins/himoa/bin/*
+shellcheck plugins/himoa/scripts/*.sh plugins/himoa/scripts/himoa-* plugins/himoa/scripts/lib/*
 ```
 
 All of them run in CI and take seconds together.

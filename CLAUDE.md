@@ -28,7 +28,7 @@ which is why almost everything in `tests/` exists.
 | Adapter installers and bootstrap | `node tests/validate-adapter-install.mjs` |
 | Eval stub host self-test | `bash evals/host-stub/self-test.sh` |
 | Regenerate the adapter projection | `node tests/validate-adapter-projection.mjs --write` |
-| Lint (the CI form) | `find plugins -type f \( -name '*.sh' -o -path '*/bin/*' \) -print0 \| xargs -0 shellcheck --severity=warning --external-sources` |
+| Lint (the CI form) | `find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \) -print0 \| xargs -0 shellcheck --severity=warning --external-sources` |
 | Official validator | `claude plugin validate ./plugins/himoa --strict` |
 
 There is no build, no type check and no end-to-end suite.
@@ -59,9 +59,9 @@ are silent from this side.
 | Path pattern | Why a change here is High risk |
 |---|---|
 | `plugins/himoa/scripts/session-charter.sh` | The always-on charter, paid on every request in every installed repository |
-| `plugins/himoa/bin/himoa-install-settings` | The only component that writes to a file a consuming repository owns |
-| `plugins/himoa/bin/lib/himoa-adapter-install.sh` | The shared Codex/Cursor installer logic — the only code that writes into a developer's `$HOME`. A path or collision bug corrupts a developer's agent setup |
-| `plugins/himoa/bin/himoa-doctor` | The audit consumers trust to tell them their contract is intact |
+| `plugins/himoa/scripts/himoa-install-settings` | The only component that writes to a file a consuming repository owns |
+| `plugins/himoa/scripts/lib/himoa-adapter-install.sh` | The shared Codex/Cursor installer logic — the only code that writes into a developer's `$HOME`. A path or collision bug corrupts a developer's agent setup |
+| `plugins/himoa/scripts/himoa-doctor` | The audit consumers trust to tell them their contract is intact |
 | `tests/validate-adapter-projection.mjs` | The canonical→(Codex, Cursor) transform. A wrong transform ships a stale or broken methodology to every non-Claude consumer, silently |
 | `plugins/himoa/hooks/hooks.json` | Decides what runs in every session |
 | `plugins/himoa/.claude-plugin/plugin.json` | `version` here is the only brake between a changed standard and every auto-updating consumer |
@@ -85,12 +85,12 @@ plugins/himoa/
   standards/                        the normative texts agents read
   templates/                        thinking aids, never committed by a run
   scripts/session-charter.sh        the SessionStart charter — the only hook
-  bin/himoa-doctor                     repository contract audit, read-only
-  bin/himoa-install-settings           the project dependency declaration merge (project only, never $HOME)
-  bin/himoa-{codex,cursor,gemini}-install  machine adapter installers (write $HOME; --repo bootstraps AGENTS.md)
-  bin/himoa-copilot-install            repo-only adapter bootstrap (Copilot is a cloud agent; never $HOME)
-  bin/himoa-{codex,cursor,copilot,gemini}-doctor  adapter installation audits, read-only
-  bin/lib/                             shared installer/doctor logic sourced by the wrappers
+  scripts/himoa-doctor                 repository contract audit, read-only
+  scripts/himoa-install-settings       the project dependency declaration merge (project only, never $HOME)
+  scripts/himoa-{codex,cursor,gemini}-install  machine adapter installers (write $HOME; --repo bootstraps AGENTS.md)
+  scripts/himoa-copilot-install        repo-only adapter bootstrap (Copilot is a cloud agent; never $HOME)
+  scripts/himoa-{codex,cursor,copilot,gemini}-doctor  adapter installation audits, read-only
+  scripts/lib/                         shared installer/doctor logic sourced by the wrappers
   adapters/                         GENERATED projection — never hand-edited. skills/ standards/ templates/
                                     AGENTS.himoa.md are shared; codex/ cursor/ copilot/ gemini/ hold per-host adapter files
   reference/                        AGENTS.md + CLAUDE.md templates, marketplace declaration

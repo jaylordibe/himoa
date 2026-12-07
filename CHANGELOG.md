@@ -12,6 +12,73 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.0.0 — 2026-12-07
+
+**The plugin's executables moved from `bin/` to `scripts/`, and nothing puts
+them on `PATH` any more.** claude.ai Chat, Cowork and organization-settings
+distribution refuse a plugin with a top-level `bin/` outright, and
+`claude plugin validate --strict` failed on it. The skills that ran these
+commands by bare name also depended on Claude Code putting `bin/` on the Bash
+tool's `PATH` — a host feature the framework may use and must never require.
+Behaviour, output and every write boundary are unchanged; only where the
+scripts live and how they are invoked changed. This is a MAJOR bump because,
+per the versioning contract, a consumer may have to act.
+
+### Upgrade note — what a consuming repository must do
+
+**Through the skills: nothing.** `/himoa:framework-install` and
+`/himoa:framework-doctor` now run each script as
+`"${CLAUDE_PLUGIN_ROOT}/scripts/<name>"`.
+
+**Typing a command by bare name in a Claude Code session** (`himoa-doctor`,
+`himoa-install-settings`, `himoa-{codex,cursor,copilot,gemini}-install`,
+`himoa-{codex,cursor,copilot,gemini}-doctor`): it is no longer found. Use the
+skill, or run the script by its path in the installed plugin.
+
+**Running the adapter installers from a clone** (Codex, Cursor, Copilot,
+Gemini): the path changes from `himoa/plugins/himoa/bin/<name>` to
+`himoa/plugins/himoa/scripts/<name>`. Command names, flags and output are the
+same. Adapters already installed in `$HOME` reference neither path and need
+nothing.
+
+### Changed
+
+- `bin/himoa-*` → `scripts/himoa-*` and `bin/lib/` → `scripts/lib/`, beside
+  `session-charter.sh`; contents unchanged except the library source path in
+  `himoa-doctor` and `himoa-install-settings`, which resolve the plugin root as
+  before.
+- `framework-install` and `framework-doctor` invoke the scripts by plugin path.
+- `validate-plugin.mjs` fails a top-level `bin/` and a shipped skill that runs
+  a Himoa command by bare name, so the portability property cannot regress; its
+  script checks now cover every file in `scripts/`. The lint command (CI,
+  `CLAUDE.md`, development guide) shellchecks `plugins/himoa/scripts/*` for
+  the extensionless commands.
+- Docs: the consuming guide and adapter smoke test run the installers from a
+  clone's `scripts/`; `CLAUDE.md` high-risk paths and layout, `CODEOWNERS`,
+  `SECURITY.md`, `CONTRIBUTING.md`, architecture and cross-agent architecture
+  follow the move. Adapter projection regenerated for the version.
+
+### Added — ready for Anthropic's plugin directory
+
+- `plugin.json` carries the directory listing fields: `icon`
+  (`assets/icon.png`, the Himoa mark), `documentationUrl`, `supportUrl` and
+  `privacyPolicyUrl`. Claude Code ignores them at load time.
+- `PRIVACY.md` states what reaches a network and why: install and
+  auto-update from GitHub; the issue tracker a `work-item` or `write-ticket`
+  run is given a key for, including the comments `work-item` posts on finishing
+  without a further prompt; a hosted review of a named pull request and its
+  `--publish` post; and the public links in Copilot's reviewer files. No script
+  makes a network call. It also lists everything Himoa writes and where. Both
+  READMEs point to it, and `validate-plugin.mjs` fails PRIVACY.md when a
+  skill's write path is no longer disclosed there.
+- `.gitattributes` forces LF on the extensionless scripts (the old `bin/*`
+  rule never matched them); `SECURITY.md` names the three settings keys.
+
+This repository's own marketplace keeps serving the plugin as before; a
+directory listing is an additional channel, submitted by the maintainer.
+Whether the scripts run on Chat or Cowork is not documented upstream and not
+claimed here; the move only removes the refusal.
+
 ## 3.27.0 — 2026-12-07
 
 **Below Critical, whether the approved thing was built is no longer judged

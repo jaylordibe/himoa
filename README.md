@@ -345,11 +345,11 @@ marketplace serves this repository directly.
   exactly three keys into your project's `.claude/settings.json` —
   `extraKnownMarketplaces`, `enabledPlugins` and
   `env.CLAUDE_CODE_ENABLE_TODO_TOOLS` — never `permissions`, never `hooks`, and
-  nothing in `$HOME`. The `himoa-<host>-install` bins write only Himoa-owned,
+  nothing in `$HOME`. The `himoa-<host>-install` scripts write only Himoa-owned,
   prefixed paths, are idempotent, and never overwrite unrelated files or
   destroy an existing `AGENTS.md`.
 
-Rationale: [architecture](docs/architecture.md) · [SECURITY.md](SECURITY.md).
+Rationale: [architecture](docs/architecture.md) · [SECURITY.md](SECURITY.md) · [PRIVACY.md](PRIVACY.md) — no telemetry, no service; what it reads and posts.
 
 ### Update
 

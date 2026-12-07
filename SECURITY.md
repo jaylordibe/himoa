@@ -125,9 +125,9 @@ a credential, or a fabricated verdict — as in scope for a report.
 The plugin has **no runtime dependencies** beyond `jq`. It is Markdown, JSON and
 POSIX shell, and it executes nothing it did not ship. The only script
 it runs *on its own* is `scripts/session-charter.sh`, on `SessionStart`. Two more
-run only when you invoke them: `bin/himoa-doctor`, which is read-only, and
-`bin/himoa-install-settings`, which `framework-install` calls and which writes only
-the two declaration keys in the project's own settings. Third-party GitHub
+run only when you invoke them: `scripts/himoa-doctor`, which is read-only, and
+`scripts/himoa-install-settings`, which `framework-install` calls and which writes only
+the three declaration keys in the project's own settings. Third-party GitHub
 Actions in this repository's own CI are pinned to commit SHAs rather than tags.
 
 Updates are gated on the plugin's `version` field: with an explicit version,

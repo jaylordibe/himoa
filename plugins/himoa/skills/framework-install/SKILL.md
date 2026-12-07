@@ -50,7 +50,7 @@ another member of `env`. That third key grants nothing and denies nothing; it
 only lets a run's stages appear in the task panel. A developer who turns on a
 permission mode is entitled to get that mode, not one a plugin rewrote
 underneath them. Declaring a dependency and rewriting someone's permission
-posture are different acts, and `bin/himoa-install-settings` is written so the
+posture are different acts, and `scripts/himoa-install-settings` is written so the
 difference is mechanical rather than promised.
 
 **It writes nothing global and nothing of Claude Code's.** Not
@@ -81,11 +81,11 @@ forget, and it goes stale silently.
 ## 1. Survey first
 
 ```bash
-himoa-doctor
+"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-doctor"
 ```
 
-It is on `PATH` while the plugin is enabled. Report what already exists before
-proposing anything. An install that overwrites a working configuration is worse
+Run each script by its path, as shown: the plugin puts nothing on `PATH`.
+Report what already exists before proposing anything. An install that overwrites a working configuration is worse
 than no install.
 
 ## 2. The dependency declaration
@@ -93,8 +93,8 @@ than no install.
 Show what would change, then apply it:
 
 ```bash
-himoa-install-settings --check
-himoa-install-settings
+"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-install-settings" --check
+"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-install-settings"
 ```
 
 The script merges structurally: it adds only what is missing, leaves an
@@ -137,7 +137,8 @@ halves rather than only the convenience:
   standard and this repository, and Claude Code keeps marketplace state per user,
   so it reaches each machine that opens it.
 
-Then name the alternative in one line: `himoa-install-settings --no-auto-update`
+Then name the alternative in one line:
+`"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-install-settings" --no-auto-update`
 writes the entry without the key, and releases are adopted with the two update
 commands. An entry that already states `autoUpdate` either way is left alone,
 and you should not offer to change it.
@@ -158,7 +159,7 @@ review.
 repository-truth template — with:
 
 ```bash
-himoa-codex-install --repo
+"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-codex-install" --repo
 ```
 
 That command is idempotent and never destroys an existing `AGENTS.md`; it places
@@ -194,7 +195,7 @@ every later agent will trust.
 
 ## 4. Verify and hand off
 
-Re-run `himoa-doctor` and show the result.
+Re-run `"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-doctor"` and show the result.
 
 Then state plainly:
 

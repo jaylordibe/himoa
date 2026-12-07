@@ -25,11 +25,11 @@ way the rule is yours to keep, not one enforced.
 ## 1. Run the mechanical checks
 
 ```bash
-himoa-doctor
+"${CLAUDE_PLUGIN_ROOT}/scripts/himoa-doctor"
 ```
 
-Add `--strict` if the argument requested it. `himoa-doctor` is on `PATH` while the
-plugin is enabled.
+Add `--strict` if the argument requested it. Run it by that path: the plugin
+puts nothing on `PATH`.
 
 Report its output verbatim, then interpret it. Do not repeat a `PASS` line as
 prose; spend the words on the `WARN` and `FAIL` lines, saying for each **what

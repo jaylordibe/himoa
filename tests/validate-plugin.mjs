@@ -213,7 +213,7 @@ const STACK_TERM_DENYLIST = [
 ];
 
 // Only these directories are scanned. Everything else — docs/, evals/,
-// fixtures/, reference/, scripts/, bin/ — names real tools because naming them
+// fixtures/, reference/, scripts/ — names real tools because naming them
 // there is correct: a hook has to know what `terraform apply` is called.
 const DENYLIST_SCANNED_DIRECTORIES = ['skills', 'agents', 'standards', 'templates'];
 
@@ -947,14 +947,59 @@ function validateHooksAndScripts() {
     }
   }
 
-  const shellScripts = [
-    ...listFilesRecursively(join(pluginRoot, 'scripts'), (path) => path.endsWith('.sh')),
-    ...listFilesRecursively(join(pluginRoot, 'bin')),
-  ];
+  // Every executable lives in scripts/, the charter beside the commands a
+  // person or a skill runs by path. A top-level bin/ is refused outright: Claude
+  // Code puts it on the Bash tool's PATH, but claude.ai Chat, Cowork and
+  // organization-settings distribution decline the whole plugin for it, and a
+  // skill that runs a bare name depends on a host feature it may never require.
+  // Reintroducing bin/ is the change this check exists to stop (4.0.0).
+  if (existsSync(join(pluginRoot, 'bin'))) {
+    fail(join(pluginRoot, 'bin'), 'a top-level bin/ makes claude.ai Chat, Cowork and organization distribution refuse the whole plugin; executables live in scripts/ and are run as "${CLAUDE_PLUGIN_ROOT}/scripts/<name>".');
+  }
+  // PRIVACY.md is the manifest's privacyPolicyUrl: a public statement of every
+  // flow out of the consumer's machine. Each write path a shipped skill
+  // authorises has to be named there, or a new one silently makes it false.
+  const privacyPath = join(repositoryRoot, 'PRIVACY.md');
+  if (!existsSync(privacyPath)) {
+    fail(privacyPath, 'missing; plugin.json privacyPolicyUrl points to it.');
+  } else {
+    const privacy = readFileSync(privacyPath, 'utf8');
+    const flows = [
+      [join(pluginRoot, 'skills', 'work-item', 'SKILL.md'), /^# Stage 7 — Report to issue tracker/m, /`\/himoa:work-item`[\s\S]*\*\*one\s+comment\*\*[\s\S]*without asking again/, 'work-item posts tracker comments without a further prompt'],
+      [join(pluginRoot, 'standards', 'hosted-review.md'), /`--publish`/, /with `--publish`, it posts/, 'hosted review posts findings with --publish'],
+      [join(pluginRoot, 'skills', 'write-ticket', 'SKILL.md'), /create the issue/, /`\/himoa:write-ticket` creates or edits an issue only when/, 'write-ticket creates an issue when asked'],
+    ];
+    for (const [source, authorises, disclosed, what] of flows) {
+      if (authorises.test(readFileSync(source, 'utf8')) && !disclosed.test(privacy)) {
+        fail(privacyPath, `does not disclose that ${what} (${relative(repositoryRoot, source)}).`);
+      }
+    }
+  }
+  const scriptsRoot = join(pluginRoot, 'scripts');
+  const shellScripts = listFilesRecursively(scriptsRoot);
+  // An invocation is a command line inside a fenced block, or an inline code
+  // span that carries arguments. A name in prose, or alone in a code span, is a
+  // mention and stays legal, so a wrapped paragraph that happens to start with
+  // the name is not mistaken for one.
+  const himoaCommand = '(himoa-(?:doctor|install-settings|(?:codex|cursor|copilot|gemini)-(?:install|doctor)))';
+  const fencedInvocation = new RegExp(`^\\s*(?:\\$\\s+|(?:ba)?sh\\s+)?${himoaCommand}(?![\\w.-])`);
+  const inlineInvocation = new RegExp(`\`(?:\\$\\s+|(?:ba)?sh\\s+)?${himoaCommand}\\s+[^\`]+\``);
+  for (const skillFile of listFilesRecursively(join(pluginRoot, 'skills'), (path) => path.endsWith('.md'))) {
+    let inFence = false;
+    for (const line of readFileSync(skillFile, 'utf8').split('\n')) {
+      if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
+      const match = (inFence ? line.match(fencedInvocation) : null) || line.match(inlineInvocation);
+      if (match) {
+        fail(skillFile, `runs \`${match[1]}\` by bare name; nothing puts it on PATH. Run it as "\${CLAUDE_PLUGIN_ROOT}/scripts/${match[1]}".`);
+      }
+    }
+  }
 
   for (const scriptPath of shellScripts) {
     const content = readFileSync(scriptPath, 'utf8');
-    const isSourcedLibrary = scriptPath.includes(`${sep}lib${sep}`);
+    // Relative to scripts/, so a checkout under a directory named lib does not
+    // exempt every script from the checks below.
+    const isSourcedLibrary = relative(scriptsRoot, scriptPath).split(sep)[0] === 'lib';
 
     if (!isSourcedLibrary && !content.startsWith('#!')) {
       fail(scriptPath, 'shell script has no shebang.');
@@ -1122,7 +1167,7 @@ function validateMarketplaceDeclaration(marketplace, manifest) {
 // ---------------------------------------------------------------------------
 
 function validateInstallerBoundary() {
-  const installerPath = join(pluginRoot, 'bin', 'himoa-install-settings');
+  const installerPath = join(pluginRoot, 'scripts', 'himoa-install-settings');
   if (!existsSync(installerPath)) {
     fail(installerPath, 'the installer is missing; framework-install has nothing to run at its settings step.');
     return;

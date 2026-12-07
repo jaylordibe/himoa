@@ -42,7 +42,7 @@ function madeTemp(prefix) {
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pluginRoot = join(repositoryRoot, 'plugins', 'himoa');
-const installer = join(pluginRoot, 'bin', 'himoa-install-settings');
+const installer = join(pluginRoot, 'scripts', 'himoa-install-settings');
 const declarationPath = join(pluginRoot, 'reference', 'marketplace-declaration.json');
 
 for (const required of [installer, declarationPath]) {

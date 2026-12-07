@@ -87,7 +87,7 @@
 set -uo pipefail
 
 project_directory=${CLAUDE_PROJECT_DIR:-$PWD}
-# Claude Code sets CLAUDE_PLUGIN_ROOT; a human running bin/himoa-install-settings
+# Claude Code sets CLAUDE_PLUGIN_ROOT; a human running scripts/himoa-install-settings
 # from a checkout does not. Same fallback as himoa-doctor, for the same reason: a
 # missing declaration must fail loudly rather than silently write nothing.
 plugin_root=${CLAUDE_PLUGIN_ROOT:-}
@@ -95,8 +95,8 @@ if [ -z "$plugin_root" ]; then
   plugin_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 fi
 # shellcheck source=lib/himoa-settings.sh
-. "${plugin_root}/bin/lib/himoa-settings.sh" || {
-  printf 'himoa-install-settings: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/bin/lib/himoa-settings.sh" >&2
+. "${plugin_root}/scripts/lib/himoa-settings.sh" || {
+  printf 'himoa-install-settings: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/scripts/lib/himoa-settings.sh" >&2
   exit 1
 }
 

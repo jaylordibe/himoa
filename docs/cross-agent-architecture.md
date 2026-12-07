@@ -93,7 +93,7 @@ Both deferred decisions were resolved with evidence, not invented:
    projection has drifted, so there is never a second editable copy. Symlinks
    were rejected (not portable to Windows).
 2. **The `$HOME` boundary — separate, explicit installers.**
-   `bin/himoa-codex-install` / `himoa-cursor-install` write into `~/.agents/skills/`,
+   `scripts/himoa-codex-install` / `himoa-cursor-install` write into `~/.agents/skills/`,
    `~/.agents/himoa/` and the host's agents dir (`~/.codex/agents/` or
    `~/.cursor/agents/`), all Himoa-owned; idempotent, with `--check` and a narrow
    `--uninstall`, honouring `CODEX_HOME`/`HOME`. They are deliberately NOT
@@ -101,7 +101,7 @@ Both deferred decisions were resolved with evidence, not invented:
    untouched. Repository bootstrap (`--repo`) creates or safely prepends
    `AGENTS.md`, never destroying existing content.
 
-`bin/himoa-{codex,cursor}-doctor` verify an installation in the
+`scripts/himoa-{codex,cursor}-doctor` verify an installation in the
 `PASS/FAIL/BLOCKED/N/A` vocabulary. What remains before a host reaches parity
 with Claude Code is a live end-to-end run inside it; that has not been
 smoke-tested here, so both are **Supported (initial adapter)**, not Full
@@ -123,11 +123,11 @@ read-only local subagents, so:
 - **Human-only skills carry both signals** — `disable-model-invocation` in
   `SKILL.md` (Cursor/Claude) and the `openai.yaml` sidecar (Codex) — so the
   approval boundary holds on every host.
-- **Installer and doctor logic is shared** (`bin/lib/*.sh`) behind thin per-host
+- **Installer and doctor logic is shared** (`scripts/lib/*.sh`) behind thin per-host
   wrappers. Uninstalling one host keeps the shared skills when another host
   still uses them.
 
-`himoa-cursor-install` / `himoa-cursor-doctor` mirror the Codex bins. Cursor is
+`himoa-cursor-install` / `himoa-cursor-doctor` mirror the Codex scripts. Cursor is
 **Supported (initial adapter)** on the same terms as Codex — structurally
 validated, live end-to-end run pending.
 

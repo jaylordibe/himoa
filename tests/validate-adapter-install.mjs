@@ -25,7 +25,19 @@ import { tmpdir } from 'node:os';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pluginRoot = join(repoRoot, 'plugins', 'himoa');
 const adapters = join(pluginRoot, 'adapters');
-const bin = (host) => join(pluginRoot, 'bin', `himoa-${host}-install`);
+const bin = (host) => join(pluginRoot, 'scripts', `himoa-${host}-install`);
+
+// A refusal assertion (status !== 0) also passes when the script is missing,
+// so a wrong path must fail here, not pass inside a case.
+for (const host of ['codex', 'cursor', 'copilot', 'gemini']) {
+  for (const kind of ['install', 'doctor']) {
+    const script = join(pluginRoot, 'scripts', `himoa-${host}-${kind}`);
+    if (!existsSync(script)) {
+      console.error(`FAIL  ${script} not found`);
+      process.exit(1);
+    }
+  }
+}
 
 let failures = 0;
 const check = (name, cond, detail) => {
@@ -132,7 +144,7 @@ installAndAssert('codex', AWKWARD_HOME);
   };
   const outside = () => { const d = mkdtempSync(join(tmpdir(), 'himoa-outside-')); tmpRoots.push(d); return d; };
   const plant = (linkPath, target) => { mkdirSync(dirname(linkPath), { recursive: true }); symlinkSync(target, linkPath); };
-  const binFor = (host) => join(pluginRoot, 'bin', `himoa-${host}-install`);
+  const binFor = (host) => join(pluginRoot, 'scripts', `himoa-${host}-install`);
 
   const cases = [
     { host: 'codex', what: 'linked agent file', at: (h) => join(h, '.codex/agents/himoa-reviewer.toml') },
@@ -334,7 +346,7 @@ installAndAssert('codex', AWKWARD_HOME);
 
 // --- Copilot: repo-only bootstrap, no $HOME footprint ----------------------
 {
-  const copilotBin = join(pluginRoot, 'bin', 'himoa-copilot-install');
+  const copilotBin = join(pluginRoot, 'scripts', 'himoa-copilot-install');
   const home = freshHome();
   const repo = mkdtempSync(join(tmpdir(), 'himoa-copilot-repo-')); tmpRoots.push(repo);
   const env = { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex') };
@@ -364,7 +376,7 @@ installAndAssert('codex', AWKWARD_HOME);
 
 // --- Gemini: machine install + repo settings.json context.fileName merge --
 {
-  const gbin = join(pluginRoot, 'bin', 'himoa-gemini-install');
+  const gbin = join(pluginRoot, 'scripts', 'himoa-gemini-install');
   const home = freshHome();
   const geminiHome = join(home, '.gemini');
   const env = { ...process.env, HOME: home, GEMINI_HOME: geminiHome };
@@ -432,7 +444,7 @@ installAndAssert('codex', AWKWARD_HOME);
 // failed write still printed "Prepended" and returned 0; and its temporary file
 // came from $TMPDIR, so the move was not atomic and AGENTS.md became mode 0600.
 {
-  const gbinRepo = join(pluginRoot, 'bin', 'himoa-gemini-install');
+  const gbinRepo = join(pluginRoot, 'scripts', 'himoa-gemini-install');
   const realMv = spawnSync('bash', ['-c', 'command -v mv'], { encoding: 'utf8' }).stdout.trim();
   // A PATH shim standing in for a failed rename: it fails when the destination
   // ends with the given name, and is a plain `mv` otherwise. Test-only.
@@ -622,8 +634,8 @@ installAndAssert('codex', AWKWARD_HOME);
 // code nobody asserts is not a check. Each must FAIL when nothing is installed
 // and report OK after a correct install.
 {
-  const doctor = (host, envOverrides, cwd) => spawnSync(join(pluginRoot, 'bin', `himoa-${host}-doctor`), [], { cwd, env: { ...process.env, ...envOverrides }, encoding: 'utf8' });
-  const install = (host, envOverrides, cwd) => spawnSync(join(pluginRoot, 'bin', `himoa-${host}-install`), [], { cwd, env: { ...process.env, ...envOverrides }, encoding: 'utf8' });
+  const doctor = (host, envOverrides, cwd) => spawnSync(join(pluginRoot, 'scripts', `himoa-${host}-doctor`), [], { cwd, env: { ...process.env, ...envOverrides }, encoding: 'utf8' });
+  const install = (host, envOverrides, cwd) => spawnSync(join(pluginRoot, 'scripts', `himoa-${host}-install`), [], { cwd, env: { ...process.env, ...envOverrides }, encoding: 'utf8' });
 
   for (const host of ['codex', 'cursor', 'gemini']) {
     const home = freshHome();
@@ -642,7 +654,7 @@ installAndAssert('codex', AWKWARD_HOME);
   const repo = mkdtempSync(join(tmpdir(), 'himoa-copdoc-')); tmpRoots.push(repo);
   const before = doctor('copilot', env, repo);
   check('doctor: copilot FAILs (exit 1) with no AGENTS.md', before.status === 1, `exit ${before.status}`);
-  spawnSync(join(pluginRoot, 'bin', 'himoa-copilot-install'), [], { cwd: repo, env: { ...process.env, ...env }, encoding: 'utf8' });
+  spawnSync(join(pluginRoot, 'scripts', 'himoa-copilot-install'), [], { cwd: repo, env: { ...process.env, ...env }, encoding: 'utf8' });
   const after = doctor('copilot', env, repo);
   check('doctor: copilot reports OK (exit 0) after bootstrap', after.status === 0, `exit ${after.status}`);
 }

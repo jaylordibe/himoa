@@ -35,7 +35,7 @@ import { tmpdir } from 'node:os';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pluginRoot = join(repositoryRoot, 'plugins', 'himoa');
-const doctor = join(pluginRoot, 'bin', 'himoa-doctor');
+const doctor = join(pluginRoot, 'scripts', 'himoa-doctor');
 const declarationPath = join(pluginRoot, 'reference', 'marketplace-declaration.json');
 
 if (!existsSync(doctor)) {

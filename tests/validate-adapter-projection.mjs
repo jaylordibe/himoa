@@ -42,7 +42,7 @@ const version = JSON.parse(readFileSync(join(pluginRoot, '.claude-plugin', 'plug
 const write = process.argv.includes('--write');
 
 // Claude administration, not portable methodology: each adapter gets a native
-// install/doctor bin instead of a projected skill.
+// install/doctor script instead of a projected skill.
 const SKIP_SKILLS = new Set(['framework-install', 'framework-doctor']);
 
 // context-mapper is a design-stage mapping agent, not a review lens, and

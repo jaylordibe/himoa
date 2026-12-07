@@ -2,7 +2,7 @@
 # Bash / WSL). A CRLF line ending makes the shebang unusable, so force LF on
 # every shell script regardless of the contributor's platform.
 *.sh text eol=lf
-bin/* text eol=lf
+plugins/himoa/scripts/* text eol=lf
 
 *.md   text
 *.json text

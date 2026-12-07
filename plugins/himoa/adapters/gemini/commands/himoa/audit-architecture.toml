@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/audit-architecture/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.27.0).
+# GENERATED from plugins/himoa/skills/audit-architecture/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.0.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "Assesses the architecture of a repository area as it stands, independent of any change, and reports the few structural problems that cost the most — each with its evidence, its consequence, the smallest improvement and the tier that improvement would carry. Read-only; builds, plans and files nothing."
 prompt = '''

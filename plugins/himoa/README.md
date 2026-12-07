@@ -144,6 +144,14 @@ than a guess.
 **It never commits, pushes, merges, deploys or applies migrations.** The gates
 prepare the diff and evidence, then hand off.
 
+**It runs no service and collects nothing.** No telemetry, and no network call
+in any script it ships. What it reads or posts goes through tools you have
+connected: a pull request you name for review (posted to only with
+`--publish`), and, for a `/himoa:work-item` run given an issue key, one comment
+on that item and on the linked items waiting on it.
+[PRIVACY.md](https://github.com/jaylordibe/himoa/blob/main/PRIVACY.md) has the
+detail.
+
 If your `.claude/settings.json` contains `permissions.defaultMode`, delete it —
 project settings override each developer's own, so it cancels the permission
 mode they chose. Nothing here reads it.

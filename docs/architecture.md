@@ -245,12 +245,13 @@ plugins/himoa/
 ├── standards/       the generic bar, cited by skills and agents
 ├── templates/       thinking aids: ticket, plan, threat model, worksheets, reports
 ├── hooks/           hooks.json only — a single SessionStart entry
-├── scripts/         session-charter.sh, the only hook the plugin registers
-├── reference/       CLAUDE.md template, and the marketplace declaration the
-│                    installer merges into a consuming repository
-└── bin/             himoa-doctor, the read-only contract audit; and
-                     himoa-install-settings, the project declaration merge.
-                     Both on PATH while the plugin is enabled
+├── scripts/         session-charter.sh, the only hook the plugin registers;
+│                    himoa-doctor, the read-only contract audit;
+│                    himoa-install-settings, the project declaration merge;
+│                    and the adapter installers. Run by path, never on PATH:
+│                    a top-level bin/ makes claude.ai refuse the plugin
+└── reference/       CLAUDE.md template, and the marketplace declaration the
+                     installer merges into a consuming repository
 ```
 
 `standards/` and `templates/` are not Claude Code component directories. They

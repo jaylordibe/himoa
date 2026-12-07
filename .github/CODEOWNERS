@@ -8,7 +8,6 @@
 
 /plugins/himoa/scripts/          @jaylordibe
 /plugins/himoa/hooks/            @jaylordibe
-/plugins/himoa/bin/              @jaylordibe
 /plugins/himoa/reference/        @jaylordibe
 /plugins/himoa/standards/        @jaylordibe
 /tests/                                          @jaylordibe

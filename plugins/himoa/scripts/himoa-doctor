@@ -16,7 +16,7 @@
 set -uo pipefail
 
 project_directory=${CLAUDE_PROJECT_DIR:-$PWD}
-# Claude Code sets CLAUDE_PLUGIN_ROOT; a human running bin/himoa-doctor from a
+# Claude Code sets CLAUDE_PLUGIN_ROOT; a human running scripts/himoa-doctor from a
 # checkout does not. Falling back to the script's own location keeps the
 # reference-file checks working in both, rather than silently skipping them
 # and reporting a clean bill of health it never actually verified.
@@ -25,8 +25,8 @@ if [ -z "$plugin_root" ]; then
   plugin_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 fi
 # shellcheck source=lib/himoa-settings.sh
-. "${plugin_root}/bin/lib/himoa-settings.sh" || {
-  printf 'himoa-doctor: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/bin/lib/himoa-settings.sh" >&2
+. "${plugin_root}/scripts/lib/himoa-settings.sh" || {
+  printf 'himoa-doctor: missing %s; the plugin installation is incomplete.\n' "${plugin_root}/scripts/lib/himoa-settings.sh" >&2
   exit 1
 }
 strict=false

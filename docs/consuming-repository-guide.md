@@ -59,10 +59,11 @@ same methodology runs on OpenAI Codex, Cursor, GitHub Copilot and Gemini CLI
 through their native mechanisms — no second copy of Himoa:
 
 Run the installers from a clone:
-`git clone https://github.com/jaylordibe/himoa && himoa/plugins/himoa/bin/himoa-<host>-install`.
-Inside a Claude Code session with the plugin enabled, they are also on that
-session's `PATH` by name, as below. Nothing here writes outside the paths
-shown, and nothing commits on your behalf.
+`git clone https://github.com/jaylordibe/himoa && himoa/plugins/himoa/scripts/himoa-<host>-install`.
+The plugin puts nothing on `PATH`, so the names below are run by that path, or
+after `export PATH="$PWD/himoa/plugins/himoa/scripts:$PATH"` in your own shell.
+Nothing here writes outside the paths shown, and nothing commits on your
+behalf.
 
 ```bash
 himoa-codex-install          # Codex: once per machine (skills, read-only reviewers, standards)

@@ -67,6 +67,10 @@ the agent. Score from the files and the commands the host ran, not from its summ
 status`, `git diff` and `git log` in the copy are the evidence. A step the host
 cannot perform is `BLOCKED` with the reason, never skipped into a pass.
 
+The commands below are the scripts in a clone's `plugins/himoa/scripts/`; run
+them by that path, or put it on `PATH` in the shell you test from. The plugin
+puts nothing on `PATH` itself.
+
 ## Codex
 
 ```bash

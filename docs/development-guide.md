@@ -8,7 +8,7 @@ How to change, validate and release the framework itself.
 - Node 22 or later — only to run the validators; the plugin has no dependencies
 - `jq` — `himoa-doctor` reads a repository's settings with it, and
   `himoa-install-settings` merges with it
-- `shellcheck` — for the shell in `scripts/` and `bin/`
+- `shellcheck` — for the shell in `scripts/`
 
 ## Loading your working copy
 
@@ -40,7 +40,7 @@ node tests/validate-install-settings.mjs   # the settings merge, across 26 repos
 node tests/validate-adapter-projection.mjs # the Codex/Cursor adapters have not drifted from canonical
 node tests/validate-adapter-install.mjs    # the installers/bootstrap, against an isolated fake HOME
 claude plugin validate ./plugins/himoa --strict
-find plugins -type f \( -name '*.sh' -o -path '*/bin/*' \) -print0 | xargs -0 shellcheck --severity=warning --external-sources
+find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \) -print0 | xargs -0 shellcheck --severity=warning --external-sources
 ```
 
 All of them run in CI. Run them locally before pushing; the whole suite is a
@@ -112,7 +112,7 @@ completely different stack?*
 The denylist enforces the boundary mechanically: any file under `skills/`,
 `agents/`, `standards/` or `templates/` naming a specific framework, ORM,
 database, queue or tool fails CI. `docs/`, `evals/`, `fixtures/`, `tests/`,
-`reference/`, `scripts/` and `bin/` are exempt, because naming real tools there
+`reference/` and `scripts/` are exempt, because naming real tools there
 is correct.
 
 To name a technology as an illustration, put it after `example:` or

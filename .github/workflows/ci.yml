@@ -58,13 +58,13 @@ jobs:
               echo "FAIL  $script"
               status=1
             fi
-          done < <(find plugins -type f \( -name '*.sh' -o -path '*/bin/*' \))
+          done < <(find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \))
           exit "$status"
 
       - name: ShellCheck
         run: |
           sudo apt-get install --yes shellcheck
-          find plugins -type f \( -name '*.sh' -o -path '*/bin/*' \) -print0 |
+          find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \) -print0 |
             xargs -0 shellcheck --severity=warning --external-sources
 
       - name: Static plugin validation

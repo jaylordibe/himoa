@@ -4,7 +4,7 @@ description: Assesses the architecture of a repository area as it stands, indepe
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/audit-architecture/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/audit-architecture/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Assess the architecture as it stands
 
