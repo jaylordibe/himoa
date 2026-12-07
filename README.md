@@ -194,8 +194,9 @@ not run in CI, and their results are never assumed. Detail:
 
 ### Install on other agents
 
-Codex, Cursor and Gemini CLI install per machine with `himoa-<host>-install`,
-run from a clone; GitHub Copilot installs into the repository only. Commands,
+Codex, Cursor and Gemini CLI install per machine with
+`plugins/himoa/scripts/himoa-<host>-install`, run from a clone; GitHub Copilot
+installs into the repository only. Commands,
 flags and invocation names:
 [using Himoa from Codex, Cursor, Copilot or Gemini](docs/consuming-repository-guide.md#using-this-repository-from-codex-cursor-copilot-or-gemini).
 
