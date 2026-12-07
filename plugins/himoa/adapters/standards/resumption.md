@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/resumption.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/resumption.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Resumption standard
 
@@ -53,7 +53,8 @@ baseline, progress, evidence references and the tracker record. This is the one
 full statement of the record; a skill that keeps it cites this section rather
 than restating it, and nothing beyond it is kept:
 
-the original and resolved requirement · the current stage · the risk tier and
+the original requirement, **verbatim**, and the resolved requirement · the
+current stage · the risk tier and
 the investigation depth that standard assigns · the approved scope · every
 human condition, **verbatim** · the relevant non-goals · material design
 decisions · unresolved blockers · the repository baseline from §5 · progress as

@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/validation-report.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/validation-report.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Validation report: [change title]
 
@@ -86,6 +86,13 @@ next stage has to be able to act on this row without re-running the command.
   which check.
 - **Plan risks with no evidence:** each one, explicitly.
 - **Review fixes covered by a regression test:** which.
+- **Tests the change added or changed:** in the lines `standards/testing.md`
+  §4 defines, each with where it was observed — this run, or the
+  implementation progress record, cited and not presented as this gate's own
+  observation — or "no test owed", with why. Name the tests not seen to fail;
+  count the rest. A test that did not run, failed or is blocked stays a row in
+  the evidence table. This line reports; the verdict is decided as
+  `standards/testing.md` §4 and `standards/evidence.md` §1 say.
 
 ## Data and migration readiness
 

@@ -426,6 +426,11 @@ itself, or was not launched to judge:
   exception is the single claim a launch exists to judge: a refutation carries
   the finding it is refuting, and a re-review after a fix carries the finding
   that fix answered. Neither carries the rest of the panel;
+- **the requirement in someone else's words.** The lens that judges whether
+  the approved requirement was delivered is pointed at it as the human worded
+  it; where no file holds those words, it is the one part of this conversation
+  a brief carries — the requirement and the human's conditions, verbatim and
+  labelled as verbatim, and nothing around them;
 - **investigation history** that does not bear on the assigned decision, and
   the raw output it produced;
 - **pasted repository content.** A `path:line` costs the agent one read; a
@@ -490,8 +495,8 @@ second section · prose that changes no decision.
 
 Carry forward only what cannot be recovered from disk:
 
-the original and resolved requirement · the current stage · the risk tier and
-band · the approved scope · every human condition, **verbatim** · relevant
+the original requirement, **verbatim**, and the resolved requirement · the
+current stage · the risk tier and band · the approved scope · every human condition, **verbatim** · relevant
 non-goals · material design decisions · unresolved blockers · review state, if
 reached · validation state, if reached.
 

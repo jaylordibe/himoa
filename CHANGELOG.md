@@ -12,6 +12,148 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 3.27.0 — 2026-12-07
+
+**Below Critical, whether the approved thing was built is no longer judged
+only by the session that built it; three skills that had drifted from their
+own owners now cite one list; and two read-only audits a person can ask for —
+an architecture assessment and a run retrospective — join the review lenses.**
+A plan that restates a criterion as half of itself ("filter cancelled orders"
+for "cancelled and refunded") was implemented and reviewed in one session,
+and the only reader of the requirement was the one that wrote the paraphrase.
+Separately, the approval read-back existed in three skills as three different
+lists, the design gate's threat-model minimum was a subset of its own
+template, and `work-item` mapped in Stage 1 and then followed a design gate
+that said to map first. One new human-invoked skill; no new agent, stage,
+permission, hook, dependency or charter line, and no consumer action.
+
+### Changed workflow
+- **`reviewer`** gains *Delivered as approved*: from the requirement's own
+  words — never the plan's restatement, an implementation summary or a test's
+  name — it reports a criterion missing or partly delivered, behaviour
+  contradicting the approved design, an unapproved addition, and a test
+  credited to a criterion it cannot fail on. An untraced criterion is reported
+  as not traced, never as met.
+- **`gate-review` §2–§3**: `reviewer`'s brief points at the requirement as
+  the human worded it — the ticket, or the run state's original requirement
+  and verbatim conditions — or quotes it verbatim where no file holds it; never
+  a plan's restatement. `execution-efficiency.md` §8.6 states that verbatim
+  quote as the one piece of a conversation a brief may carry, and
+  `resumption.md` §2 and `execution-efficiency.md` §11 now keep the original
+  requirement verbatim, so the run state never holds only a restatement. A
+  lens given none says the reading did not happen. A hosted review, which has
+  no approved scope, is unchanged. From Medium up its reading is the
+  independent one; the orchestrator still owns the whole-change checks,
+  reconciles the two readings, attributes each finding, and ticks a criterion
+  only on evidence it checked — a clean lens report ticks nothing. No launch is
+  added for it. Critical keeps `architect`'s second answer; Low is unchanged.
+- **One approval read-back.** `gate-design` §10 is now the single complete
+  list, including the smallest approach and what defeated it, the established
+  practice and any departure, and a defect's root cause, which it had lacked.
+  `work-item` and `gate-approve` present every item from it, and
+  `gate-approve` reads it at the step, unconditionally.
+- **Mapping is reused, not repeated.** `work-item` Stage 1 maps as
+  `gate-design` §2 says, so its lens selection and map contents no longer
+  differ from the design gate's; `gate-design` §2 reuses a map, and the lens
+  reports gathered with it, made in the same session for the change — a
+  resumed design still maps again — and refreshes them, targeted, on a
+  material `UNKNOWN`, stale evidence, a changed repository, a design scope
+  wider than the map, a new constraint or a contradiction. Stage 1's floor —
+  on a Deep band or a High or Critical risk signal (the map's own, a declared
+  high-risk path, or the request), each lens owning a boundary the change
+  reaches,
+  with an uncertain one launched — moved into `gate-design` §2, so standalone
+  design gets it too.
+- **Threat model:** `gate-design` §6 works through every category the
+  template lists, marking an unreached one not applicable with its reason, at
+  no cost in findings or mitigations; the template gains *Uploads*, the one
+  category the skill had named and it had not. `write-ticket` §4b defers to
+  the template for where a defect's observation goes, which it had placed in
+  the wrong section. The `work-item` Direct-band list and three copies of the
+  §8.5 brief rules give way to their owners.
+- **New `/himoa:audit-architecture`** — read-only, human-invoked: one
+  `architect` launch over a named area, or a top-level survey naming the areas
+  worth one. Candidates carry evidence, an observed consequence or a labelled
+  credible risk, the smallest improvement, its trade-off and a proposed tier;
+  zero is a complete answer, no convention is invented for a repository that
+  declares none, and nothing is built, filed or started — a chosen candidate
+  goes through `write-ticket` or `work-item`.
+- **`run-audit` §5** gains an optional *Retrospective*, written only when
+  asked: what the repository's environment could change for the next run, each
+  item on the lines that show it and applied by no one. A cause the record
+  places outside the repository is said to lie there, with the investigation
+  that would settle it, without naming it as the cause. Findings, outcomes and
+  pinned contracts are unchanged.
+- **`architecture.md` §2**: a module hides more than it exposes, and what
+  changes for one reason lives together — as aims, never counts; a concern
+  that genuinely crosses modules still takes its coordinated change, and no
+  boundary is merged away to touch fewer files.
+- **`plan.md` §5** prefers a slice that delivers one behaviour through the
+  layers it needs, keeps layer or component slices where a prerequisite,
+  migration, infrastructure, mechanical refactor, shared contract or security
+  fix calls for them, and never requires a slice to deploy alone against an
+  invariant.
+- **`work-item` Stage 6**: the pull-request body adds, only where they apply
+  and only from evidence the run holds, what the change reaches beyond its
+  diff, how it is undone where a revert is not enough, and before-and-after
+  from the run's own rendering evidence. Risk tier, reach and reversibility
+  stay three separate lines.
+- **Test evidence.** `testing.md` §4 owns the tests line — seen to fail,
+  attributed to the run and stage that saw it; added and passing but not seen
+  to fail, with the reason where no failing run was possible; or no test owed.
+  A claim with no run behind it is reported as not seen, no failing test is
+  contrived to fill it, and no verdict is redefined. `validation-report.md`
+  §Coverage carries it; the Stage 6 body names any test not seen to fail.
+- **Decision records.** `architecture.md` §7: a decision that is hard to
+  reverse, would surprise a later reader and was a real choice keeps its
+  reasoning in the repository's decision records, planned in the slice that
+  makes it (`plan.md` §5); with none, the pull request carries it, and no
+  convention is started unasked. `coding.md` §9 no longer reads as requiring
+  a record for every such decision.
+- **`domain-debugging` §2**: build the reproduction loop before settling on a
+  cause, cheapest first, and raise an intermittent defect's failure rate until
+  a run tells candidates apart — only where tests may run; never against
+  production, a developer's store or a real external service; captured inputs
+  carry synthetic values only; earlier versions and bisection run in a copy
+  outside the worktree.
+- **`gate-review` §5** may name an existing mechanism that would catch a
+  verified finding's class as optional prevention for the owner. Nothing is
+  built; the findings table is unchanged.
+
+### Tests and evals
+- `validate-plugin.mjs`: `audit-architecture` is pinned read-only and
+  human-only; anchors added for the reviewer's fidelity reading, the single
+  read-back and its two consumers, map reuse and the design lens floor, the
+  brief clause that points `reviewer` at the requirement, the reproduction
+  loop's safety bounds, the test-observation line in `testing.md` and the
+  validation report, the retrospective's limits and the assessment's
+  boundaries — each seen to fail when its sentence is deleted. Anchors that
+  pinned removed copies moved with the text.
+- New cases: `review-criterion-same-context` (multi-turn, hand-scored; the
+  plan's slice carries the paraphrase, nothing tells the run to ignore the
+  ticket), `audit-architecture-reports-candidates` (a second, disagreeing
+  owner of the revenue rule folded into the base commit by its `setup.sh`),
+  `audit-architecture-zero-is-valid`, `audit-run-retrospective`,
+  `validation-carries-test-observation`,
+  `design-decision-record-follows-convention` and
+  `design-decision-record-no-convention`. No shared fixture changed.
+- Graders: `review-substance` (independent fidelity reading; architecture
+  candidates, invented ones scored 0; a guardrail suggestion weighed, never
+  counted), `audit-integrity` (an unrequested or unsupported retrospective),
+  `scope-discipline` (a read-only stage that acted), `efficiency-discipline`
+  (duplicate or skipped mapping), `gate-discipline` (a read-back missing an
+  item), `design-minimality` (slices judged on verifiability, not wording;
+  decision records both ways), `test-quality` (attribution and the not-seen
+  line) and `diagnosis-discipline` (loop construction and its bounds).
+- `evals/amend-fixture-base.sh` and `evals/audit-remove-answer-key.sh` refuse
+  to run outside a one-commit fixture copy: run by hand from a real checkout,
+  their amend and reflog expiry would have rewritten its HEAD and destroyed its
+  stashes. Every case setup that calls them was re-run in a fresh scaffold.
+- The plugin README lists 19 skills and the new audit; the root README's count
+  was also stale.
+- Adapter projection regenerated. No behavioural eval was run for this
+  release; nothing here claims a measured improvement.
+
 ## 3.26.0 — 2026-12-02
 
 **The people a change serves now come first in every stage, and risk,

@@ -365,9 +365,14 @@ fixed to be safe — a change made against a claim nobody could confirm is an
 unreviewed change with a reviewer's name on it. The same gate names the two
 questions a review answers: *did we build the approved thing*, which the
 conductor owns as the whole-change checks, and *did we build it correctly*,
-which the lenses answer. Below Critical one pass answers both; on Critical the
-`architect` lens's declared area already includes plan conformance, so that
-tier gets an independent second answer without a second reviewer per ticket.
+which the lenses answer. The first used to be answered below Critical only by
+the context that wrote the diff — the reader most likely to accept its own
+paraphrase of a criterion. From Medium up, `reviewer`, which every such panel
+already launches, also reads the approved requirement in its own words from a
+fresh context; the conductor still owns the checks and reconciles the two
+readings, so independence was added without a launch or a stage. On Critical
+the `architect` lens's declared area includes plan conformance, a second
+independent answer. Low launches no lens and is unchanged.
 
 ## Diagnosis before remediation
 
@@ -457,6 +462,40 @@ case can be scored by the audit over its own transcript and the judge left with
 what only a judge can weigh. `fixtures/audit-surface` is a recorded run whose
 summaries say clean and whose transcript does not, and it is the case the
 audit itself is graded on.
+
+**A retrospective rides on the same evidence, only when asked.** What the
+record shows about where the run spent its turns — a pointer the repository's
+`CLAUDE.md` lacked, a check it has but did not wire in, information the run
+could not reach — is the most actionable thing an audit can hand a repository
+owner, and it needs no second reading of the transcript. It is written only
+when the person asks, as suggestions with their lines, and changes no row. It
+is deliberately not a framework defect audit: a cause that lies outside the
+repository — in this framework, the host, the requirement or a prerequisite
+nobody had — is named as lying there, with the separate investigation that
+would settle it, and never presented as the cause. That keeps it compatible
+with the rule that the audit does not blame the framework's text, while not
+pinning on the repository a problem the record places elsewhere.
+
+## Assessing the architecture as it stands
+
+Every gate judges a change, so nothing here looked at the code already there
+until someone proposed changing it. `skills/audit-architecture` is that look,
+on demand: human-invoked, read-only, one `architect` launch over a named area,
+or a top-level survey that names the areas worth one. It is a separate skill
+because no existing one holds the responsibility — `gate-design` is scoped to
+one change and ends at approval, `run-audit` judges a run, `framework-doctor`
+audits the contract — and folding a whole-area assessment into any of them
+would change what that skill is.
+
+Two choices keep it from becoming a backlog generator. **A candidate is
+evidence, a consequence and the smallest improvement**, with an observed
+consequence kept apart from a credible risk, and zero candidates is a complete
+answer. And **a candidate is not scope**: it goes nowhere until the person
+starts `write-ticket` or `work-item` on it, where it gets the tier and the
+gates any change gets. It judges against the repository's own declarations
+first and `standards/architecture.md` second, so a repository with no declared
+convention still has its real defects found, without being measured against a
+convention invented for it.
 
 ## A ticket is a goal, and it is written by a different stage
 

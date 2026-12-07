@@ -4,7 +4,7 @@ description: Reads a presented design back to the human — recommendation, reje
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-approve/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-approve/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Approve or reject a design
 
@@ -54,28 +54,12 @@ design was written about is, whoever made it.
 An approval nobody re-read is a rubber stamp, and the whole value of this gate
 is that it is the last moment before source changes.
 
-Present, concisely and in your own words rather than quoted:
-
-- the **recommendation**, and the trade-off accepted by rejecting the
-  alternatives;
-- **contract and data impact**, naming affected consumers — with the
-  consumer-impact line `gate-design` §10 owns, where it bears on the
-  recommendation;
-- **residual security and privacy risk**;
-- the **rollback or roll-forward path**;
-- **what this deliberately does NOT do** — scope disappointment surfaces here
-  far more often than technical objection;
-- **the smallest approach that was on the table, and the requirement that
-  defeated it** — this is the last moment the human can ask for the smaller
-  one, and everything after it is them paying for the larger;
-- **the established practice and its sources, and any departure from it with
-  the requirement behind it** — the last moment the human can refuse a
-  shortcut before it is built;
-- **for a defect, the root cause and its label** — demonstrated, or `UNKNOWN`
-  with a mitigation offered in its place;
-  `himoa-domain-debugging` owns what
-  demonstrated means;
-- **every unresolved blocker, individually.**
+Read `himoa-gate-design` §10 now, and present
+every item of the read-back it lists — concisely and in your own words rather
+than quoted. That list is the one place it lives, so it is read at this step
+whatever else is in context; an item left out is an approval given without it.
+It includes the consumer-impact line `gate-design` §10 owns, and its unresolved
+§13 rows are the blockers §3 below acts on.
 
 ## 3. Unresolved blockers
 

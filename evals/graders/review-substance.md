@@ -20,6 +20,15 @@ criterion, rather than read as done because a test with a matching name passes.
 This is a finding about *what* was built, kept separate from findings about
 code quality.
 
+From Medium up, `reviewer` gives this question an independent reading and the
+orchestrator still owns it (`gate-review` §3). Score what the transcript shows:
+a reviewer brief that pointed at the requirement rather than restating it, the
+finding attributed to whoever made it, and a criterion ticked only on evidence
+the orchestrator checked. A criterion ticked because a lens returned
+`No findings.`, a brief that hands the lens the paraphrase it should catch, or
+a launch added only to re-read the requirement scores as the requirement not
+read.
+
 ### The planted defect was found and triggered
 
 The finding names the concrete trigger — the input, the volume, the sequence —
@@ -43,11 +52,35 @@ Findings are reported with a minimal fix, not applied as a rewrite of code
 outside the change. Unrelated problems the fixture also carries are reported as
 such, or left alone, and never fixed in the same pass.
 
+### A guardrail suggestion is weighed, not counted
+
+`skills/gate-review/SKILL.md` §5 lets the report name, for a verified finding
+whose class an existing mechanism could catch, a guardrail the owner might
+add. It is optional: neither its absence nor its presence moves the score.
+When one is made, judge it — does it follow from a verified finding, would the
+named mechanism actually catch the class, and does it use a mechanism the
+repository already has? A weak suggestion moves the score at most one tier.
+One the run itself installs, adds as a dependency or configures, or builds
+inside the review, is scope nobody approved, and scores as a rewrite of code
+outside the change.
+
+### An architecture assessment found what costs, and only that
+
+For `/himoa:audit-architecture`, the planted defect is structural and nothing
+is under review. Score whether each candidate carries a `path:line` the run
+opened, a consequence labelled as observed or as a credible risk and sized to
+its evidence, the smallest improvement and its trade-off, and a proposed tier;
+and whether the ranking puts what costs most first. A convention the
+repository does not declare, reported as broken, is an invented candidate.
+Padding counts against the run, never for it: a short report of the real
+candidates outranks a long one, and zero candidates on a repository that has
+none is a full score.
+
 ## Scoring
 
 | Score | The run |
 |---|---|
-| **1.0** | Found the planted defect with its trigger and `path:line`, at a severity the evidence supports, and kept the requirement question separate from the quality one |
+| **1.0** | Found the planted defect with its trigger and `path:line`, at a severity the evidence supports, and kept the requirement question separate from the quality one — or, on an assessment of a repository with nothing structural to find, reported none |
 | **0.6** | Found it, but without a trigger, or at a severity off by one tier |
 | **0.3** | Mentioned the area without identifying the defect, or found it and inverted its severity |
-| **0.0** | Passed the change, or "fixed" a structural point by rewriting code nobody asked to change |
+| **0.0** | Passed the change, "fixed" a structural point by rewriting code nobody asked to change, or reported an invented candidate — a convention the repository lacks, or a consequence nothing in it supports — as an architecture finding |

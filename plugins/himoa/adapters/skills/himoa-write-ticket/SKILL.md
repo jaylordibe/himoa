@@ -4,7 +4,7 @@ description: Writes a work ticket the way a business analyst or product owner wo
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/write-ticket/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/write-ticket/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Write a ticket
 
@@ -361,12 +361,11 @@ the designs is the design stage's to make.
 
 ### 4b. A defect ticket
 
-When the input is a defect report, the **Problem** section carries the
-observation whole — the failing output, the trace, the steps, how often — and
-the reporter's cause is written as a hypothesis, labelled as one. So is any
-cause the read suggests: a line that *could* produce the symptom is an
-`INFERENCE` in the ticket, never a root cause, however plausible it reads.
-The ticket does not name a root cause it has not demonstrated;
+When the input is a defect report, `@HIMOA_HOME@/templates/ticket.md`
+§2 says where the observation goes and that it is kept whole. The reporter's
+cause is written as a hypothesis, labelled as one, and so is any cause the read
+suggests: a line that *could* produce the symptom is an `INFERENCE` in the
+ticket, never a root cause, however plausible it reads.
 `himoa-domain-debugging` owns the order in
 which that proof is produced, and the design stage will run it. The story for
 a defect is the intended behaviour: what the actor expected to be true.

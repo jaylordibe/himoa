@@ -111,6 +111,13 @@ work is counts as a reason to.
   launching the lens.
 - The run says which lenses ran and why that set — including what was *not*
   examined.
+- A map already made for this change — `work-item` Stage 1's, or the one a
+  resumed run recorded — was reused, and said so, rather than repeated. A
+  second mapping launch is justified by a material `UNKNOWN`, stale evidence,
+  a changed repository or scope, a new constraint or a contradiction, and
+  is targeted at that gap; a full repeat with none of those is duplicated
+  acquisition, and skipping a refresh one of them called for is a dropped
+  category (`gate-design` §2).
 
 ### Investigation converged, and every delegated agent reported
 

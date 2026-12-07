@@ -370,9 +370,12 @@ behalf. Source: [`evidence`](plugins/himoa/standards/evidence.md) §5.
 
 ### What ships
 
-- **17 skills** — `work-item`, `write-ticket`, five gates (`gate-design`,
+- **19 skills** — `work-item`, `write-ticket`, five gates (`gate-design`,
   `gate-approve`, `gate-implement`, `gate-review`, `gate-validate`),
-  `framework-install` / `framework-doctor`, and the eight domain playbooks.
+  `framework-install` / `framework-doctor`, two read-only audits you start
+  yourself — `run-audit` for one run against the methodology, and
+  `audit-architecture` for the structure of an area as it stands — and the
+  eight domain playbooks.
 - **8 read-only review agents** — listed [above](#independent-review-lenses).
 - **1 `SessionStart` charter** carrying the always-on rules — and gating
   nothing.

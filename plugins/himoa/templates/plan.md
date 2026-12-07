@@ -105,7 +105,17 @@ what fails. A row naming nothing more is scope to cut here, not to review later.
 behaviour it delivers, the files it touches, the test that proves it, and what
 it produces that a later slice consumes — an interface, a shape, a name. A
 slice is the smallest unit that carries its own test — or names the existing
-check that closes it — and could be judged on its own; setup and documentation fold into the slice whose deliverable needs them.
+check that closes it — and could be judged on its own; setup and documentation fold into the slice whose deliverable needs them —
+including a decision record, where `standards/architecture.md` §7 calls for one.
+Prefer a slice that delivers one observable behaviour through every layer it
+needs over one that builds a single layer for every behaviour: it can be
+judged on what a person or consumer sees, and a wrong assumption surfaces in
+the first slice rather than the last. A slice by layer or component is right
+where the work demands it — a shared prerequisite, a migration that must land
+first, infrastructure, a mechanical refactor, a contract both sides build
+against, a security fix — and it says which. No slice is required to be
+deployable alone where that would break a consistency, security or
+operational invariant.
 Implementation works them in this order and closes each before the next
 (`skills/gate-implement/SKILL.md`). A Medium change is often one slice, and a
 plan says so in a line rather than inventing more.

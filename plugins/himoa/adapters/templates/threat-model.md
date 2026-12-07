@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/threat-model.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/threat-model.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Threat model: [change title]
 
@@ -75,6 +75,8 @@ ones that do not apply:
   spend.
 - **Injection** — into queries, commands, templates, paths or deserialisers.
 - **Server-side request forgery** — a URL or host taken from input.
+- **Uploads** — a file's type, size, name, content or storage location
+  decided by the uploader.
 - **Resource exhaustion** — unbounded input size, fan-out, recursion or result
   set.
 - **Rate limiting and abuse** — anything public, anything that sends a message

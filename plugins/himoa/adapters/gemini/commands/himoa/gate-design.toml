@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.26.0).
+# GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 3.27.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "Designs a material change by mapping repository reality first, reconciling the request against what the code actually does, classifying risk, comparing credible alternatives, threat-modelling where the tier requires it, and producing an approval-gated plan. Use for features, bugs, refactors, migrations, integrations, authorization changes, background work, and any change whose blast radius is unclear."
 prompt = '''
@@ -108,8 +108,19 @@ Do not silently decide unresolved product behaviour.
 
 **`himoa:context-mapper` is always required.** Launch it
 **first**, before any option is weighed. You cannot judge a change you have not
-mapped. Never skip it, and **state that you ran it** — an unexplained skip is
+mapped. Never skip it — a map reused under the next paragraph counts — and
+**state that you ran it**, or which map you reused: an unexplained skip is
 indistinguishable from an oversight to whoever reads the plan.
+
+**A map already made for this change is reused, not repeated**, with the lens
+reports gathered alongside it — under `work-item`, the ones Stage 1 made in
+this session; a resumed design is mapped again, as *No resume by path* says.
+Say what you reused. Each is reused only while it still holds:
+launch again, targeted at the gap, where it leaves a material `UNKNOWN`, where
+its evidence is stale or the repository changed under it, where the design's
+scope or a newly found constraint reaches what it did not map, or where
+anything contradicts it. A launch saved is never worth a map you cannot design
+from.
 
 Name the **depth band** you are asking it for —
 `@HIMOA_HOME@/standards/execution-efficiency.md` §3. Standard is the
@@ -126,7 +137,11 @@ omission and an oversight read identically in a plan.
 
 Below cross-cutting, the reverse applies: launch the lens the change actually
 turns on, not all six. Six reports on a change that engages one are five the
-plan cannot use, and they crowd out the one it needed.
+plan cannot use, and they crowd out the one it needed. **On a Deep band or
+a High or Critical risk signal** — the map's own, a declared high-risk path,
+or a request in §4's High or Critical row, before §4 has assigned the tier — that is each lens
+owning a boundary the change reaches, and an *uncertain* applicability is a reason to launch, not to
+skip.
 
 Brief each on `@HIMOA_HOME@/standards/execution-efficiency.md` §8.5,
 which owns what a brief carries. What this stage supplies to it is the one
@@ -135,13 +150,6 @@ decision per launch, never the list of everything the design has to settle.
 **Hand over locations, never conclusions** — a lens given the map's verdict on
 its own concern can no longer contradict it, and contradicting it is half of
 what the launch is paying for.
-
-**Never tell an agent to read a framework document.** Every one of them already
-carries the evidence labels, the stopping rule, the report it owes and its
-independence, embedded in its own definition — so an instruction to go and read
-those spends the run's opening turns on this framework instead of the
-repository, which is the one way a briefed agent reliably reaches its ceiling
-with nothing written up.
 
 Read the complete map before deciding anything.
 
@@ -342,12 +350,9 @@ ceremony §4 refuses to spend.
 Use the `security` agent and
 `@HIMOA_HOME@/templates/threat-model.md`, in proportion to the tier.
 
-At minimum consider: authentication · function-level and record-level
-authorization · ownership and tenancy · enumeration and disclosure behaviour ·
-privilege and foreign-key escalation · mass assignment · client-controlled
-authoritative values · replay, duplicates and races · rate limiting on public
-and message-sending paths · upload, URL and parser risks · log, error and
-schema leakage · webhook authenticity · audit gaps.
+Work through every category that template lists, with the depth the tier
+asks for. A category this change does not reach is marked not applicable with
+its reason, and earns no finding and no mitigation.
 
 ## 7. Plan exact changes
 
@@ -437,20 +442,34 @@ its premise, an option, a risk — answer in conversation, as a peer, and revise
 the design where they are right; do not re-present the plan after each answer.
 Present again when the open questions are settled or the human says go.
 
-**Do not approve it yourself and do not infer approval.** Read back, leading
-with the people: **what each affected person experiences after this change**,
-and every trade-off made against that experience, both sides at real size
-(`@HIMOA_HOME@/standards/architecture.md` §1) · the
-recommendation and the trade-off accepted by rejecting the alternatives ·
-contract and data impact, naming affected consumers — and, where it bears on
-the recommendation, the **consumer-impact line**: what they already do on this
-flow, what this design asks them to change, and any consequential `UNKNOWN`,
-taken from the plan's evidence · residual security and
-privacy risk · the rollback path · **what this deliberately does NOT do** ·
-**every unresolved §13 row, individually**.
+**Do not approve it yourself and do not infer approval.** The read-back is
+concise and in your own words, never the plan pasted back. **This is the one
+list of what an approval is shown** — `work-item` and `gate-approve` present
+it from here — and every item is owed:
 
-Scope disappointment surfaces at the non-goals more often than any technical
-objection does, which is why they are read back explicitly.
+- leading with the people:
+  **what each affected person experiences after this change**, and every trade-off made against that experience, both sides at
+  real size (`@HIMOA_HOME@/standards/architecture.md` §1);
+- the recommendation and the trade-off accepted by rejecting the alternatives;
+- **the smallest approach that was on the table, and the sourced requirement
+  that defeated it** — the last moment the human can ask for the smaller one,
+  and everything after it is them paying for the larger;
+- **the established practice and its sources, and any departure from it with
+  the requirement behind it** — the last moment to refuse a shortcut before it
+  is built;
+- contract and data impact, naming affected consumers — and, where it bears on
+  the recommendation, the **consumer-impact line**: what they already do on this
+  flow, what this design asks them to change, and any consequential `UNKNOWN`,
+  taken from the plan's evidence;
+- residual security and privacy risk;
+- the rollback or roll-forward path;
+- **what this deliberately does NOT do** — scope disappointment surfaces at the
+  non-goals more often than any technical objection does;
+- **for a defect, the root cause and its label** — demonstrated, or `UNKNOWN`
+  with the mitigation offered in its place;
+  `himoa-domain-debugging` owns what
+  demonstrated means;
+- **every unresolved §13 row, individually**.
 
 Ambiguous praise is not an approval, in either direction. Where neither tool is
 available, ask for the decision in one plain line and take only an explicit

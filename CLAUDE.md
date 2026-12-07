@@ -81,7 +81,7 @@ line is paid on every request in every installed repository.
 .claude-plugin/marketplace.json     the catalogue
 plugins/himoa/
   agents/                           eight read-only review lenses
-  skills/                           five gates, a conductor, a ticket writer, playbooks, install/doctor, a run audit
+  skills/                           five gates, a conductor, a ticket writer, playbooks, install/doctor, a run audit, an architecture audit
   standards/                        the normative texts agents read
   templates/                        thinking aids, never committed by a run
   scripts/session-charter.sh        the SessionStart charter — the only hook

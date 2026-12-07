@@ -119,7 +119,13 @@ this section does not restate it. What §1 supplies to it is the review
 target: the worktree diff or the explicit base reference the lens runs the diff
 from, whichever §1 established — or, for a hosted review, what
 `${CLAUDE_PLUGIN_ROOT}/standards/hosted-review.md` §4 says each lens is given; the changed files as `path:line` pointers; the
-approved scope, as context for the lens's own decision; and **the unrelated
+approved scope, as context for the lens's own decision — and, to `reviewer`,
+the requirement as the human worded it, as a pointer it opens itself: the
+ticket's path, or the run state's original requirement and verbatim
+conditions — never a plan's or an approved scope's restatement of them; where
+no file holds it, the brief carries it as
+`${CLAUDE_PLUGIN_ROOT}/standards/execution-efficiency.md` §8.6 says;
+and **the unrelated
 user changes §1 excluded, by name**. A lens derives the diff itself, so an
 exclusion that is not stated does not travel — and the panel then spends its
 allowance reviewing edits this change never made.
@@ -127,7 +133,8 @@ allowance reviewing edits this change never made.
 **Plan conformance is not delegated by handing a lens the approved scope.** It
 stays one of the whole-change checks you own, in
 `${CLAUDE_PLUGIN_ROOT}/templates/review-handoff.md`, which is where that list
-lives.
+lives. `reviewer` reads the same requirement independently (§3); its report is
+evidence for those checks, never a substitute for them.
 
 **Each lens is given one decision, not the panel's.** Splitting a review into
 dimensions is what the panel *is*; handing one lens the list of everything the
@@ -142,13 +149,6 @@ never conclusions.** A pointer costs the lens nothing to re-open and saves it
 the search; your reading of the lens's own concern removes the independence you
 launched it for. A lens told an area is already clear cannot find the defect in
 it.
-
-**Never tell an agent to read a framework document.** Every one of them already
-carries the evidence labels, the stopping rule, the report it owes and its
-independence, embedded in its own definition — so an instruction to go and read
-those spends the run's opening turns on this framework instead of the
-repository, which is the one way a briefed agent reliably reaches its ceiling
-with nothing written up.
 
 A brief you cannot state in a few lines has a scope you have not decided yet,
 and a specialist that spends its whole allowance investigating is usually
@@ -211,11 +211,17 @@ that asks for it.
 data, performance, tests, conventions. That is what the lenses were launched
 for, each on its own decision, and their answer is the findings table.
 
-Below Critical, one pass answers both: the panel answers the second and you
-answer the first, and no lens is launched to duplicate your reading of the
-plan. On Critical, `architect` runs and its declared area includes conformance
-to the approved plan — the one independent second answer to the first
-question, and the only tier that buys one.
+From Medium up, `reviewer` — already on every panel — also reads the first
+question against the approved requirement in its own words (not on a hosted
+review, which has no approved scope —
+`${CLAUDE_PLUGIN_ROOT}/standards/hosted-review.md` §4), from a fresh
+context, so it is not answered only by the context that wrote the diff. No
+lens is launched for it alone. You still answer it in full: you reconcile
+`reviewer`'s reading with your own, and a criterion is ticked only on the
+evidence you checked, attributed to whichever reader found it — a clean lens
+report ticks nothing. On Critical, `architect` adds a second independent
+answer, through conformance to the approved plan in its declared area. On Low,
+no lens runs and you answer both questions.
 
 ## 4. Verify every finding
 
@@ -303,6 +309,12 @@ Everything below is the local review, unchanged.
 - Fix Medium findings unless they require product or architecture approval.
 - Fix Low findings only when the fix is safe and local.
 - Add regression tests for every fix.
+- Where a verified finding belongs to a class a mechanism the repository
+  already has could catch in every later instance — a rule its linter
+  supports, a type, a shared test — the report may name that guardrail as
+  optional prevention for the repository's owner
+  (`${CLAUDE_PLUGIN_ROOT}/standards/coding.md` §8). It is not built, not in
+  scope, and not owed for an isolated finding.
 - **The worktree is the developer's, including the change under review.** Edit
   it only with targeted fixes; never stash, reset, clean, check out, restore or
   copy over a file in it, even to put it back afterwards. A test seen failing

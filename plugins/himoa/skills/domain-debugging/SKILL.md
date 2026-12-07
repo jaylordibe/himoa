@@ -69,6 +69,27 @@ over tests, over inputs — and where tracing needs instrumentation, a value
 logged at each boundary, that instrumentation is written in a copy outside the
 worktree, never in the developer's tree, and never into the fix.
 
+**When it does not reproduce on demand, build the loop before settling on a
+cause.** Cheapest first: a failing test at the boundary that reaches the path; a
+scripted request or command against a local or test instance; a captured input
+the human supplied, with secrets and personal data replaced by synthetic
+values, replayed through the path in isolation — never fetched from production
+by the run; the same input through the earlier and the current version, or two
+configurations, compared; bisection. For an intermittent defect, raise how often
+it fails — repeat the trigger, add concurrency, narrow the timing — until a
+run's outcome tells the candidate mechanisms apart, and prefer the loop that is
+fast and answers the same way each time. Each runs only where the repository's
+test topology lets tests run, at the volume the defect needs: never against
+production, a store the developer uses
+(`${CLAUDE_PLUGIN_ROOT}/standards/testing.md` §1) or a real external service —
+outbound calls go to the doubles the suite uses; never keeping or showing a
+secret (`${CLAUDE_PLUGIN_ROOT}/standards/security.md` §6, §7); every earlier
+version, bisection and loop file in a copy outside the worktree, as
+instrumentation is; and never as an operation the charter leaves to the human.
+The regression test the scenario becomes carries only synthetic values. A loop
+that cannot be built is reported with what was tried, and §3 says what is owed
+instead.
+
 **Where the cause is not on the failing line, list the candidate mechanisms
 before testing any** — two or three, most likely first, each with the
 prediction that would tell it apart from the others. Testing the first

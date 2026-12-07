@@ -363,12 +363,11 @@ the designs is the design stage's to make.
 
 ### 4b. A defect ticket
 
-When the input is a defect report, the **Problem** section carries the
-observation whole — the failing output, the trace, the steps, how often — and
-the reporter's cause is written as a hypothesis, labelled as one. So is any
-cause the read suggests: a line that *could* produce the symptom is an
-`INFERENCE` in the ticket, never a root cause, however plausible it reads.
-The ticket does not name a root cause it has not demonstrated;
+When the input is a defect report, `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`
+§2 says where the observation goes and that it is kept whole. The reporter's
+cause is written as a hypothesis, labelled as one, and so is any cause the read
+suggests: a line that *could* produce the symptom is an `INFERENCE` in the
+ticket, never a root cause, however plausible it reads.
 `${CLAUDE_PLUGIN_ROOT}/skills/domain-debugging/SKILL.md` owns the order in
 which that proof is produced, and the design stage will run it. The story for
 a defect is the intended behaviour: what the actor expected to be true.

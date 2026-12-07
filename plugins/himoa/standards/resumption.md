@@ -51,7 +51,8 @@ baseline, progress, evidence references and the tracker record. This is the one
 full statement of the record; a skill that keeps it cites this section rather
 than restating it, and nothing beyond it is kept:
 
-the original and resolved requirement · the current stage · the risk tier and
+the original requirement, **verbatim**, and the resolved requirement · the
+current stage · the risk tier and
 the investigation depth that standard assigns · the approved scope · every
 human condition, **verbatim** · the relevant non-goals · material design
 decisions · unresolved blockers · the repository baseline from §5 · progress as

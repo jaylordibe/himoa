@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/coding.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/coding.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Coding standard
 
@@ -142,7 +142,7 @@ never the file a reader loads to learn the current system:
 | Worth keeping | Standard home |
 |---|---|
 | What changed and why, for any change | The commit message and pull request |
-| Why a significant, hard-to-reverse decision was taken | A decision record (an ADR), which is dated and append-only by design |
+| Why a significant, hard-to-reverse decision was taken | The repository's decision records where it keeps them, otherwise the pull request — `architecture.md` §7 says which decisions qualify |
 | What a released artifact changed for its consumers | A release changelog for that artifact, maintained for its readers |
 | Schema history | The repository's migrations, which are executable history and must stay |
 | A temporary workaround | A comment that explains it now and links the open issue that retires it |

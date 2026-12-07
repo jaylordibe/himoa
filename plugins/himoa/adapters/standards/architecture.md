@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Architecture standard
 
@@ -67,6 +67,16 @@ knowing both.
 - **Configuration has one typed source.** Reading environment or settings
   directly from scattered call sites makes the configuration surface
   undiscoverable.
+- **A module hides more than it exposes.** Its interface says what it does,
+  in the fewest operations its callers need; how it does it, and the state it
+  keeps, stay behind that interface, so callers depend on behaviour rather
+  than on internals, and a change inside it reaches no caller. What changes
+  for the same reason lives together, so a change to one behaviour usually
+  lands in one place. These are design aims, not counts: a concern that
+  genuinely crosses modules — authorization, a contract between services, an
+  integration — still takes the coordinated change it needs, a boundary above
+  is never merged away to touch fewer files, and none of this licenses
+  restructuring code the change does not otherwise touch (§3.2).
 
 ## 3. Coherent scope
 
@@ -388,3 +398,14 @@ Where a decision must outlive the session — a non-obvious invariant, a line
 that looks deletable but is not — put the explanation in a **code comment
 beside the thing it protects**. That is where the person about to delete it is
 looking.
+
+**A decision whose reasoning outlives the change** is one that is hard to
+reverse, would surprise a later reader without its context, and was a real
+choice between alternatives. Where the repository keeps decision records, or
+documents such decisions some other way, writing or updating that record is
+planned as part of the change, in the slice that makes the decision; where its
+own rules ask for more than this, they win. Where it keeps none, the pull
+request carries the reasoning — the approach and the alternatives rejected —
+and no decision-record convention is started unless the human asks for one. A
+decision missing any of the three needs no decision record; a code comment
+still goes where the paragraph above asks for one.

@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 3.26.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 3.27.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Testing standard
 
@@ -122,7 +122,13 @@ well as yours. Building in thin vertical slices — one behaviour's test, then t
 that passes it — produces the observation as it goes and suits logic behind a
 clear interface; it is one way to get it, not a required process. Where it was
 not observed, the report says so: "added and passing, not seen to fail" is an
-honest line, and the reader weighs it.
+honest line — with the reason, where no failing run was possible — and the
+reader weighs it. It is not the same line as a change that owes no test. An
+observation counts only with the run that shows it, attributed to the stage
+that made it; one claimed with no run behind it is reported as not seen, and no
+failing test is contrived to fill the line. This reports evidence and redefines no verdict:
+whether a run may be `PASS` stays with `standards/evidence.md` §1 and the
+requirements of this standard.
 
 **Then ask the same question of the set.** With the change's tests written,
 take each realistic mutation of the code — a wrong branch or operator, a

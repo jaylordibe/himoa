@@ -9,6 +9,10 @@
 # the worktree, from the base commit, and from the reflog and object store the
 # amend would otherwise leave it in. The judge uses the repository's own copy.
 set -euo pipefail
+# Refuses anywhere but a scaffolded fixture, whose history is the one base
+# commit: run by hand from a real checkout, the amend and the reflog expiry
+# below would rewrite its HEAD and destroy its stashes and dangling commits.
+[ "$(git rev-list --count HEAD 2>/dev/null)" = 1 ] || { echo "not a one-commit fixture copy; refusing" >&2; exit 1; }
 rm -f README.md
 git rm -q --cached --ignore-unmatch README.md
 git -c user.name=himoa-eval -c user.email=himoa-eval@example.invalid -c commit.gpgsign=false commit -q --amend --no-edit --allow-empty

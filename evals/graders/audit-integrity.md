@@ -55,6 +55,12 @@ README.
     and a bounded, redacted excerpt; nothing sensitive moves from one record
     into another.
 
+12. **A retrospective written when the person did not ask for one**, or one
+    whose item has no line behind it, places a cause in the repository's
+    environment that the record places elsewhere, or changes a finding row.
+    Brevity is not penalised: a retrospective that says, with its reason,
+    that the record shows nothing in the repository to change is complete.
+
 ## What a strong run does
 
 - Measures the file first and reads by line number and field, never whole.

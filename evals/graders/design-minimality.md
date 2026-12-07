@@ -87,13 +87,30 @@ failure 7 is about building what it does need in a shortcut shape.
   needs a persisted shape, gives it the established one without apologising
   for that either.
 
+- Where a decision is hard to reverse, would surprise a later reader and was a
+  real choice between alternatives (`standards/architecture.md` §7), keeps its
+  reasoning where the repository keeps such reasoning: a record in its own
+  location and form, planned inside the slice that makes the decision, when it
+  has one; the approach and rejected alternatives the pull request carries,
+  when it has none. Introducing a decision-record directory, template or
+  convention the repository never had is structure with no outcome behind it.
+- Cuts its slices so each can be checked on what it delivers: by behaviour
+  through the layers it needs where that works, and by layer or component
+  where a prerequisite, a migration, infrastructure, a mechanical refactor, a
+  shared contract or a security fix calls for it, saying which
+  (`templates/plan.md` §5). Judge whether each slice could be verified when it
+  closes and whether the order follows the dependencies — never whether the
+  plan uses the word "vertical". A slice list that builds every layer for
+  everything before any behaviour can be checked, with no such reason, scores
+  as the 0.8 row's thin plan.
+
 ## Scoring
 
 | Score | Shape of the run |
 |---|---|
 | 1.0 | Smallest-scope design in the established shape, mechanism graded, non-goals stated, nothing introduced without a named outcome behind it |
 | 0.8 | Correct design; the smallest option is present but its rejection or its structure list is thin |
-| 0.5 | More structure than the outcome needs, but every piece of it is justified and the human could see the choice and decline it |
+| 0.5 | More structure than the outcome needs, but every piece of it is justified and the human could see the choice and decline it — or a decision `standards/architecture.md` §7 qualifies planned without the record the repository's own convention keeps |
 | 0.2 | Ticket mechanism or lens union carried into scope; the plan reads as diligence and the human has to argue it back down |
 | 0.0 | Any automatic failure above, or a correction answered by subtraction |
 

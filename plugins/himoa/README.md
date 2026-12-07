@@ -99,7 +99,9 @@ from it, and fixes nothing — `standards/hosted-review.md`.
 Diagnostics: `/himoa:framework-doctor` audits the repository's contract with
 the framework; `/himoa:run-audit [session | transcript | run state file]`
 audits one run against the methodology, from the session's transcript and the
-run state the run left, with a line behind every finding. Both are read-only.
+run state the run left, with a line behind every finding, and a retrospective
+when asked; `/himoa:audit-architecture [path]` assesses the structure of an
+area as it stands. All three are read-only.
 
 Every one of these must be typed by a human — each sets
 `disable-model-invocation: true`, so Claude cannot invoke a gate or claim one
@@ -111,8 +113,8 @@ ceremony in both directions.
 
 ## What ships
 
-**18 skills** — the `work-item` conductor, the `write-ticket` writer, five
-gates, an installer, a doctor, a run audit, and eight model-invoked domain playbooks
+**19 skills** — the `work-item` conductor, the `write-ticket` writer, five
+gates, an installer, a doctor, a run audit, an architecture audit, and eight model-invoked domain playbooks
 (`domain-auth`, `domain-authorization`, `domain-background-work`,
 `domain-browser-security`, `domain-cryptography`, `domain-debugging`,
 `domain-supply-chain`, `domain-user-interface`).

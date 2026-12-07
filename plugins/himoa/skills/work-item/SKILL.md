@@ -257,12 +257,10 @@ to design safely.
 
 ## First, whether this is a work item at all
 
-`standards/execution-efficiency.md` §3 has a **Direct** band, and a request in
-it does not get this pipeline. If the whole change is a comment or wording fix,
-a rename inside one file, a log line, a formatting or test-only tidy, or a
-one-liner whose cause and effect are both already visible — and nothing in §4
-applies and no changed path is a declared high-risk path — then say so in one
-line, make the edit, and stop. Do not run Stage 1, do not open a plan, do not
+`${CLAUDE_PLUGIN_ROOT}/standards/execution-efficiency.md` §3 has a **Direct**
+band, and owns what is in it; a request in it does not get this pipeline. If
+the whole change is in that band, then say so in one line, make the edit, and
+stop. Do not run Stage 1, do not open a plan, do not
 run the panel, and do not offer to.
 
 **Being invoked is not evidence that the pipeline is warranted.** A human types
@@ -296,61 +294,19 @@ whether a mitigation ships, not being told a fix did.
 
 ## Then map it
 
-Launch `himoa:context-mapper` with the complete request **and
-the depth band you are asking for**, from `standards/execution-efficiency.md`
-§3. Naming it is what makes the band a decision rather than a mood; the mapper
-may widen it and will say so if it does.
-
-Choose the band from the request and from what the repository already tells you
-— not from how large the request sounds. **Standard is the default; Targeted is
-earned.** Where the two are genuinely balanced, take the deeper one: the
-comparison is between spending some tokens and missing a blast radius.
-
-Launch additional read-only lenses in parallel **only where the concern is
-actually engaged** — a lens launched on a change it has nothing to say about
-costs a full agent and returns `No findings.` Launch one when:
-
-- the band is Deep, or the risk signal is High or Critical, and the lens owns a
-  boundary the change reaches; or
-- the request itself turns on that lens's concern — an access-control question
-  for `security`, a persisted shape or migration for `data`, an observable
-  surface for `contract`, workload or asynchronous behaviour for `performance`,
-  a structural or cross-cutting decision for `architect`, coverage adequacy for
-  `tester`.
-
-On High or Critical work, an *uncertain* applicability is a reason to launch,
-not to skip. Stage 4 owns the review panel and does not inherit this selection.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/gate-design/SKILL.md` §2 now and map as it
+says: the mapper and the depth band you ask it for, which lenses the change
+engages, and what the map must establish. Stage 1 is where that mapping
+happens in this pipeline, so Stage 2 reuses this map as §2 says rather than
+repeating it. Stage 4 owns the review panel and does not inherit this
+selection.
 
 Subagents cannot delegate further. You own all fan-out and synthesis.
 
-### What each specialist is given
-
 `${CLAUDE_PLUGIN_ROOT}/standards/execution-efficiency.md` §8.5 owns what a
-brief carries, and this section does not restate it. Two of its rules decide
-whether this stage costs one investigation or five.
-
-**Hand over locations, never conclusions.** Once the map has established where
-the code is, making each lens rediscover that is the duplicated acquisition the
-map existed to prevent. What is never handed over is your reading of the lens's
-own concern: a lens told its area is already clear cannot find the defect in it,
-and a lens told what to look for has stopped being an independent reader.
-
-**Never tell an agent to read a framework document.** Every one of them already
-carries the evidence labels, the stopping rule, the report it owes and its
-independence, embedded in its own definition — so an instruction to go and read
-those spends the run's opening turns on this framework instead of the
-repository, which is the one way a briefed agent reliably reaches its ceiling
-with nothing written up.
-
-**A brief you cannot state in a few lines has a scope you have not decided
-yet.** Decide it here, and give each launch one decision rather than the list of
-questions this stage has to answer — a lens working a list has no item it is
-allowed to stop on. Every lens deciding its own scope is how a specialist spends
-its whole allowance investigating and returns nothing: a defect in the
-assignment, not in the agent.
-
-A specialist stays free to contradict any pointer it was given, and when one
-does, that is a finding about the map as much as about the code.
+brief carries, and this stage does not restate it: give each launch
+one decision rather than the list of questions this stage has to answer, and
+the map's locations, never its conclusions about the lens's own concern.
 
 ### Reading what comes back
 
@@ -389,15 +345,12 @@ real and none was asked for. `${CLAUDE_PLUGIN_ROOT}/standards/repository-evidenc
 §4c owns what a map licenses and what it does not, and Stage 2 carries the
 out-of-scope remainder as stated non-goals rather than as work.
 
-The understanding must include: the requested WHAT and the prescribed HOW ·
-the process flow, where the item gives one or its presence condition
-(`${CLAUDE_PLUGIN_ROOT}/templates/ticket.md` §1b) holds · **what this repository actually is**, established from evidence · the
-authoritative current behaviour · entry points and execution flow · affected
-files · observable contracts · persisted shapes, lifecycle and migration impact
-· authentication, permission, record-level access and tenancy · audit,
-logging, redaction · asynchronous work, retries and idempotency · affected
-tests · the request's factual claims graded against reality · product
-decisions, technical unknowns, blockers and confidence.
+The understanding is everything `gate-design` §2 says the map must establish,
+and with it: the requested WHAT and the prescribed HOW · the process flow,
+where the item gives one or its presence condition
+(`${CLAUDE_PLUGIN_ROOT}/templates/ticket.md` §1b) holds · the authoritative
+current behaviour · the request's factual claims graded against reality ·
+product decisions, technical unknowns, blockers and confidence.
 
 Anything the repository does not establish is **UNKNOWN**, never assumed.
 
@@ -440,18 +393,10 @@ a design presented in an earlier session, and routing a live pipeline through
 it turns one decision into a typed command plus a second reading of a document
 they just read.
 
-The read-back is not the plan pasted back. It is, concisely and in your own
-words, opening with **the people-first item `gate-design` §10 leads its
-read-back with** · the recommendation · the trade-off
-accepted by rejecting the alternatives · **the smallest approach that was on the table and the sourced
-requirement that defeated it** · **the established practice, cited, and any
-departure from it with its requirement** · contract and data impact, with the
-consumer-impact line `gate-design` §10 owns where it bears on the
-recommendation · residual security
-and privacy risk · the rollback path · **what this deliberately does NOT do** ·
-**for a defect, the root cause and its label — demonstrated, or `UNKNOWN` with
-the mitigation offered in its place** · **every unresolved blocker,
-individually**.
+The read-back is every item of the list `gate-design` §10 owns,
+opening with **the people-first item `gate-design` §10 leads its
+read-back with** — read that section now if it is not in this session's
+context, since an item left out is an approval given without it.
 
 Approval must be unambiguous. Ambiguous praise in passing is not an approval,
 in either direction; never infer a decision from prose that was not one.
@@ -568,15 +513,28 @@ and those it will not, with the reason.
 Be explicit that the work exists **only in the working tree**.
 
 **Emit the report as a paste-ready pull-request description**, fenced, after
-the conversational summary. Nothing in the repository records why this change
-was made, so the pull-request body is the durable rationale: it is versioned by
+the conversational summary. Unless the repository keeps a decision record for
+it (`${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §7), nothing in the
+repository records why this change was made, so the pull-request body is the
+durable rationale: it is versioned by
 the host, linked to the commit, visible to consumer developers, and read at the
 one moment it changes a decision. Open with what each affected person now
 experiences, then the behaviour, the approach and the
-alternatives rejected, the risk tier, the review findings and their resolution
+alternatives rejected, the risk tier, and — each only where it applies, and
+only from evidence this run already holds — what the change reaches beyond its
+diff (the consumers, components, data or operational boundaries the map and
+the contract handoff named), how it is undone where that takes more than a
+revert — the plan's rollout and recovery, and any migration prepared, with its
+deployment order and rollback or roll-forward
+(`${CLAUDE_PLUGIN_ROOT}/templates/validation-report.md` §Data and migration
+readiness) — and, for a change to what a person sees, the before and after the
+run's own rendering evidence shows, with a screenshot only where the run
+captured one. Then the review findings and their resolution
 — every Critical or High the human accepted named as residual risk, with their
 decision verbatim (`${CLAUDE_PLUGIN_ROOT}/standards/finding-report.md`
-§Severity) — the validation verdict, and what this deliberately does not do.
+§Severity) — the validation verdict with its tests line, naming any test not
+seen to fail (`${CLAUDE_PLUGIN_ROOT}/templates/validation-report.md`
+§Coverage), and what this deliberately does not do.
 
 Keep it to what a reviewer needs. Command transcripts and per-file narration
 belong in the conversation, not the pull request.

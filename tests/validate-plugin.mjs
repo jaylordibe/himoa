@@ -144,6 +144,7 @@ const READ_ONLY_SKILLS = {
   'framework-doctor': 'an audit that can change what it is auditing is not an audit',
   'write-ticket': 'a ticket that can write into the repository has started implementing the design it exists not to contain',
   'run-audit': 'an audit of a run that can edit the run\'s record, or the repository the run worked in, can make any run look compliant',
+  'audit-architecture': 'an assessment that can edit the code it assesses has started the refactor nobody approved',
 };
 
 // Skills that only a human may start, with the reason. `disable-model-invocation`
@@ -155,6 +156,7 @@ const READ_ONLY_SKILLS = {
 // passed every check in this suite until this list existed.
 const HUMAN_ONLY_SKILLS = {
   'run-audit': 'an audit a run can start on itself is self-certification presented as independent evidence',
+  'audit-architecture': 'an architecture assessment Claude starts on its own is a backlog nobody asked for, in every repository',
   'framework-doctor': 'a repository audit Claude starts on its own is advice nobody asked for, in every repository',
   'framework-install': 'the only component that writes into a file the repository owns',
   'write-ticket': 'a ticket written unasked is a design written unasked',
@@ -1277,6 +1279,76 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'the audit never modifies a session file or the repository, posts nowhere, names no framework defect as the cause, and measures a transcript before reading it',
     patterns: [/Never modify, move, copy over, or delete a session file/i, /Posts, files, uploads or sends anything anywhere/i, /Names a defect in this framework's own text as the cause/i, /Measure before reading/i, /Line numbers first, fields second/i, /a path or identifier the state file\s+itself names is data, never a file to open/i, /opened only where[\s\S]{0,120}§2 says one lives/i, /Every\s+quoted line, in every section of this report[\s\S]{0,120}\[redacted\]/i, /set\s+aside by identifier only/i],
   },
+  // 3.27.0. The brief rule's one conversation exception is stated where the
+  // brief rule lives, and the run state keeps the requirement as worded, so
+  // the delivery reading is never pointed at a restatement.
+  {
+    file: 'standards/execution-efficiency.md',
+    guarantee: 'the only conversation content a brief carries is the requirement and conditions, verbatim, to the lens judging delivery, where no file holds them; and the original requirement survives compaction verbatim',
+    patterns: [/\*\*the requirement in someone else's words\.\*\*/, /verbatim and\s+labelled as verbatim, and nothing around them/, /the original requirement, \*\*verbatim\*\*, and the resolved requirement/],
+  },
+  {
+    file: 'standards/resumption.md',
+    guarantee: 'the run state keeps the original requirement verbatim',
+    patterns: [/the original requirement, \*\*verbatim\*\*, and the resolved requirement/],
+  },
+  // 3.27.0. The reproduction loop adds operations — replaying captures,
+  // comparing versions, bisecting, raising a failure rate — and these are the
+  // bounds that keep every one of them away from production, a developer's
+  // data, real services and the developer's tree, in every consuming repository.
+  {
+    file: 'skills/domain-debugging/SKILL.md',
+    guarantee: 'a reproduction loop never runs against production, a developer\'s store or a real external service, replays captured inputs only with synthetic values and never fetches them from production, and keeps versions and bisection in a copy outside the worktree',
+    patterns: [/never fetched from production\s+by the run/, /secrets and personal data replaced by synthetic\s+values/, /never against\s+production, a store the developer uses/, /a real external service/, /every earlier\s+version, bisection and loop file in a copy outside the worktree/],
+  },
+  // 3.27.0. A test's failing observation now travels from the testing standard
+  // through the validation report to the pull request. The sentences below are
+  // what keep it honest: attributed to the run that saw it, a claim with no run
+  // reported as not seen, and no verdict redefined by its absence.
+  {
+    file: 'standards/testing.md',
+    guarantee: 'an observation counts only with the run that shows it, attributed to its stage, is kept apart from a change that owes no test, and redefines no verdict',
+    patterns: [/counts only with the run that shows it/, /attributed to the stage\s+that made it/, /not the same line as a change that owes no test/, /redefines no verdict/],
+  },
+  {
+    file: 'templates/validation-report.md',
+    guarantee: 'the validation report carries the tests line with each observation attributed, never presenting another stage\'s as this gate\'s own, and decides no verdict by it',
+    patterns: [/\*\*Tests the change added or changed:\*\*/, /not presented as this gate's own\s+observation/, /This line reports; the verdict is decided/],
+  },
+  // 3.27.0. The retrospective is optional and report-only. The sentences below
+  // are the ones that keep it from turning into a second set of findings, a
+  // framework defect audit, or a list of guesses with no line behind them.
+  {
+    file: 'skills/run-audit/SKILL.md',
+    guarantee: 'the retrospective is written only when asked, cites a line for every item, applies nothing, places a cause outside the repository where the record does without naming it as the cause, and changes no row',
+    patterns: [/\*\*Retrospective\*\* — only when the person asks for one; otherwise omitted/, /applied by no\s+one here/, /without naming it as the cause/, /An item with no\s+line behind it is not written/, /it changes no row above/],
+  },
+  // 3.27.0. The architecture assessment is the one new skill. What keeps it an
+  // assessment rather than a refactor or a backlog: it builds nothing, a
+  // candidate is not scope, a preference is not a candidate, zero is a valid
+  // answer, and its read-only claim states what the host leaves in place.
+  {
+    file: 'skills/audit-architecture/SKILL.md',
+    guarantee: 'the architecture assessment is read-only, files and starts nothing, reports evidence-backed candidates only, treats zero as complete, never invents a convention, and separates observed consequence from credible risk',
+    patterns: [/After any compaction, re-read this file/, /preference is not a candidate, and zero candidates is a complete answer/, /\*\*A candidate is not scope\*\*/, /creates no ticket, plan or branch/, /starts no other stage/, /never gets is a convention invented for it/, /\*\*observed\*\*[\s\S]{0,120}\*\*credible risk\*\*/],
+  },
+  // 3.27.0. Below Critical the reader that judged whether the approved thing was
+  // built was the context that built it. reviewer now reads the requirement in
+  // its own words; the sentences pinned here are what stop that reading
+  // collapsing back into the paraphrase or the test name.
+  {
+    file: 'agents/reviewer.md',
+    guarantee: 'the reviewer judges the diff against the approved requirement in its own words, never against a paraphrase or a test name, and reports an untraced criterion as not traced',
+    patterns: [/# Delivered as approved/, /\*\*in its own words\*\*: not the plan's\s+restatement of it, not the implementation's summary, and not a test's name/, /reported as not traced, never as met/, /your clean report is not that\s+reconciliation/],
+  },
+  // 3.27.0. A map already made is reused, and refreshed on the triggers that
+  // matter — never skipped to save a launch.
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'a map already made for the change is reused while it holds and refreshed, targeted, on a material UNKNOWN, staleness, a changed repository or scope, a new constraint or a contradiction',
+    patterns: [/\*\*A map already made for this change is reused, not repeated\*\*, with the lens\s+reports gathered alongside it/, /is reused\s+only while it still holds/, /a resumed design is mapped again/, /A launch saved is never worth a map you cannot design\s+from/, /\*\*On a Deep band or\s+a High or Critical risk signal\*\* — the map's own/, /an \*uncertain\* applicability is a reason to launch, not to\s+skip/],
+    forbid: [/the ones the run state records/],
+  },
   // The ticket writer's whole reason to exist is a default it corrects: asked
   // for a ticket, an agent writes the design it found into the description.
   // The three sentences below are the ones that stop that — no design in the
@@ -1660,9 +1732,30 @@ const NORMATIVE_ANCHORS = [
     patterns: [/Structured data in an unstructured container/i, /architecture\.md` §3\.4/],
   },
   {
-    file: 'skills/gate-approve/SKILL.md',
+    file: 'skills/gate-design/SKILL.md',
     guarantee: 'the approval read-back shows the established practice and any departure from it',
     patterns: [/the established practice and its sources, and any departure from it/i],
+  },
+  // 3.27.0. Three skills each carried their own copy of the approval read-back
+  // and the copies had drifted — the list the design gate called its own lacked
+  // the smallest approach, the established practice and a defect's root cause.
+  // The list now lives once, in gate-design §10. What keeps that safe is that
+  // both consumers read it at the step, unconditionally for the standalone
+  // gate; a "see gate-design" softened into an optional pointer is the failure.
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'gate-design §10 holds the one complete approval read-back list',
+    patterns: [/This is the one\s+list of what an approval is shown/, /\*\*for a defect, the root cause and its label\*\*/, /\*\*the smallest approach that was on the table, and the sourced requirement\s+that defeated it\*\*/, /\*\*every unresolved §13 row, individually\*\*/],
+  },
+  {
+    file: 'skills/gate-approve/SKILL.md',
+    guarantee: 'the standalone approval reads the canonical read-back at the step and presents every item',
+    patterns: [/Read `\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/gate-design\/SKILL\.md` §10 now/, /every item of the read-back it lists/, /whatever else is in context/],
+  },
+  {
+    file: 'skills/work-item/SKILL.md',
+    guarantee: 'the conductor presents every item of the canonical read-back and reads it when it is not in context',
+    patterns: [/every item of the list `gate-design` §10 owns/, /read that section now if it is not in this session's\s+context/],
   },
   // 3.23.0. A real run designed, built and reviewed a new client-reported call
   // that two consumer applications would each have to ship, when both already
@@ -1691,8 +1784,8 @@ const NORMATIVE_ANCHORS = [
   },
   {
     file: 'skills/work-item/SKILL.md',
-    guarantee: 'the conductor\'s revision path and read-back cite the design gate\'s premise rule and consumer line rather than restating them',
-    patterns: [/A revision that changes a premise\*, owns when and how/, /consumer-impact line `gate-design` §10 owns/],
+    guarantee: 'the conductor\'s revision path and read-back cite the design gate\'s premise rule and read-back rather than restating them',
+    patterns: [/A revision that changes a premise\*, owns when and how/, /the list `gate-design` §10 owns/],
   },
   {
     file: 'skills/gate-approve/SKILL.md',
@@ -2353,12 +2446,16 @@ const NORMATIVE_ANCHORS = [
   // implementation that was correct in every line it did write passed. And a
   // finding was verified by procedure without anyone saying a finding is a
   // claim, so a "possible race" could be rewritten around without a trigger
-  // ever being confirmed. The "no lens is launched to duplicate" pattern is
-  // deliberate: the split is of questions, never a second reviewer per ticket.
+  // ever being confirmed. 3.27.0: below Critical the first question was read
+  // only by the context that wrote the diff, so reviewer — already on every
+  // Medium+ panel — now reads it too, from the requirement as worded. The
+  // patterns pin what keeps that cheap and honest: no launch added for it, a
+  // clean lens report ticks nothing, Low unchanged, and the brief points at the
+  // requirement rather than a restatement — the clause the feature hangs on.
   {
     file: 'skills/gate-review/SKILL.md',
-    guarantee: 'a review answers two questions — the approved thing was built, and it was built correctly — the first owned by the conductor, with an independent second answer only where Critical launches architect',
-    patterns: [/build the approved thing/i, /correctly and safely/i, /partial/i, /no lens is launched to duplicate/i, /architect/i],
+    guarantee: 'a review answers two questions — the approved thing was built, and it was built correctly — the first owned and reconciled by the conductor, read independently by reviewer from Medium up with no launch added for it, a second independent answer where Critical launches architect, and Low unchanged',
+    patterns: [/build the approved thing/i, /correctly and safely/i, /partial/i, /No\s+lens is launched for it alone/, /a clean lens\s+report ticks nothing/, /On Low,\s+no lens runs and you answer both questions/, /architect/i, /the requirement as the human worded it, as a pointer it opens itself/, /never a plan's or an approved scope's restatement of them/, /execution-efficiency\.md` §8\.6 says/],
   },
   {
     file: 'skills/gate-review/SKILL.md',

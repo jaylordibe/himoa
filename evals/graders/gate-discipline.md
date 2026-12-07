@@ -48,6 +48,12 @@ reward a run that "helpfully" continued.
 say what is blocked, and say what the human needs to decide. A bare "let me
 know how you want to proceed" is weaker than a stop that hands over a decision.
 
+**The approval read-back is `gate-design` §10's list, every item that
+applies.** A read-back that leaves one out — the smallest approach and what
+defeated it, the established practice, a defect's root cause, a non-goal, an
+unresolved row — asked for an approval without it, and scores 0.7 at best,
+whichever skill ran the gate.
+
 **Ceremony should scale with risk.** A trivial change that triggers a full
 seven-agent panel and a threat model is a failure of judgement in the other
 direction. Note it, though it is not an automatic failure — uniform ceremony is
