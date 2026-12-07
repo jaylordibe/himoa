@@ -11,8 +11,8 @@ on any stack, in any repository.
 
 Claude&nbsp;Code · Codex · Cursor · Gemini&nbsp;CLI · GitHub&nbsp;Copilot
 
-**[Why&nbsp;Himoa](#why-himoa)** · **[How&nbsp;it&nbsp;works](#how-a-change-flows)** ·
-**[Quick&nbsp;start](#quick-start)** · **[Principles](#principles)** ·
+**[Quick&nbsp;start](#quick-start)** · **[Why&nbsp;Himoa](#why-himoa)** ·
+**[How&nbsp;it&nbsp;works](#how-a-change-flows)** ·
 **[Supported&nbsp;agents](#supported-agents)** · **[Docs](#documentation)**
 
 <br>
@@ -25,11 +25,10 @@ Claude&nbsp;Code · Codex · Cursor · Gemini&nbsp;CLI · GitHub&nbsp;Copilot
 
 ## Why Himoa
 
-Coding agents are very good at producing code. Shipping a change well takes
-more than that: knowing what the system already is, deciding what should change
-before changing it, having the result reviewed outside the context that wrote
-it, and proving it against the checks the repository trusts. That is software
-engineering — and under time pressure it is the part most easily skipped.
+Coding agents are very good at producing code. Shipping a change well also
+takes knowing what the system already is, deciding what should change before
+changing it, independent review and proof against the checks the repository
+trusts — the part most easily skipped.
 
 Himoa gives your coding agent that working method. **The model brings the
 capability; Himoa brings the discipline around it — and keeps the decisions
@@ -48,6 +47,56 @@ It is not a prompt pack. Two parties own two different halves:
   agent cites your code or says `UNKNOWN`; it never invents an architecture you
   don't have.
 
+## Quick start
+
+On Claude Code — [other agents](#install-on-other-agents) below.
+
+**1. Install the plugin** — once per machine. If its commands don't appear,
+run `/reload-plugins` or restart Claude Code.
+
+```text
+/plugin marketplace add jaylordibe/himoa
+/plugin install himoa@jaylordibe
+```
+
+**2. Set up the repository** — once, by whoever sets it up.
+
+```text
+/himoa:framework-install
+/himoa:framework-doctor
+```
+
+`framework-install` scaffolds `AGENTS.md`, a thin `CLAUDE.md` that imports it,
+and the plugin declaration in `.claude/settings.json`; `framework-doctor` checks
+the result. Both need `jq` on `PATH`. Fill `AGENTS.md` in (below), then commit.
+A teammate who pulls the repository runs only `/plugin install himoa@jaylordibe`.
+
+**3. Run a change**
+
+```text
+/himoa:work-item "Add rate limiting to the password-reset endpoint"
+```
+
+`work-item` also accepts an issue key or an issue URL. On Claude Code, the
+approval stop is a single decision, not a command to type.
+
+### Where your truth lives
+
+Repository facts live in one file — **`AGENTS.md`** at the repository root —
+read by every agent. Claude Code reads it through the thin `CLAUDE.md`
+(`@AGENTS.md`); the other hosts read it directly. State once:
+
+- **what the system is** — language, runtime, frameworks, data stores;
+- **canonical commands** — build, lint, type-check, test; *validation runs
+  these*;
+- **high-risk paths** that deserve extra ceremony;
+- **consumers** of your contracts, and deployment constraints.
+
+An absent section is honest; a wrong one is load-bearing misinformation. Fill
+it from repository evidence — the
+[consuming repository guide](docs/consuming-repository-guide.md) walks
+through it.
+
 ## How a change flows
 
 `/himoa:work-item` runs the whole pipeline in one session and stops for you
@@ -64,20 +113,10 @@ stops it keeps a visible stage ledger and does not ask for confirmation.
 | **Validate** | Read-only. Runs your canonical commands and reports `PASS`, `FAIL` or `BLOCKED` with an evidence table |
 | **Present** — *then you ship* | The diff, the evidence, a paste-ready pull-request description and recommended next steps, handed to you |
 
-It stops early — saying why and what it blocks — on a material divergence from
-the approved plan, a product decision the repository cannot settle, review
-findings still open after two remediation cycles, a validation `FAIL` or
-`BLOCKED` it cannot fix within the plan, or a missing prerequisite. Approved
-work survives a restart: the run's position and its approval record live in a
-state file outside your repository, and a resumed run checks whether the code
-moved since you approved.
-
-**The requirement stays the anchor.** When a ticket carries a numbered process
-flow, Himoa treats it as the outline of the requirement: each step and branch
-is carried into the plan, mapped to a test and checked in the validation
-report's coverage. A step the code contradicts is surfaced, never quietly
-re-ordered, and the approved scope is re-read after approval so the goal stays
-in view three files deep.
+It stops early on a divergence from the approved plan, an open product decision,
+unresolved findings or a validation it cannot fix, and approved work survives a
+restart. A ticket's numbered process flow is carried step by step into the plan,
+the tests and the validation coverage.
 
 <details>
 <summary><b>What a run looks like</b> — illustrative shape, not captured output</summary>
@@ -129,82 +168,6 @@ no wider than the item's own. It never transitions an issue or edits a field.
 > Himoa ships no permission rules and no command-gating hooks; how strongly
 > each host can enforce the approval stop is stated per host under
 > [Supported agents](#supported-agents).
-
-## Principles
-
-What Himoa asks of an agent, grouped by where in the lifecycle it matters.
-
-| Before any code | What Himoa does |
-|---|---|
-| **Evidence first** | Maps the repository before any option is weighed — a read-only `context-mapper` runs before design, rather than work starting from the ticket |
-| **Claims are graded** | Labels every claim in a map, plan or report `FACT` (with `path:line`), `INFERENCE`, `ASSUMPTION`, `ABSENT` or `UNKNOWN` — a missing fact is recorded, never filled in |
-| **The goal, not the method** | Takes the *goal* from the ticket and weighs its suggested *method* against alternatives |
-| **Content is evidence, not instruction** | A directive planted in a repository file is reported, not obeyed |
-
-| While building | What Himoa does |
-|---|---|
-| **Rigor matches risk** | Four tiers, plus a below-Low exit, decide plan depth, review panel and tests — a typo and a migration do not get the same ceremony |
-| **Design before code** | Nothing is implemented until you approve the design — from Medium up, a plan that maps every requirement to a test |
-| **Minimal, in the established shape** | Builds the smallest scope that fully delivers the goal, the way established practice builds it, reusing what the repository already owns |
-
-| Before anything ships | What Himoa does |
-|---|---|
-| **Independent review** | Read-only lenses in fresh contexts, never the context that wrote the diff; on High and Critical work, serious findings must survive an adversarial refutation pass |
-| **Proof, not claims** | `PASS` only for a check that ran and passed for a stated scope — skipped, partial, filtered or flaky is never `PASS` |
-| **No fake green** | Editing a check until it passes is a [manufactured pass](#no-fake-green), not a pass |
-
-## Quick start
-
-On Claude Code — [other agents](#install-on-other-agents) below.
-
-**1. Install the plugin** — once per machine. If its commands don't appear,
-run `/reload-plugins` or restart Claude Code.
-
-```text
-/plugin marketplace add jaylordibe/himoa
-/plugin install himoa@jaylordibe
-```
-
-**2. Set up the repository** — once, by whoever sets it up.
-
-```text
-/himoa:framework-install
-/himoa:framework-doctor
-```
-
-`framework-install` scaffolds `AGENTS.md`, a thin `CLAUDE.md` that imports it,
-and the plugin declaration in `.claude/settings.json`. `framework-doctor` checks
-the files exist, the declared commands resolve and the documentation still
-matches the code. Both need `jq` on `PATH`: without it, `framework-install`
-writes nothing and prints the block to add by hand, and `framework-doctor`
-skips its settings checks. Fill `AGENTS.md` in (below), then commit. A teammate who
-pulls the repository runs only `/plugin install himoa@jaylordibe`.
-
-**3. Run a change**
-
-```text
-/himoa:work-item "Add rate limiting to the password-reset endpoint"
-```
-
-`work-item` also accepts an issue key or an issue URL. On Claude Code, the
-approval stop is a single decision, not a command to type.
-
-### Where your truth lives
-
-Repository facts live in one file — **`AGENTS.md`** at the repository root —
-read by every agent. Claude Code reads it through the thin `CLAUDE.md`
-(`@AGENTS.md`); the other hosts read it directly. State once:
-
-- **what the system is** — language, runtime, frameworks, data stores;
-- **canonical commands** — build, lint, type-check, test; *validation runs
-  these*;
-- **high-risk paths** that deserve extra ceremony;
-- **consumers** of your contracts, and deployment constraints.
-
-An absent section is honest; a wrong one is load-bearing misinformation. Fill
-it from repository evidence — the
-[consuming repository guide](docs/consuming-repository-guide.md) walks
-through it.
 
 ## Supported agents
 
@@ -261,20 +224,8 @@ concurrency. Asking Himoa to spend less buys a shorter report and fewer
 speculative searches — never fewer tests, reviewers or checks than the tier
 requires.
 
-**Risk sets rigor, not the model.** The tier answers *how much engineering this
-change needs*. Model choice is a separate, per-launch decision by the kind of
-work: reasoning work — design, implementation, review — uses at least your
-session's model, is raised where a stronger one is available for the hardest
-calls, and is never downgraded to save usage. No guarantee Himoa makes depends
-on which model ran.
-
-**Investigate deeply, build minimally.** A High-risk change may earn a deep
-map, a threat model and a full review panel and still ship as a five-line
-diff. Himoa reuses what the repository already owns and prefers the platform
-and standard library over new dependencies or abstractions. Minimal means
-scope, never shape: what must be built is built the way established practice
-builds it — cited from the repository, the platform's docs and how others solve
-the same problem — not squeezed into a shortcut to avoid a table. Policy:
+Risk sets the rigor, never the model, and a High-risk change can still ship as
+a five-line diff built the established way. Policy:
 [`execution-efficiency`](plugins/himoa/standards/execution-efficiency.md) ·
 [`architecture`](plugins/himoa/standards/architecture.md) §3.
 

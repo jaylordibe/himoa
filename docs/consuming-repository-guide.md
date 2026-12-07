@@ -550,6 +550,7 @@ and the 1.0.0 entry in `CHANGELOG.md`.
 |---|---|
 | Skills or commands don't appear | Not installed, or the session predates the install. Re-check [the short version](#the-short-version) or [other agents](#using-this-repository-from-codex-cursor-copilot-or-gemini), then reload or restart. |
 | Works for me, not for a teammate (Claude) | They need the per-machine `/plugin install`, not `framework-install`. The plugin doesn't travel with `git pull`. |
+| `framework-install` wrote nothing, or `framework-doctor` skipped its settings checks | `jq` is not on `PATH`. The installer then prints the block to add to `.claude/settings.json` by hand rather than guessing at JSON; install `jq` and re-run either command. |
 | `framework-doctor`: repository does not declare Himoa | Run `framework-install` (Claude) or `himoa-<host>-install --repo`, and commit the result. |
 | Everything prompts for permission / a command is blocked | Not Himoa — it ships no permission rules. Check your own settings and permission mode. |
 | An agent describes architecture you don't have | Your `AGENTS.md` is missing or stale. Fill it from evidence, run the doctor, then [open an issue](https://github.com/jaylordibe/himoa/issues) with the transcript. |
