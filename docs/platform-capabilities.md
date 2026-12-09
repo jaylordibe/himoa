@@ -30,7 +30,7 @@ methodology-enforced on every host without any native feature at all.
 
 | Level | Meaning |
 |---|---|
-| **Reference / Full** | Every required guarantee is expressible with the host's native mechanisms, and the implementation is production-proven here |
+| **Reference / Full** | Every required guarantee is expressible with the host's native mechanisms, and the implementation has been run end-to-end inside the host |
 | **Supported (initial adapter)** | Every required primitive maps to a native mechanism and the adapter is shipped and structurally validated; a live end-to-end run inside the host is the remaining evidence |
 | **Supported with limitations** | The adapter ships and delivers the methodology, but one or more primitives cannot be enforced on the host and are recorded as advisory or unsupported rather than implied |
 | **Researched** | Instruction substrate and some primitives confirmed; no adapter shipped |
@@ -138,7 +138,7 @@ infer approval."
 
 | Platform | Level |
 |---|---|
-| **Claude Code** | **Reference / Full** — production-proven |
+| **Claude Code** | **Reference / Full** — the source every other adapter is generated from, run end-to-end inside the host |
 | **OpenAI Codex** | **Supported (initial adapter)** — projection, `$HOME` installer, doctor and repository bootstrap shipped and structurally validated (`docs/cross-agent-architecture.md`). Live end-to-end execution inside Codex has not been smoke-tested here; that evidence is pending, so it is not claimed at parity |
 | **Cursor** | **Supported (initial adapter)** — reads `SKILL.md`/`AGENTS.md` natively and honours `disable-model-invocation`; reviewer roles are read-only local subagents; installed via `himoa-cursor-install`. Shares the skills/standards install with Codex. Live end-to-end not yet smoke-tested, so not claimed at parity |
 | **GitHub Copilot** | **Supported with limitations** — repo-committed `AGENTS.md` bootstrap delivers the methodology and human approval is **hard** (structural PR review). But reviewer lenses are **advisory** (no spawnable read-only subagent), there is no `SKILL.md` mechanism, and `context-mapper` is not projected (over the 30 000-char custom-agent limit). Installed via `himoa-copilot-install` (repo only, never `$HOME`) |

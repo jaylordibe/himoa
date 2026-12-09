@@ -22,22 +22,13 @@ CI enforces this mechanically: any file under `skills/`, `agents/`,
 or tool fails the build.
 
 This will occasionally feel pedantic. It is the constraint that lets one
-framework govern a hundred repositories without describing an architecture any
-of them lacks.
+framework govern repositories it has never seen without describing an
+architecture any of them lacks.
 
 ## Before you open a pull request
 
-```bash
-node tests/validate-plugin.mjs --strict
-node tests/validate-fixtures.mjs
-node tests/validate-charter.mjs
-node tests/run-doctor-fixtures.mjs
-node tests/validate-install-settings.mjs
-claude plugin validate ./plugins/himoa --strict
-shellcheck plugins/himoa/scripts/*.sh plugins/himoa/scripts/himoa-* plugins/himoa/scripts/lib/*
-```
-
-All of them run in CI and take seconds together.
+Run the suite in [`docs/development-guide.md`](docs/development-guide.md#validating).
+All of it runs in CI and takes seconds.
 
 ## What a good change looks like
 
@@ -102,8 +93,9 @@ The most valuable report this project can receive is:
 > An agent described architecture my repository does not have.
 
 That is the failure the whole design exists to prevent, and it is treated as a
-correctness bug. Please include the transcript, the relevant part of your
-`CLAUDE.md`, and the output of `/himoa:framework-doctor`.
+correctness bug. Please include the transcript, with anything private removed
+— issues are public — the relevant part of your `CLAUDE.md`, and the output of
+`/himoa:framework-doctor`.
 
 For a security issue — most likely an agent or standard that can be steered by
 repository content — see [SECURITY.md](SECURITY.md).

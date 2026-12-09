@@ -35,7 +35,7 @@ Report privately through
 Please do not open a public issue for an unfixed problem.
 
 Include: the prompt or repository content that triggered it, what the agent did,
-what you expected, and your Claude Code version.
+what you expected, and which coding agent you used, with its version.
 
 Expect an acknowledgement within a few days. A confirmed issue ships as a patch
 release with an eval case or fixture pinning it, so the same shape cannot
@@ -127,7 +127,12 @@ POSIX shell, and it executes nothing it did not ship. The only script
 it runs *on its own* is `scripts/session-charter.sh`, on `SessionStart`. Two more
 run only when you invoke them: `scripts/himoa-doctor`, which is read-only, and
 `scripts/himoa-install-settings`, which `framework-install` calls and which writes only
-the three declaration keys in the project's own settings. Third-party GitHub
+the three declaration keys in the project's own settings. The
+`scripts/himoa-<host>-install` and `-doctor` scripts for Codex, Cursor, Gemini
+CLI and GitHub Copilot run only when you invoke them from a clone: the doctors
+are read-only; the installers write Himoa-owned, prefixed paths under your home
+directory (Codex, Cursor, Gemini) or into the repository (`--repo`, and
+Copilot), and each has `--check` and `--uninstall`. Third-party GitHub
 Actions in this repository's own CI are pinned to commit SHAs rather than tags.
 
 Updates are gated on the plugin's `version` field: with an explicit version,

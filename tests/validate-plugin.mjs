@@ -3039,8 +3039,8 @@ function validateCompactionReread(skillNames) {
 
 // A bound that ends a loop is the one rule a cut copy must not lose: a session
 // that keeps the loop and loses its limit runs the loop until something else
-// stops it. Superpowers measured exactly that (a lost five-round limit, then
-// eighteen fix rounds). The re-read sentence above recovers the rest of a
+// stops it (docs/constraints.md, "A loop bound is the one rule a cut copy must
+// not lose", records the observed failure). The re-read sentence above recovers the rest of a
 // skill only if the session acts on it, so each loop bound in a skill over the
 // window is also stated inside the same surviving prefix. The owners keep their
 // own anchors, which match only the owning sentence, so the copy cannot mask a

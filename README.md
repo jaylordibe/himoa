@@ -359,6 +359,21 @@ launch or after `/reload-plugins`; read the [CHANGELOG](CHANGELOG.md) before a *
 version. Opting out, updating by hand and other hosts:
 [updating the framework](docs/consuming-repository-guide.md#updating-the-framework).
 
+### Remove
+
+On Claude Code, per machine:
+
+```text
+claude plugin uninstall himoa@jaylordibe
+claude plugin marketplace remove jaylordibe
+```
+
+To take a repository off Himoa, delete the `himoa@jaylordibe` entry from
+`enabledPlugins` and the `jaylordibe` entry from `extraKnownMarketplaces` in
+`.claude/settings.json`, and `env.CLAUDE_CODE_ENABLE_TODO_TOOLS` if nothing else
+needs it. `AGENTS.md` and `CLAUDE.md` are your repository's own and stay.
+Other agents: `himoa-<host>-install --uninstall` removes only Himoa-owned files.
+
 ### Troubleshooting
 
 Symptoms and fixes — commands missing, a teammate without the plugin, an agent

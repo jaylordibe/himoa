@@ -1,4 +1,4 @@
-# Every change to the framework's enforcement surface needs the maintainer's
+# Every change to the framework's shipped surface needs the maintainer's
 # review. These are the files where a mistake is silent and remote: it ships to
 # every repository that installs the plugin, and the failure surfaces in
 # somebody else's session.

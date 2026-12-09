@@ -36,8 +36,8 @@ contracts by name. Copying that directory into a second repository would have
 produced a review measuring the new code against the old one's architecture —
 fluent, specific, and wrong in a way that is very hard to notice.
 
-That failure mode is the whole design constraint. A framework used across a
-hundred repositories must be **structurally incapable** of asserting a stack.
+That failure mode is the whole design constraint. A framework used in
+repositories it has never seen must be **structurally incapable** of asserting a stack.
 
 ## How the split is enforced
 
