@@ -2422,7 +2422,10 @@ const NORMATIVE_ANCHORS = [
     file: 'skills/work-item/SKILL.md',
     guarantee: 'Stage 4 records each remediation attempt per finding when it is made, and its result when re-review returns',
     patterns: [/Record each\s+attempt per finding in the run state when its fix is made, and its\s+re-review\s+result when that returns/],
-    forbid: [/At most two complete\s+cycles\./],
+    // Any restated cycle limit, whatever its number, except the one copy in
+    // the opening that LOOP_BOUNDS_IN_PREFIX pins to "two": Stage 4 cites
+    // gate-review §5 for the count, so a second number here can only drift.
+    forbid: [/(?<!review\s+gets\s+)at\s+most\s+\S+\s+(?:complete\s+)?(?:remediation\s+(?:and\s+re-review\s+)?)?cycles/i],
   },
   {
     file: 'standards/gate-handoff.md',
@@ -3045,18 +3048,27 @@ function validateCompactionReread(skillNames) {
 // the end of its §2 (byte ~11,900) fails here.
 const LOOP_BOUNDS_IN_PREFIX = [
   { skill: 'gate-review', bound: /at\s+most\s+two\s+complete\s+remediation\s+and\s+re-review\s+cycles/ },
-  { skill: 'gate-review', bound: /stop\s+remediating\s+and\s+report\s+it\s+at\s+its\s+unchanged\s+severity/ },
+  // The delegation to §7 is part of the bound: a cut copy that kept the stop
+  // and lost who decides blocking could be read as permission to proceed.
+  {
+    skill: 'gate-review',
+    bound: /stop\s+remediating\s+and\s+report\s+it\s+at\s+its\s+unchanged\s+severity\s+—\s+whether\s+it\s+blocks\s+is\s+§7's/,
+    forbid: /non-?blocking|\bdoes\s+not\s+block|\bnever\s+blocks?\b/i,
+  },
   { skill: 'work-item', bound: /review\s+gets\s+at\s+most\s+two\s+remediation\s+cycles/ },
   { skill: 'domain-debugging', bound: /after\s+the\s+third\s+hypothesis\s+is\s+disproved,\s+stop/ },
   { skill: 'work-item', bound: /gets\s+\*\*two\s+attempts\*\*,\s+and\s+past\s+that\s+no\s+third\s+launch/ },
 ];
 
 function validateLoopBoundsInPrefix() {
-  for (const { skill, bound } of LOOP_BOUNDS_IN_PREFIX) {
+  for (const { skill, bound, forbid } of LOOP_BOUNDS_IN_PREFIX) {
     const skillFile = join(pluginRoot, 'skills', skill, 'SKILL.md');
     const prefix = readFileSync(skillFile).subarray(0, COMPACTION_SURVIVING_PREFIX_BYTES).toString('utf8');
     if (!bound.test(prefix)) {
       fail(skillFile, `does not state its loop bound (${bound}) within its first ${COMPACTION_SURVIVING_PREFIX_BYTES} bytes. After a compaction the host may re-attach only the opening, and a loop whose limit was cut runs unbounded.`);
+    }
+    if (forbid && forbid.test(prefix)) {
+      fail(skillFile, `describes an exhausted finding as non-blocking within its first ${COMPACTION_SURVIVING_PREFIX_BYTES} bytes (${forbid}). Blocking is §7's and finding-report.md §Severity's to decide; the copy that survives a compaction must not decide it.`);
     }
   }
 }
