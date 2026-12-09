@@ -13,6 +13,10 @@
       "description": "A stack-agnostic engineering workflow for Claude Code: understand, design, human approval, implement, review, validate, present. Repository evidence outranks assumptions.",
       "category": "workflow",
       "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "ai-agents",
+        "agentic-workflow",
         "engineering",
         "workflow",
         "code-review",

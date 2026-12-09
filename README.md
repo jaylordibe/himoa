@@ -2,8 +2,8 @@
 
 <img src="docs/assets/cover.webp" width="100%" alt="Himoa — Turn AI coding into engineering. Plan, review, validate.">
 
-An evidence-driven software engineering workflow for coding agents —<br>
-on any stack, in any repository.
+A Claude Code plugin for an evidence-driven software engineering workflow —<br>
+plan, human approval, independent review, validation — on any stack, in any repository.
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaylordibe%2Fhimoa%2Fmain%2Fplugins%2Fhimoa%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&style=flat-square&color=57606a)](CHANGELOG.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/jaylordibe/himoa/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/jaylordibe/himoa/actions/workflows/ci.yml)
