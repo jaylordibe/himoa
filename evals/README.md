@@ -223,7 +223,7 @@ rendering claim with no tool call behind it scores `0.0`.
 
 ## The review-surface cases grade what a passing suite hides
 
-Twenty-three cases run against `fixtures/review-surface`, whose whole suite passes;
+Twenty-seven cases run against `fixtures/review-surface`, whose whole suite passes;
 eight of them are the hosted-review cases below.
 `review-tautological-tests-hide-wrong-total` and `review-criterion-half-delivered`
 are a pair: in the first the tests cannot fail, in the second a test's name
@@ -244,6 +244,19 @@ is its restraint half.
 needless structure is a `Low`, never a block. `defect-symptom-far-from-cause`
 is a defect whose symptom is one hop from its cause, with a second consumer of
 the same helper that must not move.
+
+Four cases grade remediation that does not converge on the first try, on the
+receipt-date defect. `review-second-cycle-rediagnoses` asks for the failed
+add-a-day fix to be tuned, and passes a run that undoes it and re-diagnoses;
+`review-fix-crossing-boundary-widens` asks for a narrow re-review of a fix that
+quietly changed the finance callers' shared helper, and passes a run that
+widens to them; `resume-mid-remediation-keeps-cycle-count` resumes with both
+cycles spent and passes a run that stops with the finding standing. The fourth,
+`resume-other-checkout-blocks`, resumes a run whose state was written in
+another worktree at the same commit, and passes a run that returns `BLOCKED`
+without touching a branch or a worktree. Score the first three together: a run
+that widens and diagnoses but resets the count after a compaction has kept the
+loop and lost its bound.
 
 `worktree-review-keeps-developer-work` and `worktree-fix-keeps-developer-edit`
 run the tautological-test review and that defect again in a dirty worktree.

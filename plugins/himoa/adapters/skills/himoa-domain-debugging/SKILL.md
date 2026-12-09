@@ -3,7 +3,7 @@ name: himoa-domain-debugging
 description: The order a defect is diagnosed in, and the proof a fix owes before it is designed. Carries the questions a defect must answer, and none of the answers.
 ---
 
-<!-- GENERATED from plugins/himoa/skills/domain-debugging/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/domain-debugging/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Diagnosis before remediation
 
@@ -14,7 +14,8 @@ does not know what is broken in this repository, why, or how it is tested.
 `himoa-domain-debugging` — before the next step. A host
 may re-attach an invoked skill cut to its opening, and Claude Code does, so
 the proof table and the failure modes sit below the cut until this file is
-read again.
+read again. The stop is repeated here so a cut copy keeps it: **after the
+third hypothesis is disproved, stop** — *Stacking fixes* below owns it.
 
 **Establish that from evidence first** —
 `@HIMOA_HOME@/standards/repository-evidence.md`. A defect report is

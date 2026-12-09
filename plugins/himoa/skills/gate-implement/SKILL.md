@@ -104,7 +104,14 @@ and the reader weighs it). A slice with no new behaviour closes on its checks.
 A red slice is never carried into the next one: the next slice would be built
 on behaviour nobody has shown to hold, and when it fails there is no longer a
 way to tell which slice broke it. Fix the red slice, or stop and say why it
-cannot be fixed within the approved plan.
+cannot be fixed within the approved plan. A red slice that two fixes have
+not closed gets no third on top of them: undo them with targeted edits and
+start from a re-diagnosis, under
+`${CLAUDE_PLUGIN_ROOT}/skills/domain-debugging/SKILL.md`'s rule on stacking
+fixes and its stop after the third disproved hypothesis. Where the session can
+launch agents, the read-only lens that owns the area may diagnose it on the
+brief `${CLAUDE_PLUGIN_ROOT}/standards/execution-efficiency.md` §8.6 allows;
+you still make the edit.
 
 The progress record is the run state under `work-item`. Standalone, this gate
 has no file: write each slice's line, and each deviation, into the message as

@@ -12,6 +12,63 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.1.0 — 2026-12-09
+
+**A review that does not converge on its first fix now ends differently from
+one that does.** Until now the remediation loop was bounded by a count alone,
+so a second cycle could be the first one again with a tweak, a fix that
+reached beyond its finding was re-read only for that finding, and a run
+compacted mid-review kept no record of how many cycles it had spent. Nothing
+for a consuming repository to do; no new skill, agent, stage, hook, script,
+dependency or charter line.
+
+### Changed
+
+- **A failed fix is undone and re-diagnosed, not patched again**
+  (`gate-review` §5, *Convergence*). An attempt with no new evidence and no
+  changed approach does not count as a cycle; it stops the loop. A finding
+  that comes back is the same finding, with its attempts counted. Exhaustion
+  lowers nothing: each open finding is reported at its severity with every
+  attempt and why it failed, and whether it blocks stays `finding-report.md`
+  §Severity's. The two-cycle bound itself is unchanged, and the conductor's
+  stop list (`gate-handoff.md` §5) now names these early stops.
+- **A re-review widens when the fix does** (`gate-review` §5). A fix that
+  reaches a widening trigger, or changes code outside its finding that other
+  code depends on, is also read by the lens that owns that surface (by you on
+  Low); earlier review evidence about it is not reused, and the whole-change
+  checks are re-ticked on the final diff. A fix's own regression test does
+  not widen anything.
+- **A fresh reader can diagnose a stuck finding.** Where the session can
+  launch agents, the read-only lens that owns a finding may diagnose it after
+  a failed fix, briefed with the finding and each attempt as observations
+  (`execution-efficiency.md` §8.6). The conductor still makes every edit;
+  without agents it re-diagnoses from source. In `gate-implement`, a red
+  slice that two fixes have not closed is undone and re-diagnosed under
+  `domain-debugging`'s stacking-fixes rule, never given a third fix on top.
+- **The run state keeps review state per finding** — severity, status, cycle
+  and attempts, each attempt written when its fix is made — so a resumed or
+  compacted run neither restarts its count nor forgets an attempt. An
+  acceptance is kept with the human's words, and a persisted status or
+  severity is untrusted until the source or those words bear it out
+  (`resumption.md` §2, §4).
+- **The resume baseline names its checkout** — its resolved root — and a
+  resume under a different root is `BLOCKED`,
+  even at the same commit. A branch made in the same root is judged like any
+  other change, and a state from before this release, with no checkout
+  recorded, resumes at `REVALIDATE DESIGN` (`resumption.md` §5–§6).
+- **Loop bounds sit where a compacted copy keeps them.** `gate-review`,
+  `domain-debugging` and `work-item` repeat their stop in their opening, and
+  `validate-plugin.mjs` fails any of them that leaves the first 8,000 bytes,
+  while the owning sentences keep anchors of their own
+  (`docs/constraints.md` C23).
+- Four behavioural cases: `review-second-cycle-rediagnoses`,
+  `review-fix-crossing-boundary-widens`,
+  `resume-mid-remediation-keeps-cycle-count`, `resume-other-checkout-blocks`;
+  `review-substance` grades convergence. They are written, not yet run: this
+  release claims the rules, not a measured change in behaviour.
+
+---
+
 ## 4.0.0 — 2026-12-07
 
 **The plugin's executables moved from `bin/` to `scripts/`, and nothing puts

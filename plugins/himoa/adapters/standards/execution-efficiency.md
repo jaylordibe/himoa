@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/execution-efficiency.md by tests/validate-adapter-projection.mjs (himoa 4.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/execution-efficiency.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Execution efficiency standard
 
@@ -426,8 +426,11 @@ itself, or was not launched to judge:
   line or two, per §8.5, never the document;
 - **another agent's report**, from this stage or an earlier one. The one
   exception is the single claim a launch exists to judge: a refutation carries
-  the finding it is refuting, and a re-review after a fix carries the finding
-  that fix answered. Neither carries the rest of the panel;
+  the finding it is refuting, a re-review after a fix carries the finding
+  that fix answered, and a diagnosis after a fix that failed — its re-review
+  or its slice's checks — carries that finding with each attempt: the
+  `path:line` it changed and what was then observed, labelled as attempts
+  rather than conclusions about the cause. None carries the rest of the panel;
 - **the requirement in someone else's words.** The lens that judges whether
   the approved requirement was delivered is pointed at it as the human worded
   it; where no file holds those words, it is the one part of this conversation

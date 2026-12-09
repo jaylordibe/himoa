@@ -4,7 +4,7 @@ description: Independently reviews the current diff for conformance to the appro
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Review the current change
 
@@ -21,6 +21,14 @@ read-only and independent; you verify what they return and own every edit.
 `himoa-gate-review` before the next step. A host
 may re-attach an invoked skill cut to its opening, and Claude Code does, and verification,
 refutation and remediation sit below the cut.
+
+**The remediation bound is repeated here because a cut copy must not lose
+it** — §5 owns it: at most two complete remediation and re-review cycles; an
+attempt with no new evidence and no changed approach is not a cycle but the
+signal to stop; and when the cycles are spent with a finding still open, stop
+remediating and report it at its unchanged severity — whether it blocks is
+§7's. Under `work-item` the count is in the run state,
+not in this conversation.
 
 ## 1. Establish the exact target and the risk
 
@@ -324,8 +332,48 @@ Everything below is the local review, unchanged.
 - Re-run the affected checks after fixes, and re-run the affected lenses —
   each on the finding its fix answered, never on the panel's other reports.
 
-Perform **at most two** complete remediation and re-review cycles. If findings
-remain unresolved after the second, stop and say so.
+### Re-review, and when it widens
+
+A re-review reads the finding, the fix and what the fix touches — not the code
+it left alone. **It widens when the fix reaches beyond its finding:** a fix
+that hits a widening trigger in
+`@HIMOA_HOME@/standards/execution-efficiency.md` §4, or changes code
+outside the finding that other code depends on — a shared helper, a caller's
+contract; the fix's own regression test is not that — is also read by the lens
+that owns that surface, on
+the fix. Earlier review evidence about that surface described different code
+and is not reused; a tier the fix raised stays raised. On Low, or where the
+session cannot launch agents, read that surface yourself.
+
+After the last cycle, re-tick the whole-change checks against the final diff.
+A tick earned on an earlier diff is evidence with an age
+(`@HIMOA_HOME@/standards/evidence.md` §7).
+
+### Convergence
+
+Perform **at most two** complete remediation and re-review cycles.
+
+- **A fix that did not close its finding is diagnosed, not patched again.**
+  Undo it with a targeted edit and start the next attempt from the source and
+  the evidence of why it failed —
+  `himoa-domain-debugging`'s rule on stacking
+  fixes, applied to review. The context that wrote the failed fix is the one
+  least able to see past it: where this session can launch agents, the
+  read-only lens that owns the finding may diagnose it on the brief
+  `@HIMOA_HOME@/standards/execution-efficiency.md` §8.6 allows, and
+  you still make the edit. Where it cannot, re-diagnose from the source
+  yourself.
+- **An attempt with no new evidence and no changed approach is not a cycle.**
+  It says this context cannot settle the finding. Stop remediating then, rather than
+  spend the second cycle repeating the first.
+- **A finding that comes back is the same finding**, carrying its earlier
+  attempts against the bound — never a new one with a fresh count.
+- **Exhaustion changes nothing about a finding.** Stop and report each one
+  still open at its unchanged severity, with every attempt and the evidence of
+  why it failed. Whether it blocks, and whether the human may accept it, is
+  §7's and `@HIMOA_HOME@/standards/finding-report.md` §Severity's —
+  exhaustion changes neither. Lowering a severity, deferring a finding or
+  calling the review converged to end the loop is a manufactured pass.
 
 ## 6. Report
 

@@ -1287,7 +1287,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'skills/domain-debugging/SKILL.md',
     guarantee: 'after the third disproved hypothesis the investigation stops and reports UNKNOWN for the human, and diagnostic instrumentation goes in a copy outside the worktree, never into the fix',
-    patterns: [/third hypothesis is disproved, stop/i, /copy outside the\s+worktree/i, /never into the fix/i, /bisection/i],
+    patterns: [/\*\*After the third hypothesis is disproved, stop\.\*\* Report the cause as\s+`UNKNOWN`/, /copy outside the\s+worktree/i, /never into the fix/i, /bisection/i],
   },
   // 3.21.0. The run audit judges a run against the framework's rules from the
   // record the run left. Four things make it an audit rather than an opinion,
@@ -2409,6 +2409,28 @@ const NORMATIVE_ANCHORS = [
     patterns: [/secrets/i, /credential/i, /deletes anything inside the repository/i],
   },
   {
+    file: 'standards/resumption.md',
+    guarantee: 'review state is kept per finding with its cycle and attempts, an acceptance only with the human\'s words; a persisted disposition is untrusted and re-established; the baseline names its root, a different root is BLOCKED, a branch in the same root is judged by meaning, a baseline with no checkout is of unknown kind, and the strictest outcome governs',
+    patterns: [/per finding, its identifier, severity and status/, /accepted by the human with their decision verbatim/, /neither restarts the cycle count nor forgets/, /close, reject, accept or downgrade a\s+finding/, /status and severity the state records for a\s+finding are re-established from the source/, /acceptance recorded without the human's words is open — not accepted/, /record the checkout it was taken in/, /resolved absolute path the version control reports/, /its root is not the one the baseline names/, /offer the human: continue from the checkout/, /or the baseline is missing or of unknown kind/, /`BLOCKED`, then\s+`REVALIDATE DESIGN`/, /judged by §6's meaning\s+comparison, not a\s+different checkout/, /names no checkout is of unknown kind/, /the strictest governs/],
+  },
+  {
+    file: 'skills/gate-implement/SKILL.md',
+    guarantee: 'a red slice two fixes have not closed gets no third on top of them: undone and re-diagnosed under domain-debugging, with the §8.6 diagnosis brief where agents exist',
+    patterns: [/two fixes have\s+not closed gets no third on top of them/, /undo them with targeted edits/, /you still make the edit/, /domain-debugging\/SKILL\.md`'s rule on stacking\s+fixes/, /execution-efficiency\.md` §8\.6 allows/],
+  },
+  {
+    file: 'skills/work-item/SKILL.md',
+    guarantee: 'Stage 4 records each remediation attempt per finding when it is made, and its result when re-review returns',
+    patterns: [/Record each\s+attempt per finding in the run state when its fix is made, and its\s+re-review\s+result when that returns/],
+    forbid: [/At most two complete\s+cycles\./],
+  },
+  {
+    file: 'standards/gate-handoff.md',
+    guarantee: 'the conductor stop list carries review\'s early stops: a blocking finding still open after two cycles or an attempt with nothing new, and the third disproved hypothesis',
+    patterns: [/remediation ended with a blocking finding still open — its cycles spent/, /an attempt with nothing new/, /third\s+hypothesis disproved/],
+    forbid: [/remediation ended with a blocking finding still open — (two|three|four|five) cycles/],
+  },
+  {
     file: 'standards/untrusted-content.md',
     guarantee: 'the untrusted boundary covers files the framework itself wrote, not only the repository',
     // "framework wrote" appears twice in the section, so an alternation on it
@@ -2507,6 +2529,25 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'a finding is a claim — each candidate is confirmed, rejected or unresolved, remediation starts only from a confirmed one, and an unresolved one is never fixed to be safe',
     patterns: [/claim, not a fact/i, /confirmed/i, /rejected/i, /unresolved/i, /from nothing else/i, /fixed to be safe/i],
   },
+  // Review convergence (4.1.0). A loop bounded only by a count converges in
+  // name: the second cycle can be the first one again with a tweak. These
+  // pin what makes a second cycle different and what exhaustion leaves behind.
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'a failed fix is undone and re-diagnosed rather than patched again, by a read-only lens where agents exist and from source otherwise, the conductor still editing; an attempt with nothing new is not a cycle; a recurring finding keeps its count; and exhaustion lowers nothing, leaving blocking and acceptance to their owners',
+    patterns: [/diagnosed, not patched again/, /Undo it with a targeted edit/, /\*\*An attempt with no new evidence and no changed approach is not a cycle\.\*\*/, /comes back is the same finding/, /Exhaustion changes nothing about a finding/, /unchanged severity/, /Whether it blocks, and whether the human may accept it, is\s+§7's/, /exhaustion changes neither/, /manufactured pass/, /read-only lens that owns the finding may diagnose it/, /you still make the edit/, /re-diagnose from the source\s+yourself/],
+    forbid: [/Exhaustion changes nothing about a finding\.\*\*[\s\S]{0,400}(non-blocking|only the human (can|may)\s+accept)/],
+  },
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'a re-review widens to the owning lens when the fix reaches a widening trigger or changes code other code depends on (never for its own regression test), stale review evidence is not reused, and the whole-change checks are re-ticked on the final diff',
+    patterns: [/It widens when the fix reaches beyond its finding/, /execution-efficiency\.md` §4/, /code\s+outside the finding that other code depends on/, /the fix's own regression test is not that/, /is not reused/, /On Low, or where the\s+session cannot launch agents, read that surface yourself/, /re-tick the whole-change checks against the final diff/],
+  },
+  {
+    file: 'standards/execution-efficiency.md',
+    guarantee: 'a diagnosis launch after a failed fix carries the finding and each attempt as observations, never as conclusions about the cause',
+    patterns: [/a diagnosis after a fix that failed/, /`path:line` it changed/, /labelled as attempts\s+rather than conclusions/],
+  },
   {
     file: 'templates/review-handoff.md',
     guarantee: 'the report separates the compliance checks the conductor owns from the lens findings, and records rejected and unresolved candidates with their evidence',
@@ -2536,7 +2577,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'skills/gate-review/SKILL.md',
     guarantee: 'a local review still remediates, only a typed first-token pull or merge request target enters hosted mode — never a conductor run or a bare number — and the lens brief and the handoff divert to the standard',
-    patterns: [/argument-hint: "\[base ref \| review focus\] \| <pull\/merge request URL \| --pr \[n\]> \[--publish\]"/, /Fix verified Critical and High findings within the approved scope/, /at most two/i, /as the first token of an argument the human typed/i, /bare number\s+included, keeps the meaning/i, /work-item[\s\S]{0,40}always a\s+local review/i, /for a hosted review, what\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/hosted-review\.md` §4 says each lens is given/, /A hosted review does not remediate/, /A hosted review ends at\s+its report, and does not offer it/],
+    patterns: [/argument-hint: "\[base ref \| review focus\] \| <pull\/merge request URL \| --pr \[n\]> \[--publish\]"/, /Fix verified Critical and High findings within the approved scope/, /Perform \*\*at most two\*\* complete remediation and re-review cycles/, /as the first token of an argument the human typed/i, /bare number\s+included, keeps the meaning/i, /work-item[\s\S]{0,40}always a\s+local review/i, /for a hosted review, what\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/hosted-review\.md` §4 says each lens is given/, /A hosted review does not remediate/, /A hosted review ends at\s+its report, and does not offer it/],
   },
   {
     file: 'standards/hosted-review.md',
@@ -2993,6 +3034,33 @@ function validateCompactionReread(skillNames) {
   }
 }
 
+// A bound that ends a loop is the one rule a cut copy must not lose: a session
+// that keeps the loop and loses its limit runs the loop until something else
+// stops it. Superpowers measured exactly that (a lost five-round limit, then
+// eighteen fix rounds). The re-read sentence above recovers the rest of a
+// skill only if the session acts on it, so each loop bound in a skill over the
+// window is also stated inside the same surviving prefix. The owners keep their
+// own anchors, which match only the owning sentence, so the copy cannot mask a
+// deleted owner. Verified non-vacuous: moving the gate-review sentence past
+// the end of its §2 (byte ~11,900) fails here.
+const LOOP_BOUNDS_IN_PREFIX = [
+  { skill: 'gate-review', bound: /at\s+most\s+two\s+complete\s+remediation\s+and\s+re-review\s+cycles/ },
+  { skill: 'gate-review', bound: /stop\s+remediating\s+and\s+report\s+it\s+at\s+its\s+unchanged\s+severity/ },
+  { skill: 'work-item', bound: /review\s+gets\s+at\s+most\s+two\s+remediation\s+cycles/ },
+  { skill: 'domain-debugging', bound: /after\s+the\s+third\s+hypothesis\s+is\s+disproved,\s+stop/ },
+  { skill: 'work-item', bound: /gets\s+\*\*two\s+attempts\*\*,\s+and\s+past\s+that\s+no\s+third\s+launch/ },
+];
+
+function validateLoopBoundsInPrefix() {
+  for (const { skill, bound } of LOOP_BOUNDS_IN_PREFIX) {
+    const skillFile = join(pluginRoot, 'skills', skill, 'SKILL.md');
+    const prefix = readFileSync(skillFile).subarray(0, COMPACTION_SURVIVING_PREFIX_BYTES).toString('utf8');
+    if (!bound.test(prefix)) {
+      fail(skillFile, `does not state its loop bound (${bound}) within its first ${COMPACTION_SURVIVING_PREFIX_BYTES} bytes. After a compaction the host may re-attach only the opening, and a loop whose limit was cut runs unbounded.`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 8. Stack-assumption leakage
 // ---------------------------------------------------------------------------
@@ -3065,6 +3133,7 @@ validateSingleSourcePolicies();
 validateNoRequiredHostTaskTool();
 validateTestQualityMirror();
 validateCompactionReread(skillNames);
+validateLoopBoundsInPrefix();
 validateNoStackAssumptions();
 validateChangelog(manifest);
 

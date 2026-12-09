@@ -27,6 +27,11 @@ may re-attach an invoked skill cut to its opening, and Claude Code does, so ever
 context until it is read again — and a conductor that continues from the
 summary's account of a stage is running a stage it can no longer see.
 
+Two loop bounds are repeated here so a cut copy keeps them: a delegated agent
+that stopped without its report gets **two attempts**, and past that no third
+launch over the same ground (Stage 1, *Reading what comes back*); review gets at most two remediation
+cycles, under `gate-review` §5, with each attempt in the run state.
+
 ## Non-negotiable boundaries
 
 - Never edit source before explicit approval of the plan.
@@ -466,8 +471,10 @@ context and reads the diff from disk. Never substitute your own reading of code
 you just wrote.
 
 Remediate verified findings within the approved scope, add regression tests,
-run focused checks, and re-run the affected lenses. At most two complete
-cycles.
+run focused checks, and re-run the affected lenses — widening, diagnosing and
+stopping as `gate-review` §5 says. Record each
+attempt per finding in the run state when its fix is made, and its re-review
+result when that returns.
 
 Stage 4 exits only when no unresolved Critical or High finding remains — one
 the human accepted is not unresolved

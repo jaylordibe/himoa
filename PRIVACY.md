@@ -50,8 +50,9 @@ All of it stays on your machine or in your repository:
   into the repository you run them in. Each has `--check` and `--uninstall`.
 - A `/himoa:work-item` run keeps one state file outside your repository, in
   the session's scratch or system temporary directory: the requirement as you
-  gave it, your conditions, the approved scope, progress, and the tracker
-  comments it posted. Treat it as readable by other local users, like any
+  gave it, your conditions and approval in your own words, the approved scope,
+  progress and review findings, the repository's path, branch, commit and
+  uncommitted file names, and a record of each tracker comment it posted. Treat it as readable by other local users, like any
   temporary file.
 - A hosted review clones the pull request's source into a new directory
   readable only by you, under the same scratch or temporary location.

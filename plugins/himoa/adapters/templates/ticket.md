@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 4.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # [Title — an actor and an outcome, one line]
 

@@ -14,7 +14,8 @@ does not know what is broken in this repository, why, or how it is tested.
 `${CLAUDE_PLUGIN_ROOT}/skills/domain-debugging/SKILL.md` — before the next step. A host
 may re-attach an invoked skill cut to its opening, and Claude Code does, so
 the proof table and the failure modes sit below the cut until this file is
-read again.
+read again. The stop is repeated here so a cut copy keeps it: **after the
+third hypothesis is disproved, stop** — *Stacking fixes* below owns it.
 
 **Establish that from evidence first** —
 `${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md`. A defect report is

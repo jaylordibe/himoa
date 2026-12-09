@@ -215,7 +215,9 @@ Everything else runs through. Stop mid-pipeline **only** for:
 
 - a material divergence from the approved plan — needs renewed approval;
 - an unresolved product decision that reading the repository cannot settle;
-- two complete remediation cycles exhausted with findings still unresolved;
+- remediation ended with a blocking finding still open — its cycles spent, or
+  an attempt with nothing new (`skills/gate-review/SKILL.md` §5) — or a third
+  hypothesis disproved (`skills/domain-debugging/SKILL.md`);
 - a validation verdict of `FAIL` or `BLOCKED` that implementation or review
   cannot fix within the approved plan;
 - a missing prerequisite — an unavailable service, an absent credential, or a

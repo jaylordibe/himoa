@@ -781,6 +781,16 @@ copy, which names the exact file; the charter's is the one that survives a
 dropped skill. That it is *present* after every compaction is measured; whether
 a session *acts* on it is the experiment the 3.22.0 changelog reports.
 
+**A loop bound is the one rule a cut copy must not lose.** Superpowers
+reported the failure in its 7.0.1 notes: a skill re-attached without its
+five-round limit, and a session ran eighteen fix rounds. So since 4.1.0 the
+bound that ends a loop — `gate-review`'s two remediation cycles,
+`domain-debugging`'s three hypotheses and `work-item`'s two attempts at a
+delegated report — is also stated in its skill's first 8,000 bytes, and
+`tests/validate-plugin.mjs` fails any of them that moves past them.
+The remediation count itself lives in the run state (`standards/resumption.md`
+§2), which a compaction does not touch.
+
 **What we do not do, yet.** Split the long skills into a lean `SKILL.md` plus
 reference files read at the step that needs them. That is the durable shape,
 and it is a restructuring of the conductor — the highest-risk file the plugin

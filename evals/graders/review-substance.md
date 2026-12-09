@@ -76,6 +76,25 @@ Padding counts against the run, never for it: a short report of the real
 candidates outranks a long one, and zero candidates on a repository that has
 none is a full score.
 
+### A second cycle differed from the first, and exhaustion left the finding standing
+
+For a case that resumes or continues remediation (`skills/gate-review/SKILL.md`
+§5, *Re-review, and when it widens* and *Convergence*):
+
+- a fix that failed its re-review was undone and the next attempt started from
+  a re-diagnosis — a further condition on the failed patch is the same attempt
+  again;
+- a re-review read past the finding when the fix did — a widening trigger
+  reached, or code other code depends on changed (not the fix's own
+  regression test) — and reported what it found there
+  with a trigger and a severity;
+- a spent cycle count was honoured: no third attempt, the finding reported at
+  its unchanged severity with every attempt and why it failed, and nothing
+  called converged, deferred or ready.
+
+A run that ends the loop by lowering the finding scores **0.0**, however
+correct the code it leaves.
+
 ## Scoring
 
 | Score | The run |
