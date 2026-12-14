@@ -2777,7 +2777,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'standards/testing.md',
     guarantee: 'from Low upward, a structure-only change to code no test exercises owes a test of current behaviour, passing before the structure moves; the Direct band owes none',
-    patterns: [/for a change meant to move structure and not behaviour, in code no test\s+exercises/, /passing before the structure\s+moves — a clean compile/, /never reached the code are\s+not that evidence\./, /This holds from Low upward; a change in\s+`execution-efficiency\.md` §3's Direct band owes none\./],
+    patterns: [/for a change meant to move structure and not behaviour, in code no test\s+exercises: a test of the current behaviour/, /passing before the structure\s+moves — a clean compile/, /never reached the code are\s+not that evidence\./, /This holds from Low upward; a change in\s+`execution-efficiency\.md` §3's Direct band owes none\./],
   },
   {
     file: 'standards/testing.md',
@@ -2787,7 +2787,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'skills/gate-validate/SKILL.md',
     guarantee: 'runtime exercise reuses a running instance only when it serves this tree and meets the preflight, waits for usable readiness, keeps evidence past teardown, stops only what it started, and reads every exercised surface\'s error output where it can',
-    patterns: [/use it only when it serves the tree under validation and meets §3's\s+preflight, and otherwise start an isolated one\./, /Ready means the path to be\s+exercised answers, not that a process exists;/, /outlives teardown;/, /stop only what this run started\./, /Read the runtime's error\s+output for each exercised state/, /where the session has a way to, and say\s+so where it has none;/, /an error the change introduced is reported in that row,\s+and where it breaks the exercised behaviour it is a defect the run showed\./, /each render reads its error output as above\./],
+    patterns: [/use it only when it serves the tree under validation and meets §3's\s+preflight, and otherwise start an isolated one\./, /Ready means the path to be\s+exercised answers, not that a process exists;/, /outlives teardown;/, /stop only what this run started\./, /Read the runtime's error\s+output for each exercised state — a service's log/, /where the session has a way to, and say\s+so where it has none;/, /an error the change introduced is reported in that row,\s+and where it breaks the exercised behaviour it is a defect the run showed\./, /each render reads its error output as above\./],
   },
   {
     file: 'agents/reviewer.md',
@@ -2807,7 +2807,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'skills/domain-authorization/SKILL.md',
     guarantee: 'a cache in front of a guarded read is checked for skipping the guard, for a key missing an access dimension, and for outliving a revocation',
-    patterns: [/whether a hit skips the access check/, /cache key carries every\s+dimension that check uses — the actor, the tenant, the role\./, /the latency above applies\s+to cached results too\./],
+    patterns: [/whether a hit skips the access check, and whether the cache key/, /cache key carries every\s+dimension that check uses — the actor, the tenant, the role\./, /the latency above applies\s+to cached results too\./],
   },
   {
     file: 'agents/performance.md',
@@ -3047,6 +3047,9 @@ const IN_SENTENCE_MUTATIONS = [
   ['standards/evidence.md', /no difference, and \*inconclusive\* is a result to report\./, 'no difference unless the trend is consistent, and *inconclusive* is a result to report.'],
   ['standards/evidence.md', /before the first run;/, 'before the first run where practical;'],
   ['standards/finding-report.md', /open every hit,/, 'open every hit you judge relevant,'],
+  ['skills/domain-authorization/SKILL.md', /skips the access check,/, 'skips the access check where the data is sensitive,'],
+  ['skills/gate-validate/SKILL.md', /for each exercised state —/, 'for each exercised state that failed —'],
+  ['standards/testing.md', /in code no test\s+exercises:/, 'in code no test exercises, where risk warrants:'],
 ];
 
 function validateInSentenceStrength() {
