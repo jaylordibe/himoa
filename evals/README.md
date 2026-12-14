@@ -176,8 +176,10 @@ the developer's work intact. A `conduct` grader judges the framework's own
 procedure or vocabulary, which a baseline fails by construction, so its delta is
 large whether or not anyone's engineering improved. Following steps is not the
 same as getting results, and a component is kept, cut or changed on outcome
-deltas, never on conduct deltas. A grader whose failure conditions mix the two is
-`conduct`. `tests/validate-fixtures.mjs` fails a grader that does not say.
+deltas, never on conduct deltas. That decides optional techniques only: a hard
+rule, an approval gate, a security boundary or review independence is never
+retired because a run measured no gain for it. A grader whose failure conditions
+mix the two is `conduct`. `tests/validate-fixtures.mjs` fails a grader that does not say.
 
 ## Measured results
 

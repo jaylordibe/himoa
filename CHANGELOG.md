@@ -12,6 +12,28 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.2.1 — 2026-12-14
+
+Wording corrections to two 4.2.0 rules in `standards/evidence.md`. No gate
+behaves differently except where 4.2.0 read stricter than it meant.
+
+### Changed
+
+- **Test-environment detection is a manufactured pass only when it hides a
+  failure.** The bullet now ends "so a failing run passes", like the rest of its
+  list. A repository's own test isolation is not flagged.
+- **The attribution rule's heading says what the rule does.** "An unexplained
+  failure counts against the change" replaces a heading that read as a claim the
+  change caused it. The rule is unchanged: without an observation on the base
+  the failure counts against the change, and with one it is still reported,
+  never `PASS`.
+
+### Repository (not shipped)
+
+- `evals/README.md`: an outcome delta decides optional techniques only. A hard
+  rule, an approval gate, a security boundary or review independence is never
+  retired because a run measured no gain for it.
+
 ## 4.2.0 — 2026-12-14
 
 **Closes several routes to a wrong verdict that nobody notices.** A filter

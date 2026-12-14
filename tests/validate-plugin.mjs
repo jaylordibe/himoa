@@ -2719,7 +2719,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'standards/evidence.md',
     guarantee: 'a failure counts against the change unless it was observed failing before the first edit or on the base in a copy, and is still never PASS',
-    patterns: [/A failure belongs to the change until shown otherwise/, /observed failing before the change's first edit, or run\s+against the base in a copy \(`standards\/testing\.md` §4\)\./, /Without that observation the failure counts against\s+the change\./, /Even with it, it is reported, never converted to\s+`PASS`\./],
+    patterns: [/An unexplained failure counts against the change\./, /observed failing before the change's first edit, or run\s+against the base in a copy \(`standards\/testing\.md` §4\)\./, /Without that observation the failure counts against\s+the change\./, /Even with it, it is reported, never converted to\s+`PASS`\./],
   },
   {
     file: 'standards/evidence.md',
@@ -2728,8 +2728,8 @@ const NORMATIVE_ANCHORS = [
   },
   {
     file: 'standards/evidence.md',
-    guarantee: 'raising a timeout, retry count or tolerance, and production code that detects a test environment, are manufactured passes',
-    patterns: [/raising a test's timeout, retry count or tolerance so a failing run passes;/, /production code that behaves differently when it detects a test or\s+continuous-integration environment\./],
+    guarantee: 'raising a timeout, retry count or tolerance, and production code that detects a test environment, are manufactured passes when done so a failing run passes',
+    patterns: [/raising a test's timeout, retry count or tolerance so a failing run passes;/, /production code that behaves differently when it detects a test or\s+continuous-integration environment, so a failing run passes\./],
   },
   {
     file: 'standards/evidence.md',

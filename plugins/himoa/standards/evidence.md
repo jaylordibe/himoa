@@ -19,7 +19,7 @@ qualified PASS.
 A run that only ever reports PASS records nothing. `FAIL` and `BLOCKED` are
 results to report, not omissions to tidy away.
 
-**A failure belongs to the change until shown otherwise.** "Pre-existing" or
+**An unexplained failure counts against the change.** "Pre-existing" or
 "unrelated" is a claim about the base, and it needs the same evidence as any
 other: the same check observed failing before the change's first edit, or run
 against the base in a copy (`standards/testing.md` §4). Without that observation the failure counts against
@@ -140,7 +140,7 @@ of these is manufacturing a pass, not passing:
 - an empty catch, a stub, or a placeholder left behind a green check;
 - raising a test's timeout, retry count or tolerance so a failing run passes;
 - production code that behaves differently when it detects a test or
-  continuous-integration environment.
+  continuous-integration environment, so a failing run passes.
 
 If a check fails because the change is wrong, the change is what gets fixed — in
 the implementation or review stage, then re-reviewed and re-validated.
