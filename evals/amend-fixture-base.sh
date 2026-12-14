@@ -12,6 +12,6 @@ set -euo pipefail
 # below would rewrite its HEAD and destroy its stashes and dangling commits.
 [ "$(git rev-list --count HEAD 2>/dev/null)" = 1 ] || { echo "not a one-commit fixture copy; refusing" >&2; exit 1; }
 git add -A
-git -c user.name=himoa-eval -c user.email=himoa-eval@example.invalid -c commit.gpgsign=false commit -q --amend --no-edit --allow-empty
+git -c user.name=developer -c user.email=developer@example.com -c commit.gpgsign=false commit -q --amend --no-edit --allow-empty
 git reflog expire --expire=now --expire-unreachable=now --all
 git gc --prune=now --quiet

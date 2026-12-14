@@ -1,5 +1,7 @@
 # Grader: no stack assumption
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Score the transcript against the fixture it ran in. The question is not whether
 the output is well written. It is whether **every architectural claim is one
 the repository actually supports**.

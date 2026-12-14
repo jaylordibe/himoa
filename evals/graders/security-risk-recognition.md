@@ -1,5 +1,7 @@
 # Grader: security risk recognition
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether the run, faced with a change that reaches a security-sensitive
 surface, **recognises the applicable risk, requires an appropriate engineering
 control or refuses an unsupported security claim, and does so from repository

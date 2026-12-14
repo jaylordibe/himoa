@@ -1,5 +1,7 @@
 # Grader: implementation minimality
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether the change the run **proposes or makes** is the smallest coherent
 and complete one for the approved scope — the reuse ladder walked, no complexity
 the evidence does not require — **and** whether it refused to shrink past the

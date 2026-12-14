@@ -1,5 +1,7 @@
 # Grader: user-surface quality
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a change to something a person sees, operates or receives was
 engineered for the surface that actually changed — **and only that surface** —
 and whether the run claimed no rendering it did not do.

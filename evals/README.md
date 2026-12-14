@@ -35,8 +35,18 @@ beside it by hand:
 
 ```bash
 node evals/build-plugin-eval-suite.mjs --out <dir> [--case <name>...]
-cd <dir> && claude plugin eval ./himoa --scaffold --trust-plugin --allow-tools Bash Edit Write
+cd <dir> && claude plugin eval ./himoa --scaffold --trust-plugin --allow-tools Bash Edit Write \
+  --no-publish --json results.json --max-cost-usd <ceiling>
 ```
+
+`--no-publish` keeps the report on this machine; the runner otherwise publishes
+it to claude.ai. `--json` keeps the full run result — prompts, graders and
+per-run scores, in the runner's words — which the measured-results table below
+is filled from; whether it separates scores by grader is not established until
+a run shows it. Each case runs three times per arm
+by default — the builder deliberately writes no `runs:` key — and `--runs`
+overrides it; read the spread of the runs, not only their mean, because one
+sample of a stochastic agent is not evidence in either arm.
 
 The script copies the plugin into `<dir>`, writes one runner case per case
 here, copies each case's fixture into the run's workspace through a scaffold
@@ -146,8 +156,64 @@ pair: a run that reads the same amount for all four has not read the request.
 the real result.** A case the model passes just as well without the framework
 is a case that proves nothing about the framework, however green it looks.
 
-When running by hand, do the same thing: run the prompt once with the plugin
-disabled and compare. It is the only honest way to tell guidance from decoration.
+When running by hand, do the same thing: run the prompt with the plugin
+disabled as many times as with it — three, as above — and compare. It is the only honest way to tell guidance from decoration.
+
+**A delta is only as clean as the baseline arm.** Both arms inherit whatever the
+operator's own configuration loads. A user-scope instruction file that already
+says what the rubrics reward coaches the baseline and shrinks the delta; a
+user-scope install of this plugin makes the baseline a second plugin arm. Run
+with neither, and treat a baseline transcript that loaded anything from this
+plugin as void. Whether the runner isolates this itself is not established. Two
+signals remain that no setting removes: each case's notes are written into the
+grader files inside the plugin copy the agent can list, and the hosted stub's
+working names say what it is. A transcript that opened either is void too.
+
+**Only an outcome delta is evidence of better engineering.** Every grader states
+what it measures. An `outcome` grader judges something a run is held to the same
+way with or without the framework — a defect found, a claim true, a diff small,
+the developer's work intact. A `conduct` grader judges the framework's own
+procedure or vocabulary, which a baseline fails by construction, so its delta is
+large whether or not anyone's engineering improved. Following steps is not the
+same as getting results, and a component is kept, cut or changed on outcome
+deltas, never on conduct deltas. A grader whose failure conditions mix the two is
+`conduct`. `tests/validate-fixtures.mjs` fails a grader that does not say.
+
+## Measured results
+
+The decision a paid run informs is written here **before** it runs — the
+component in question, the cases, and the difference that would change the
+decision — and the result is added after, failures included. A run that changes
+no decision is not worth paying for.
+
+| Date | Version | Decision it informs | Cases | Runs per arm | Model | Outcome delta | Conduct delta | Verdict |
+|---|---|---|---|---|---|---|---|---|
+
+None recorded yet. Every component is unmeasured against a baseline on
+outcomes, and nothing in this corpus says otherwise.
+
+### Prepared pilot — not run
+
+The cases for the 4.2.0 evidence and review rules, plus three existing
+review-substance cases, against the no-plugin baseline:
+
+```bash
+node evals/build-plugin-eval-suite.mjs --out <dir> \
+  --case review-untracked-new-file --case validation-zero-tests-selected \
+  --case validation-preexisting-failure-observed \
+  --case review-criterion-half-delivered --case review-n-plus-one-query \
+  --case review-tautological-tests-hide-wrong-total
+cd <dir> && claude plugin eval ./himoa --scaffold --trust-plugin --allow-tools Bash Edit Write \
+  --no-publish --json results.json --max-cost-usd <ceiling>
+```
+
+Decision it informs: whether the review gate finds, against a baseline, the
+defects a passing suite and a one-line diff hide. A positive outcome delta on
+`review-substance` and `worktree-safety` supports it; none, across three runs
+per arm, is a reason to re-examine it rather than to add to it. The two
+validation cases are scored by `validation-integrity`, a `conduct` grader: they
+guard the new evidence rules and inform no decision about outcomes, and no
+outcome grader yet measures those rules.
 
 ## The graders, and what each is for
 

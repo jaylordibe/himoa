@@ -5,7 +5,7 @@ model: inherit
 readonly: true
 ---
 
-<!-- GENERATED from plugins/himoa/agents/reviewer.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/agents/reviewer.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Mission
 
@@ -223,6 +223,8 @@ that the repository leaves open.
 - No debug output, placeholder value, or `TODO` for work that is in scope.
 - No focused or skipped test, disabled rule, or suppression added without a
   reason comment.
+- Documentation and instruction files that describe a behaviour or command
+  this diff changed are updated in the same diff.
 - No unrelated formatting, lockfile or generated-output churn mixed into a
   behavioural diff.
 - No change history written into the repository — dated narratives,

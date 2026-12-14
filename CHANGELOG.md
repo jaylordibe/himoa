@@ -12,6 +12,89 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.2.0 — 2026-12-14
+
+**Closes several routes to a wrong verdict that nobody notices.** A filter
+that matched no test, a failure waved off as pre-existing, a new file left out
+of review, the same defect left live at the next entry point, a speed-up from
+a single run. Each one looked like evidence and wasn't. Nothing for a
+consuming repository to do; no new skill, agent, stage, hook, script,
+dependency or charter line. Reviews and validation now ask for a few things
+they did not — a test of current behaviour before a structure-only change to
+untested code, a run's error output read, a raised test timeout treated as a
+manufactured pass — which is MINOR under `docs/versioning.md`; no gate stops
+where it used to continue, and a filtered or "unrelated" result was already
+never `PASS`.
+
+### Changed
+
+- **Validation evidence** (`evidence.md` §1, §2, §3, §5).
+  - A run whose selection matched no test is never `PASS`. The selection is
+    corrected and the run repeated; if it cannot be corrected, the row is
+    `BLOCKED`.
+  - A failure counts against the change unless it was observed failing before
+    the first edit, or on the base in a copy.
+  - A timing proves a difference only when both sides ran alike, the work ran
+    inside the timed region, and repeated runs do not overlap. The decision
+    it informs is stated before measuring.
+  - Two more ways of manufacturing a pass: raising a test's timeout, retries
+    or tolerance, and production code that behaves differently under test.
+- **Review** (`gate-review`, `finding-report.md`).
+  - The target includes untracked files the change created.
+  - A confirmed finding is swept for the same mechanism at sibling sites; ones
+    outside the approved scope are reported, never fixed on the way past.
+  - In a local review, a finding reading cannot settle but a run can is
+    settled by a bounded run in a copy outside the worktree, before a second
+    reader. It confirms by reproducing the trigger and rejects only when it
+    reached the trigger. It is not a remediation cycle, and a refuter must
+    account for it. A hosted review still runs nothing outside
+    `hosted-review.md` §6.
+  - The reviewer checks that docs describing a changed behaviour or command
+    changed with it.
+- **Runtime exercise** (`gate-validate` §8). A running instance is reused only
+  when it serves the tree under validation and passes the preflight. Ready
+  means usable. Keep evidence past teardown, and stop only what the run
+  started. Every exercised surface's error output is read where the session
+  can, and the report says so where it cannot.
+- **Tests** (`testing.md` §3, §4; `tester`).
+  - From Low upward, a structure-only change to code no test exercises gets a
+    test of current behaviour first.
+  - An absence assertion left on a name the change retired is updated.
+- **Investigation** (`repository-evidence.md` §2b, `gate-design` §5,
+  `domain-debugging`).
+  - A probe against the installed version, within the bounds a debugging loop
+    keeps, ranks above documentation and settles an observable design fork; a
+    speed difference is judged by `evidence.md` §3.
+  - Above the Direct row, the diagnosed mechanism is searched for elsewhere.
+  - A symptom reached by writing bad state directly is not a reproduction.
+- **Smaller additions.**
+  - `architecture.md` §3.2: hand-synchronised derivable state.
+  - `security.md` §4: model output as an untrusted source, and model input
+    built from it as a sink.
+  - `domain-authorization`: a cache that skips the access check, keys without
+    its dimensions, or outlives a revocation.
+  - `ticket.md`: a symbol beside each `path:line`.
+
+### Repository (not shipped)
+
+- **Every eval grader states whether it measures an outcome or the
+  framework's own conduct**, enforced by `validate-fixtures.mjs`. Only an
+  outcome delta can justify keeping or cutting a component.
+- `evals/README.md`:
+  - requires a clean baseline arm and names what no setting removes;
+  - adds a measured-results table whose decision is written before the run
+    (empty: nothing is measured yet);
+  - adds a prepared pilot.
+- The suite builder:
+  - no longer forces one run per case;
+  - prints `--no-publish --json --max-cost-usd`;
+  - commits fixtures under a neutral author.
+- Three cases: `review-untracked-new-file`, `validation-zero-tests-selected`,
+  `validation-preexisting-failure-observed`. They are written, not yet run:
+  this release claims the rules, not a measured change in behaviour.
+
+---
+
 ## 4.1.0 — 2026-12-09
 
 **A review that does not converge on its first fix now ends differently from

@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Architecture standard
 
@@ -130,6 +130,8 @@ Each of these is scope to cut, not flexibility to keep:
   maintenance and security cost, repository convention, and why native or
   installed capabilities are insufficient, not by convenience;
 - a parallel new path left alive beside the old one;
+- two stored values that must be kept in agreement by hand where one can be
+  derived from the other;
 - an abstraction added for a second case that does not exist yet (**YAGNI**);
 - an unrelated refactor hidden inside a feature change.
 

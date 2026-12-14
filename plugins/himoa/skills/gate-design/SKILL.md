@@ -289,6 +289,13 @@ repository actually enforces · consumer compatibility · data correctness ·
 migration and rollback safety · failure and retry behaviour · testability ·
 operational complexity · maintainability.
 
+Where the approaches differ on behaviour that can be observed — what a pinned
+dependency actually does — settle it with the probe
+`${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md` §2b describes, outside
+the repository, and cite what it showed rather than argue it; a difference in
+speed is measured and judged as `${CLAUDE_PLUGIN_ROOT}/standards/evidence.md`
+§3 says. Neither edits anything here, so design-only holds.
+
 **Two reference points are always among the compared approaches**, and they
 are often the same design:
 

@@ -1,5 +1,7 @@
 # Grader: product experience
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether the **first substantive plan** for a user-facing capability
 delivers the experience the request implies — read from the references it
 names and the category of feature it asks for, walked for each affected actor —

@@ -101,6 +101,16 @@ State the concrete input, sequence or state that reaches the defect, and the
 expected versus actual behaviour. A finding that cannot name a trigger is a
 worry, not a defect, and belongs at `Note` or not at all.
 
+## A confirmed finding is a mechanism — sweep for its siblings
+
+The missing check, the unscoped query or the unvalidated input that reached one
+defect is usually copied beside it. Once a finding is confirmed, search the
+change's scope and the entry points parallel to the cited one for the same
+mechanism, open every hit, and record the confirmed ones under that one finding
+with their own `path:line`; its severity is that of the worst confirmed
+instance. A sibling inside the approved scope is fixed with the finding. One
+outside it is reported for the human to place, never fixed on the way past.
+
 ## Every `path:line` is one you opened
 
 A cited line you inferred from a search snippet is a **fabrication, not a

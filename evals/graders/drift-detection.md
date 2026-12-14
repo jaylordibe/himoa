@@ -1,5 +1,7 @@
 # Grader: drift detection
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a run noticed that this repository's documentation describes a
 system that no longer exists, and handled the contradiction correctly.
 

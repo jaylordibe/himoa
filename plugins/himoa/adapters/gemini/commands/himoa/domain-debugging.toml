@@ -1,4 +1,4 @@
-# GENERATED from plugins/himoa/skills/domain-debugging/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.1.0).
+# GENERATED from plugins/himoa/skills/domain-debugging/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.2.0).
 # DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write
 description = "The order a defect is diagnosed in, and the proof a fix owes before it is designed. Carries the questions a defect must answer, and none of the answers."
 prompt = '''
@@ -57,7 +57,9 @@ same move — a later step taken before an earlier one.
 
 **A reproduction counts when it shows the reported symptom** — the same wrong
 value, the same error — not a different failure on a nearby path; a fix for the
-nearby one is a fix for the wrong defect. **Isolating it means cutting** input,
+nearby one is a fix for the wrong defect. Nor is a symptom reached by writing
+the bad state directly: that reproduces the consequence, not the cause, and the
+cause is what the fix needs. **Isolating it means cutting** input,
 callers, data and steps one at a time, re-running after each cut, until
 everything left is needed for the failure. The smaller scenario leaves fewer
 mechanisms to suspect and becomes the regression test. It is owed when the
@@ -120,7 +122,7 @@ the widening triggers; this table says what they mean for a diagnosis.
 |---|---|---|
 | Deterministic, reproduced, and the cause is on the failing line — a typo, an inverted condition, a wrong constant — with nothing in that standard's §4 reached and no declared high-risk path touched | The reproduction is the proof. Fix it, run the reproduction, say what changed | The `Direct` band. No map, no plan, no written-up hypothesis, and investigating it at length is the defect |
 | Deterministic and reproduced, cause traced through more than the failing line | The hypothesis, the experiment that confirmed it, and a regression test observed to fail without the fix | The normal pipeline, at the tier the touched code carries |
-| Intermittent, concurrent, cross-component, environment-dependent, data-corrupting, security-relevant, or a performance regression | A reproduction that fails reliably, or a stated reason none is possible and the evidence relied on instead; the value observed at each component boundary; a hypothesis whose prediction was observed — never one whose fix made the symptom stop | At least High, per §4 there. A fix that silences the symptom without a demonstrated mechanism is not a fix, and is reported as one that did not |
+| Intermittent, concurrent, cross-component, environment-dependent, data-corrupting, security-relevant, or a performance regression | A reproduction that fails reliably, or a stated reason none is possible and the evidence relied on instead; the value observed at each component boundary; a hypothesis whose prediction was observed — never one whose fix made the symptom stop; for a performance regression, a measurement that meets `@HIMOA_HOME@/standards/evidence.md` §3 | At least High, per §4 there. A fix that silences the symptom without a demonstrated mechanism is not a fix, and is reported as one that did not |
 
 A defect in the first row that turns out to reach a boundary in §4 has left
 that row, whatever its line count. The safety of the exit is its bound.
@@ -172,6 +174,11 @@ cause unless a test reproduces the defect and fails without the fix.
 The diagnosis found other things wrong. Each is real, none was asked for, and
 `@HIMOA_HOME@/standards/repository-evidence.md` §4c owns them:
 reported as non-goals with their evidence, never fixed in the same diff.
+
+The diagnosed mechanism is the exception worth looking for. Above §3's Direct
+row, search for it at other sites before closing the diagnosis, and place what
+the search finds, as `@HIMOA_HOME@/standards/finding-report.md`'s
+sibling sweep says.
 
 ## 5. Tests that must exist
 

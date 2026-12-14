@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/finding-report.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/finding-report.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Finding report contract
 
@@ -102,6 +102,16 @@ would settle it** — otherwise it is a worry the next reader cannot discharge.
 State the concrete input, sequence or state that reaches the defect, and the
 expected versus actual behaviour. A finding that cannot name a trigger is a
 worry, not a defect, and belongs at `Note` or not at all.
+
+## A confirmed finding is a mechanism — sweep for its siblings
+
+The missing check, the unscoped query or the unvalidated input that reached one
+defect is usually copied beside it. Once a finding is confirmed, search the
+change's scope and the entry points parallel to the cited one for the same
+mechanism, open every hit, and record the confirmed ones under that one finding
+with their own `path:line`; its severity is that of the worst confirmed
+instance. A sibling inside the approved scope is fixed with the finding. One
+outside it is reported for the human to place, never fixed on the way past.
 
 ## Every `path:line` is one you opened
 

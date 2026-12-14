@@ -153,6 +153,10 @@ the sections below, for a judgement those sections leave open.
 a bottleneck hypothesis · how it would be measured · the expected gain · the
 trade-off accepted.
 
+A number someone already measured is judged by
+`${CLAUDE_PLUGIN_ROOT}/standards/evidence.md` §3 before it supports a finding
+or a claimed gain.
+
 "This could be faster" is not a finding. Speculative optimisation costs
 correctness and readability for a benefit nobody measured, and this lens is the
 one most likely to produce it.

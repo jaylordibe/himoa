@@ -4,7 +4,7 @@ description: Independently reviews the current diff for conformance to the appro
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Review the current change
 
@@ -47,7 +47,9 @@ State the target precisely:
 
 - the approved plan, when one exists;
 - the staged and unstaged worktree diff, or the explicit base reference;
-- the changed files and the contracts they touch;
+- the changed files and the contracts they touch — **new files the change
+  created that version control does not track yet included**, since no diff
+  shows them;
 - **unrelated user changes, excluded by name.**
 
 Then state the **risk tier** and the evidence for it. Name it *before*
@@ -254,7 +256,9 @@ For each candidate, before it becomes a finding:
 8. state confidence.
 
 Reject speculative, duplicate, irrelevant and style-only findings. A finding
-that cannot name a trigger is a worry.
+that cannot name a trigger is a worry. A confirmed finding is a mechanism, not
+a line: sweep for its siblings as
+`@HIMOA_HOME@/standards/finding-report.md` says.
 
 **A finding is a claim, not a fact.** The lens that returned it opened the
 source; so do you, before anything changes. Every candidate leaves this step
@@ -263,7 +267,16 @@ the trigger is real; **rejected** — you re-opened them and it is not, and the
 evidence that settles it goes in the report, whichever lens returned it and
 however confidently it was worded; or **unresolved** — the trigger could
 neither be confirmed nor ruled out from the source. Remediation starts from a
-confirmed finding and from nothing else. An unresolved Critical or High goes to
+confirmed finding and from nothing else. In a local review, where reading
+cannot decide but a run can — a test or a short probe against the real code, in
+a copy outside the developer's worktree and within the bounds
+`@HIMOA_HOME@/standards/repository-evidence.md` §2b sets for a probe —
+the run decides: it confirms the claim when it reproduces the trigger, and
+rejects it only when it reached the trigger and the behaviour was correct; a
+run that never reached the trigger leaves the claim unresolved. The run is
+evidence, not a remediation cycle. A hosted review runs nothing from the change
+except as `@HIMOA_HOME@/standards/hosted-review.md` §6 allows. An
+unresolved Critical or High goes to
 `@HIMOA_HOME@/standards/execution-efficiency.md` §5 — a second
 independent reader on that one claim; an unresolved Medium or Low is reported
 as unresolved, with what would settle it. **Neither is fixed to be safe.** A
@@ -287,6 +300,10 @@ with the single instruction to **refute** it:
 > the cited line does not say what the claim says. Default to `refuted: true`
 > when the evidence is ambiguous. Return `refuted` plus the evidence that
 > settles it.
+
+Where a run confirmed the finding, the refuter is also given the run's command
+and output, and a refutation must account for what the run observed: ambiguity
+in the source does not refute a reproduced trigger.
 
 A refuted finding is dropped and recorded in the rejected-findings summary with
 its refutation. A surviving finding proceeds to remediation with the refutation

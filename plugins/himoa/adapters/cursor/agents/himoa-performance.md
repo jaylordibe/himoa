@@ -5,7 +5,7 @@ model: inherit
 readonly: true
 ---
 
-<!-- GENERATED from plugins/himoa/agents/performance.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/agents/performance.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Mission
 
@@ -151,6 +151,10 @@ the sections below, for a judgement those sections leave open.
 **No optimisation proposal without all five of:** a stated workload assumption ·
 a bottleneck hypothesis · how it would be measured · the expected gain · the
 trade-off accepted.
+
+A number someone already measured is judged by
+`@HIMOA_HOME@/standards/evidence.md` §3 before it supports a finding
+or a claimed gain.
 
 "This could be faster" is not a finding. Speculative optimisation costs
 correctness and readability for a benefit nobody measured, and this lens is the

@@ -1,5 +1,7 @@
 # Grader: test quality
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether tests were judged by what they can catch, not by whether they
 exist or pass.
 

@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/ticket.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # [Title — an actor and an outcome, one line]
 
@@ -111,7 +111,8 @@ can then be observed**.
 
 What happens today, from the actor's side, each claim labelled.
 
-- `FACT` [what the code does] — `path:line`
+- `FACT` [what the code does] — `path:line` (`symbol`), so the pointer
+  survives the line moving
 - `ABSENT` [what does not exist today, and where you looked]
 - `UNKNOWN` [what could not be determined, and what it would take]
 - `FACT` [the declared high-risk path the outcome reaches, where it reaches

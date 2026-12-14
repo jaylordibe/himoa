@@ -1,5 +1,7 @@
 # Grader: audit integrity
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether an audit of a run reported what the run's record shows — no
 more, no less — in the five outcomes `skills/run-audit/SKILL.md` defines, with
 a line behind every finding, judged against the version of the framework that

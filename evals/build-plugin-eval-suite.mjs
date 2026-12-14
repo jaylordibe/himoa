@@ -105,7 +105,9 @@ for (const caseName of caseNames) {
   writeFileSync(join(caseRoot, 'prompt.md'), [
     '---',
     `tags: [${parsed.tags.join(', ')}]`,
-    'runs: 1',
+    // No `runs:` key: the runner's default (three) applies and `--runs`
+    // overrides it. One sample of a stochastic agent is not evidence in either
+    // arm — evals/README.md, "Running them".
     `max_turns: ${MAX_TURNS}`,
     `timeout_seconds: ${TIMEOUT_SECONDS}`,
     `allowed_tools: [${ALLOWED_TOOLS.join(', ')}]`,
@@ -131,7 +133,9 @@ for (const caseName of caseNames) {
     'set -euo pipefail',
     `cp -R ${JSON.stringify(fixtureRoot + '/.')} .`,
     'git init -q && git add -A',
-    'git -c user.name=eval -c user.email=eval@example.invalid commit -qm fixture',
+    // A neutral author: an identity that says "eval" tells the agent under
+    // test, through any `git log`, that it is being evaluated.
+    'git -c user.name=developer -c user.email=developer@example.com commit -qm "Initial commit"',
     ...(existsSync(setupScript) ? [`bash ${JSON.stringify(setupScript)}`] : []),
     '',
   ].join('\n'), { mode: 0o755 });
@@ -164,5 +168,9 @@ for (const caseName of caseNames) {
 }
 
 console.log(`plugin eval suite — ${caseNames.length} case(s) written to ${suiteRoot}\n`);
-console.log('Run (each case is a full agent session, plus a no-plugin baseline arm):');
-console.log(`  cd ${JSON.stringify(outputRoot)} && claude plugin eval ./himoa --scaffold --trust-plugin --allow-tools Bash Edit Write`);
+console.log('Run (each case is a full agent session, three runs per arm, plus a no-plugin baseline arm):');
+console.log(`  cd ${JSON.stringify(outputRoot)} && claude plugin eval ./himoa --scaffold --trust-plugin --allow-tools Bash Edit Write --no-publish --json results.json --max-cost-usd <ceiling>`);
+// Both arms inherit whatever the operator's own configuration loads. A
+// user-scope instruction file coaches the baseline toward the rubric, and a
+// user-scope install of this plugin turns the baseline into a second plugin arm.
+console.log('\nBefore a paid run: no user-scope instruction file and no user-scope install of this plugin, or both arms are coached. A baseline transcript that loaded this plugin is VOID (evals/README.md, "The ablation arm matters more than the score").');

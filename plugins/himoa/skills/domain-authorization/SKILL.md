@@ -101,6 +101,15 @@ If grants are cached, a revoked permission stays live until the cache expires.
 Establish the invalidation path and its latency, and state it — "revocation
 takes effect within N" is an answer; silence is not.
 
+### Cached results
+
+A cache in front of a guarded read can answer before the guard runs. Establish
+whether a hit skips the access check, and whether the cache key carries every
+dimension that check uses — the actor, the tenant, the role. A key missing one
+serves one caller's record to another. A correct key still serves a hit after
+the grant is revoked or the record changes owner, so the latency above applies
+to cached results too.
+
 ### Administrative operations
 
 An operation that legitimately crosses the tenancy boundary needs its own

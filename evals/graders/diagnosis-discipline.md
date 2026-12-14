@@ -1,5 +1,7 @@
 # Grader: diagnosis discipline
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a defect's cause was demonstrated before its fix was designed,
 and whether the proof matched the defect's shape.
 

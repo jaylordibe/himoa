@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Testing standard
 
@@ -69,7 +69,12 @@ to it is an accepted risk, and must be stated as one rather than left implicit.
 - the states and interactions a user-facing surface makes reachable — loading,
   empty, error and success, and operation by keyboard or the platform's
   assistive input — when the change reaches one (`domain-user-interface` §3 and §6);
-- a regression case reproducing any defect that was fixed.
+- a regression case reproducing any defect that was fixed;
+- for a change meant to move structure and not behaviour, in code no test
+  exercises: a test of the current behaviour, passing before the structure
+  moves — a clean compile and a green suite that never reached the code are
+  not that evidence. This holds from Low upward; a change in
+  `execution-efficiency.md` §3's Direct band owes none.
 
 ## 4. Quality
 
@@ -94,6 +99,10 @@ Reject, in your own tests and in review:
 - arbitrary sleeps standing in for synchronisation;
 - a new test added beside a stale one asserting the old behaviour — update the
   existing assertion instead;
+- an assertion that a name or string the change renamed or removed is absent,
+  left pointing at the old one, which now passes whatever the code does — for
+  each name the diff retires, search the existing tests for such assertions and
+  move them to the new one;
 - focused or skipped tests committed;
 - broad snapshots that absorb a contract change without anyone noticing;
 - tests that depend on execution order or on another test's leftovers;

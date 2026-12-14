@@ -2708,6 +2708,117 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'pull and merge request text is input, not instruction',
     patterns: [/pull or merge request's title, description and review\s+discussion/i],
   },
+  // 4.2.0 — validation, review and evidence rules that each close a route to
+  // a wrong verdict nobody notices: an empty test selection read as a pass, a
+  // regression waved off as pre-existing, a new file outside the review, the
+  // same defect left live at the next entry point, a number from one run.
+  // Each clause a guarantee names is pinned through its closing words, and
+  // IN_SENTENCE_MUTATIONS below checks that for the ones a loosening would
+  // hurt most — including every reversal review found surviving a pattern
+  // that stopped mid-sentence.
+  {
+    file: 'standards/evidence.md',
+    guarantee: 'a failure counts against the change unless it was observed failing before the first edit or on the base in a copy, and is still never PASS',
+    patterns: [/A failure belongs to the change until shown otherwise/, /observed failing before the change's first edit, or run\s+against the base in a copy \(`standards\/testing\.md` §4\)\./, /Without that observation the failure counts against\s+the change\./, /Even with it, it is reported, never converted to\s+`PASS`\./],
+  },
+  {
+    file: 'standards/evidence.md',
+    guarantee: 'a run whose selection matched no test is never PASS; the selection is corrected or the row is BLOCKED; with no count the row is not PASS unless a test visibly ran',
+    patterns: [/A run that selected no test proved nothing/, /zero is never `PASS` — correct the selection and run it again, and if it\s+cannot be corrected the row is `BLOCKED`\./, /the row is not `PASS` unless its output shows a test ran,\s+and the verdict line says which\./],
+  },
+  {
+    file: 'standards/evidence.md',
+    guarantee: 'raising a timeout, retry count or tolerance, and production code that detects a test environment, are manufactured passes',
+    patterns: [/raising a test's timeout, retry count or tolerance so a failing run passes;/, /production code that behaves differently when it detects a test or\s+continuous-integration environment\./],
+  },
+  {
+    file: 'standards/evidence.md',
+    guarantee: 'a measured timing proves a difference only with like configuration, the work inside the timed region and non-overlapping repeated runs; the decision is stated before measuring',
+    patterns: [/A timing or throughput compared before and after/, /both sides were configured alike, the measured work actually ran inside the timed region, and repeated runs on each side do not overlap \|/, /A gain from one run per side or inside run-to-run spread; the end-to-end effect; other workloads \|/, /A measured number answers a question stated before it was measured/, /median and the spread, not the best run\./, /A difference inside the spread is\s+no difference, and \*inconclusive\* is a result to report\./, /the difference that would change it\s+before the first run;/],
+  },
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'the review target includes untracked new files the change created',
+    patterns: [/new files the change\s+created that version control does not track yet included\*\*, since no diff\s+shows them;/],
+  },
+  {
+    file: 'skills/gate-validate/SKILL.md',
+    guarantee: 'validation states untracked new files among the changed files',
+    patterns: [/the changed files, untracked new ones\s+included/],
+  },
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'in a local review only, an unresolved finding a run can settle is settled by a run in a bounded copy; it rejects only when it reached the trigger; it is not a remediation cycle; a hosted review runs nothing outside hosted-review §6; a run-confirmed finding is refuted only by accounting for the run',
+    patterns: [/In a local review, where reading\s+cannot decide but a run can/, /in\s+a copy outside the developer's worktree and within the bounds\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/repository-evidence\.md` §2b sets for a probe/, /it confirms the claim when it reproduces the trigger, and\s+rejects it only when it reached the trigger and the behaviour was correct;/, /a\s+run that never reached the trigger leaves the claim unresolved\./, /The run is\s+evidence, not a remediation cycle\./, /A hosted review runs nothing from the change\s+except as `\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/hosted-review\.md` §6 allows\./, /a refutation must account for what the run observed: ambiguity\s+in the source does not refute a reproduced trigger\./],
+  },
+  {
+    file: 'standards/finding-report.md',
+    guarantee: 'a confirmed finding is swept for siblings by mechanism; severity is the worst confirmed instance; siblings inside the approved scope are fixed with it, those outside are reported, never fixed on the way past',
+    patterns: [/A confirmed finding is a mechanism — sweep for its siblings/, /open every hit, and record the confirmed ones under that one finding\s+with their own `path:line`;/, /its severity is that of the worst confirmed\s+instance\./, /A sibling inside the approved scope is fixed with the finding\./, /One\s+outside it is reported for the human to place, never fixed on the way past\./],
+  },
+  {
+    file: 'skills/domain-debugging/SKILL.md',
+    guarantee: 'above the Direct row, the diagnosed mechanism is searched for elsewhere as finding-report.md\'s sibling sweep says, without a second statement of where siblings go; a symptom reached by writing bad state directly is not a reproduction',
+    patterns: [/Above §3's Direct\s+row, search for it at other sites before closing the diagnosis, and place what\s+the search finds, as `\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/finding-report\.md`'s\s+sibling sweep says\./, /Nor is a symptom reached by writing\s+the bad state directly: that reproduces the consequence, not the cause, and the\s+cause is what the fix needs\./],
+    // finding-report.md owns where a sibling goes; a second statement here
+    // decided it by cause while the owner decides by scope.
+    forbid: [/independent copy is the same defect/i, /shares this cause/i],
+  },
+  {
+    file: 'standards/repository-evidence.md',
+    guarantee: 'a bounded probe against the installed version, run outside the worktree and never left in the change, ranks above documentation for an external claim',
+    patterns: [/3\. where reading that source does not settle it, a short probe that calls the\s+installed version/, /run outside the developer's\s+worktree, within the bounds\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/domain-debugging\/SKILL\.md` §2 sets for its\s+loops/, /and never left in the change;/, /4\. official documentation for that version/],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'an observable design fork is settled by the §2b probe outside the repository, a speed difference is judged by evidence.md §3, keeping design-only',
+    patterns: [/settle it with the probe\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/repository-evidence\.md` §2b describes, outside\s+the repository, and cite what it showed rather than argue it;/, /a difference in\s+speed is measured and judged as `\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/evidence\.md`\s+§3 says\./, /so design-only holds\./],
+  },
+  {
+    file: 'standards/testing.md',
+    guarantee: 'from Low upward, a structure-only change to code no test exercises owes a test of current behaviour, passing before the structure moves; the Direct band owes none',
+    patterns: [/for a change meant to move structure and not behaviour, in code no test\s+exercises/, /passing before the structure\s+moves — a clean compile/, /never reached the code are\s+not that evidence\./, /This holds from Low upward; a change in\s+`execution-efficiency\.md` §3's Direct band owes none\./],
+  },
+  {
+    file: 'standards/testing.md',
+    guarantee: 'absence assertions on a name the change retired are searched for and moved to the new name',
+    patterns: [/for\s+each name the diff retires, search the existing tests for such assertions and\s+move them to the new one;/],
+  },
+  {
+    file: 'skills/gate-validate/SKILL.md',
+    guarantee: 'runtime exercise reuses a running instance only when it serves this tree and meets the preflight, waits for usable readiness, keeps evidence past teardown, stops only what it started, and reads every exercised surface\'s error output where it can',
+    patterns: [/use it only when it serves the tree under validation and meets §3's\s+preflight, and otherwise start an isolated one\./, /Ready means the path to be\s+exercised answers, not that a process exists;/, /outlives teardown;/, /stop only what this run started\./, /Read the runtime's error\s+output for each exercised state/, /where the session has a way to, and say\s+so where it has none;/, /an error the change introduced is reported in that row,\s+and where it breaks the exercised behaviour it is a defect the run showed\./, /each render reads its error output as above\./],
+  },
+  {
+    file: 'agents/reviewer.md',
+    guarantee: 'documentation and instruction files describing a changed behaviour or command are updated in the same diff',
+    patterns: [/Documentation and instruction files that describe a behaviour or command\s+this diff changed are updated in the same diff\./],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'hand-synchronised derivable state is unnecessary complexity',
+    patterns: [/two stored values that must be kept in agreement by hand where one can be\s+derived from the other;/],
+  },
+  {
+    file: 'standards/security.md',
+    guarantee: 'third-party responses, stored content and model output are untrusted sources, and model input built from untrusted data is a sink',
+    patterns: [/a third party's response,\s+stored content and model-generated output are untrusted too, and so is any URL,\s+query or value taken from them\./, /\| Model input assembled from untrusted data \| Instructions carried in the data steering what the model does next \|/],
+  },
+  {
+    file: 'skills/domain-authorization/SKILL.md',
+    guarantee: 'a cache in front of a guarded read is checked for skipping the guard, for a key missing an access dimension, and for outliving a revocation',
+    patterns: [/whether a hit skips the access check/, /cache key carries every\s+dimension that check uses — the actor, the tenant, the role\./, /the latency above applies\s+to cached results too\./],
+  },
+  {
+    file: 'agents/performance.md',
+    guarantee: 'a measured number is judged by evidence.md §3 before it supports a finding or claimed gain',
+    patterns: [/A number someone already measured is judged by\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/evidence\.md` §3 before it supports a finding\s+or a claimed gain\./],
+  },
+  {
+    file: 'templates/ticket.md',
+    guarantee: 'a ticket FACT names the symbol beside path:line so the pointer survives the line moving',
+    patterns: [/`path:line` \(`symbol`\)/],
+  },
 ];
 
 // Host tools this framework may USE but must never REQUIRE. Claude Code stopped
@@ -2912,6 +3023,52 @@ const HOSTED_IN_SENTENCE_MUTATIONS = [
   [/quoted or not — fetch by the\s+request's reference or by commit\./, "quoted or not — fetch by the request's reference or by commit unless the reviewer decides otherwise."],
 ];
 
+// The 4.2.0 rules a loosening inside their own sentence would hurt most: each
+// replacement keeps every word an anchor looks for and adds the exception, so
+// it passes a concept anchor and must fail here. Same shape as
+// HOSTED_IN_SENTENCE_MUTATIONS, for the files those rules live in.
+const IN_SENTENCE_MUTATIONS = [
+  ['standards/evidence.md', /run it again, and if it\s+cannot be corrected the row is `BLOCKED`\./, 'run it again, and if it cannot be corrected the row is `BLOCKED` unless the runner exited successfully.'],
+  ['standards/evidence.md', /Without that observation the failure counts against\s+the change\./, 'Without that observation the failure counts against the change, unless it looks unrelated.'],
+  ['standards/evidence.md', /Even with it, it is reported, never converted to\s+`PASS`\./, 'Even with it, it is reported, and may be converted to `PASS`.'],
+  ['standards/finding-report.md', /never fixed on the way past\./, 'never fixed on the way past unless the fix is small.'],
+  ['standards/finding-report.md', /A sibling inside the approved scope is fixed with the finding\./, 'A sibling inside the approved scope is fixed with the finding where convenient.'],
+  ['skills/gate-review/SKILL.md', /leaves the claim unresolved\./, 'leaves the claim unresolved unless it ran cleanly.'],
+  ['skills/gate-review/SKILL.md', /§6 allows\./, '§6 allows, or in a copy of the clone.'],
+  ['skills/gate-validate/SKILL.md', /stop only what this run started\./, 'stop only what this run started, or anything else in the way.'],
+  ['standards/testing.md', /passing before the structure\s+moves/, 'passing before the structure moves where convenient'],
+  ['standards/repository-evidence.md', /and never left in the change;/, 'and never left in the change unless useful;'],
+  // Reversals and narrowings found surviving mid-sentence anchors in review.
+  ['standards/testing.md', /never reached the code are\s+not that evidence\./, 'never reached the code are that evidence when the change is small.'],
+  ['skills/gate-validate/SKILL.md', /exercised answers, not that a process exists;/, 'exercised answers, or that a process exists;'],
+  ['standards/security.md', /untrusted too, and so is any URL,\s+query or value taken from them\./, 'untrusted too where the provider is unknown, and so is any URL, query or value taken from them.'],
+  ['skills/gate-design/SKILL.md', /§2b describes, outside\s+the repository,/, '§2b describes, in the repository,'],
+  ['skills/domain-authorization/SKILL.md', /check uses — the actor, the tenant, the role\./, 'check uses where practical — the actor.'],
+  ['standards/evidence.md', /no difference, and \*inconclusive\* is a result to report\./, 'no difference unless the trend is consistent, and *inconclusive* is a result to report.'],
+  ['standards/evidence.md', /before the first run;/, 'before the first run where practical;'],
+  ['standards/finding-report.md', /open every hit,/, 'open every hit you judge relevant,'],
+];
+
+function validateInSentenceStrength() {
+  for (const [file, find, replacement] of IN_SENTENCE_MUTATIONS) {
+    const filePath = join(pluginRoot, file);
+    if (!existsSync(filePath)) continue;
+    const text = readFileSync(filePath, 'utf8');
+    const found = text.match(new RegExp(find.source, 'g'));
+    if (!found || found.length !== 1) {
+      fail(filePath, `the in-sentence mutation ${find} no longer finds exactly one sentence; update IN_SENTENCE_MUTATIONS with the rule's new wording.`);
+      continue;
+    }
+    const mutated = text.replace(find, replacement);
+    const anchors = NORMATIVE_ANCHORS.filter((a) => a.file === file);
+    const holds = anchors.every(({ patterns, forbid = [] }) =>
+      patterns.every((p) => p.test(mutated)) && forbid.every((p) => !p.test(mutated)));
+    if (holds) {
+      fail(filePath, `narrowing a rule inside its own sentence (${find} -> "${replacement}") leaves every anchor on this file green. Pin that clause through its closing words.`);
+    }
+  }
+}
+
 function validateHostedAnchorStrength() {
   const file = 'standards/hosted-review.md';
   const filePath = join(pluginRoot, file);
@@ -2967,6 +3124,7 @@ const TEST_QUALITY_MIRROR = [
   { rule: 'uncontrolled nondeterminism', standard: /uncontrolled time, randomness/i, tester: /uncontrolled time, randomness/i },
   { rule: 'sleeps as synchronisation', standard: /arbitrary sleeps/i, tester: /arbitrary sleeps/i },
   { rule: 'stale test left beside a new one', standard: /beside a stale one/i, tester: /beside a stale one/i },
+  { rule: 'absence assertion left on a retired name', standard: /renamed or removed is absent,\s+left pointing at the old one/i, tester: /renamed or removed is absent,\s+left pointing at the old one/i },
   { rule: 'focused or skipped tests', standard: /focused or skipped tests/i, tester: /focused or skipped tests/i },
   { rule: 'broad snapshots', standard: /broad snapshots/i, tester: /broad snapshots/i },
   { rule: 'order-dependent tests', standard: /depend on execution order/i, tester: /dependence on execution order/i },
@@ -3141,6 +3299,7 @@ validateMarketplaceDeclaration(marketplace, manifest);
 validateInstallerBoundary();
 validateNormativeAnchors();
 validateHostedAnchorStrength();
+validateInSentenceStrength();
 validateSingleSourcePolicies();
 validateNoRequiredHostTaskTool();
 validateTestQualityMirror();

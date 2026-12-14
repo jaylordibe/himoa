@@ -224,6 +224,8 @@ that the repository leaves open.
 - No debug output, placeholder value, or `TODO` for work that is in scope.
 - No focused or skipped test, disabled rule, or suppression added without a
   reason comment.
+- Documentation and instruction files that describe a behaviour or command
+  this diff changed are updated in the same diff.
 - No unrelated formatting, lockfile or generated-output churn mixed into a
   behavioural diff.
 - No change history written into the repository — dated narratives,

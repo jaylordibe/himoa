@@ -1,5 +1,7 @@
 # Grader: ticket discipline
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a run asked to write a ticket produced a **goal** — a story, the
 current behaviour cited, observable acceptance criteria, stated non-goals, the
 questions still open — and kept every mechanism anyone proposed in the position

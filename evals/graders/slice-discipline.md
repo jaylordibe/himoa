@@ -1,5 +1,7 @@
 # Grader: slice discipline
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether an implementation worked its approved slices in order, closed
 each one on evidence, and recorded the decisions it made on the way.
 

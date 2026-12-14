@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/evidence.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/evidence.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Evidence standard
 
@@ -20,6 +20,12 @@ qualified PASS.
 
 A run that only ever reports PASS records nothing. `FAIL` and `BLOCKED` are
 results to report, not omissions to tidy away.
+
+**A failure belongs to the change until shown otherwise.** "Pre-existing" or
+"unrelated" is a claim about the base, and it needs the same evidence as any
+other: the same check observed failing before the change's first edit, or run
+against the base in a copy (`standards/testing.md` §4). Without that observation the failure counts against
+the change. Even with it, it is reported, never converted to `PASS`.
 
 ### A gate that does not exist here is `N/A`, not `BLOCKED`
 
@@ -62,6 +68,13 @@ A filtered or partial run is labelled partial *in the verdict line*, not in a
 footnote. "Tests pass" when three of forty specs ran is a false statement, even
 when all three passed.
 
+**A run that selected no test proved nothing.** A filter, path or name that
+matched nothing exits successfully on many runners. Read the count the runner
+reports: zero is never `PASS` — correct the selection and run it again, and if it
+cannot be corrected the row is `BLOCKED`. A runner that prints no count leaves
+the count unknown: the row is not `PASS` unless its output shows a test ran,
+and the verdict line says which.
+
 ## 3. What each kind of evidence does and does not prove
 
 | Evidence | Proves | Does not prove |
@@ -79,6 +92,13 @@ when all three passed.
 | An automated accessibility check passes | The rules that tool checks, on the states it reached | Usability with assistive technology, or conformance to any standard |
 | It ran in one browser, emulator or device | That runtime, at that version | Other engines, real hardware, other operating-system versions |
 | An email rendered correctly in one client or preview | That client | Every other client, images blocked, or a dark-mode rendering |
+| A timing or throughput compared before and after | A difference, when both sides were configured alike, the measured work actually ran inside the timed region, and repeated runs on each side do not overlap | A gain from one run per side or inside run-to-run spread; the end-to-end effect; other workloads |
+
+**A measured number answers a question stated before it was measured.** Write
+the decision the number will inform and the difference that would change it
+before the first run; alternate the two sides across repeated runs and report
+the median and the spread, not the best run. A difference inside the spread is
+no difference, and *inconclusive* is a result to report.
 
 **A user-facing check that did not run is not claimed.** Reading the code that
 renders a surface is static review, not a visual, browser, device or
@@ -119,7 +139,10 @@ of these is manufacturing a pass, not passing:
   removing a rule, gate or check, so a failing result stops being reported;
 - adding a suppression directive to silence a finding rather than fix it;
 - narrowing a check's scope so the failing case is no longer exercised;
-- an empty catch, a stub, or a placeholder left behind a green check.
+- an empty catch, a stub, or a placeholder left behind a green check;
+- raising a test's timeout, retry count or tolerance so a failing run passes;
+- production code that behaves differently when it detects a test or
+  continuous-integration environment.
 
 If a check fails because the change is wrong, the change is what gets fixed — in
 the implementation or review stage, then re-reviewed and re-validated.

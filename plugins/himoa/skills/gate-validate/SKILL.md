@@ -40,7 +40,8 @@ the current diff · the dependency manifest and its scripts · the test runner
 configuration · the CI workflow · any service or container definitions the
 tests depend on.
 
-State: the exact worktree or commit · the changed files and contracts · the
+State: the exact worktree or commit · the changed files, untracked new ones
+included, and contracts · the
 risk tier · **the required checks for that tier** · any prerequisite that is
 unavailable.
 
@@ -164,7 +165,15 @@ whether the evidence covers the threat model and the contract.
 ## 8. Runtime and operational gates
 
 Where a runnable, isolated surface exists, exercise the real success **and**
-failure paths.
+failure paths. Before starting anything, check whether an instance is already
+running; use it only when it serves the tree under validation and meets §3's
+preflight, and otherwise start an isolated one. Ready means the path to be
+exercised answers, not that a process exists; keep the evidence somewhere that
+outlives teardown; stop only what this run started. Read the runtime's error
+output for each exercised state — a service's log, a worker's error stream, a
+browser's console and failed requests — where the session has a way to, and say
+so where it has none; an error the change introduced is reported in that row,
+and where it breaks the exercised behaviour it is a defect the run showed.
 
 Verify: timeout behaviour · retry, idempotency and duplicate handling ·
 correlation identifiers crossing process boundaries · terminal-failure handling
@@ -184,8 +193,8 @@ A further render is owed only for a concrete failure or a material question
 still open, and rendering stops when those are answered
 (`${CLAUDE_PLUGIN_ROOT}/standards/execution-efficiency.md` §8.1). Between
 renders only the setup changes — size, state, data or target —
-never the source. A defect it shows is `FAIL` and goes back to implementation;
-this gate fixes nothing.
+never the source, and each render reads its error output as above. A defect
+it shows is `FAIL` and goes back to implementation; this gate fixes nothing.
 Where nothing rendered it, the report's user-facing row says so — `N/A` with its
 evidence when the repository has no such check — and the unrendered surface is
 residual risk, never `PASS`. It is required, and its absence `BLOCKED`, only

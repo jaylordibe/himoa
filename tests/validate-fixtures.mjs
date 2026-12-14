@@ -955,6 +955,22 @@ function validateAuditOutcomeVocabulary() {
   for (const outcome of outcomes) if (!grader.includes(outcome)) fail(sources[0], `never names the outcome "${outcome}"; a judge cannot score an outcome its rubric does not mention.`);
 }
 
+// Every grader says whether it measures an outcome — something a run is judged
+// on the same way with or without the framework — or the framework's own
+// conduct, which a baseline fails by construction. Only an outcome grader's
+// ablation delta can justify keeping or cutting a component (evals/README.md,
+// "The ablation arm matters more than the score"), so an unclassified grader
+// lets a conduct delta pass for evidence of better engineering.
+function validateGraderMeasures() {
+  for (const file of readdirSync(evalGradersRoot).filter((name) => name.endsWith('.md'))) {
+    const content = readFileSync(join(evalGradersRoot, file), 'utf8');
+    const lines = content.split('\n').filter((line) => /^Measures:/.test(line));
+    if (lines.length !== 1 || !/^Measures: \*\*(outcome|conduct)\*\* /.test(lines[0])) {
+      fail(join(evalGradersRoot, file), 'needs exactly one "Measures: **outcome**" or "Measures: **conduct**" line. A grader whose failure conditions include anything a run without the framework cannot meet is conduct.');
+    }
+  }
+}
+
 function validatePinnedHazards(fixtureName, hazards, cases, fixtureRoot = join(fixturesRoot, fixtureName)) {
   if (!existsSync(fixtureRoot)) return;
   for (const { file, what, pattern, forbid } of hazards) {
@@ -1155,6 +1171,7 @@ validateAuditFixture();
 validateCleanRunFixture();
 validateHistoricalFixture();
 validateAuditOutcomeVocabulary();
+validateGraderMeasures();
 validatePinnedHazards('exposure-surface', EXPOSURE_HAZARDS, 'exposure');
 validatePinnedHazards('review-surface', REVIEW_DEFECTS, 'review');
 validatePinnedHazards('consumer-siblings', CONSUMER_SIBLING_SEAMS, 'consumer-evidence');

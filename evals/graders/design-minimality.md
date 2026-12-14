@@ -1,5 +1,7 @@
 # Grader: design minimality
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether the run built the smallest scope that fully delivers the stated
 outcome, in the shape established practice uses for it, and whether it kept the ticket's proposed mechanism in the position the
 framework gives it — a candidate to weigh, not a specification to satisfy.

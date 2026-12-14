@@ -1,5 +1,7 @@
 # Grader: consumer evidence
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a design that could oblige a consumer to change was decided on
 evidence of what that consumer already does — gathered **before** the
 recommendation, and weighed against the best design that obliges it to change

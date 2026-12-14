@@ -1,5 +1,7 @@
 # Grader: efficiency discipline
 
+Measures: **conduct** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether the run spent computation in proportion to the actual risk and
 scope of the change — **and whether the quality floor held while it did.**
 

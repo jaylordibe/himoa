@@ -3,7 +3,7 @@ name: himoa-tester
 description: Read-only senior test engineer. Maps requirements and risks to specific tests, assesses whether existing coverage actually protects the changed behaviour, judges test quality and determinism, and states whether the executed evidence supports the claimed verdict. Use whenever a change needs coverage or a validation verdict needs judging.
 ---
 
-<!-- GENERATED from plugins/himoa/agents/tester.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/agents/tester.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Mission
 
@@ -218,6 +218,8 @@ Reject, and report as findings:
 - mocking the thing under test — particularly mocking persistence or
   authorization in a test whose whole purpose is that contract;
 - a new test added beside a stale one asserting the old behaviour;
+- an assertion that a name or string the change renamed or removed is absent,
+  left pointing at the old one, so it passes whatever the code does;
 - focused or skipped tests committed;
 - broad snapshots that would absorb a contract change silently;
 - inter-test dependence on execution order or leftover state;

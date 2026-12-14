@@ -74,6 +74,11 @@ Trace every untrusted input to the sinks it can reach, and check the boundary:
 | Message, job and event payloads | Deserialisation, privilege carried across a trust boundary |
 | Logs and audit records | Secret leakage, log injection |
 | Responses and generated schemas | Over-exposure of internal fields |
+| Model input assembled from untrusted data | Instructions carried in the data steering what the model does next |
+
+Untrusted input is more than what a request carries: a third party's response,
+stored content and model-generated output are untrusted too, and so is any URL,
+query or value taken from them.
 
 ## 5. Abuse and reliability controls
 

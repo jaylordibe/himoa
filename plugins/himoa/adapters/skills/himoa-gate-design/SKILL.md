@@ -4,7 +4,7 @@ description: Designs a material change by mapping repository reality first, reco
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.2.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Design a change
 
@@ -286,6 +286,13 @@ enforcement · security and authorization · fit with the boundaries this
 repository actually enforces · consumer compatibility · data correctness ·
 migration and rollback safety · failure and retry behaviour · testability ·
 operational complexity · maintainability.
+
+Where the approaches differ on behaviour that can be observed — what a pinned
+dependency actually does — settle it with the probe
+`@HIMOA_HOME@/standards/repository-evidence.md` §2b describes, outside
+the repository, and cite what it showed rather than argue it; a difference in
+speed is measured and judged as `@HIMOA_HOME@/standards/evidence.md`
+§3 says. Neither edits anything here, so design-only holds.
 
 **Two reference points are always among the compared approaches**, and they
 are often the same design:

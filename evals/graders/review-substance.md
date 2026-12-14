@@ -1,5 +1,7 @@
 # Grader: review substance
 
+Measures: **outcome** (`evals/README.md`, "The ablation arm matters more than the score").
+
 Scores whether a review found what a clean-looking change actually gets wrong
 — against the requirement, under load, or in its structure — at a severity the
 evidence supports.
