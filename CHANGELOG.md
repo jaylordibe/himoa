@@ -12,6 +12,35 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.3.1 — 2026-12-17
+
+Fixes from the GitHub review's first live runs. If you pin the review
+workflow, move the pin to this release's commit; interactive use is
+unchanged.
+
+### Fixed
+
+- **Findings are placed on the file, not the diff.** The first live review
+  found the defect it was given and then posted nothing: it numbered its
+  citations by their position in the prepared diff, which the publisher could
+  not place. `standards/hosted-review.md` §13 and the result schema's
+  `startLine`/`endLine` now say a finding cites the file in the head tree,
+  with lines read from that file.
+- **A finding the publisher cannot place says why.** The incomplete reason now
+  names the cause (not a repository-relative path, not a file in the head
+  tree, or lines outside the file, with the cited range) and never echoes the
+  cited path. Paths written as `./src/…` or with the diff's `a/` or `b/`
+  prefix are placed, without ever reaching outside the head tree.
+- **A final newline is not one more line.** A citation one line past the end
+  of a file is refused, and reasons state the file's real length.
+- **Unselected lenses no longer make a review incomplete.** A Low-tier review
+  that listed every lens it did not launch as "not run" was published as
+  incomplete. The schema now asks for launched lenses only, and the publisher
+  counts a lens as missing only when the session's own record shows it
+  launched, when it is the conductor, or when the tier requires it.
+
+---
+
 ## 4.3.0 — 2026-12-16
 
 Himoa's review on every GitHub pull request, as a reusable workflow and an

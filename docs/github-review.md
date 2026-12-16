@@ -5,8 +5,10 @@ review whose confirmed findings are posted as one advisory review. The model
 runs in an isolated container with no GitHub credentials. A separate job with no
 model holds the only write token.
 
-> **Release candidate.** The 4.3.0 integration is tested offline and has not yet
-> been validated on live GitHub runs. Try it on a non-critical repository first,
+> **Release candidate.** The 4.3.1 integration has run live on one private
+> repository, on a Low-tier pull request, posting as `github-actions[bot]`.
+> Medium and higher tiers, fork pull requests, posting as an App, and the
+> superseded and stale paths have not yet run live. Try it on a non-critical repository first,
 > using [the rollout checklist](#rollout-checklist). Why it is built this way, and
 > what it does not protect against:
 > [architecture and decisions](github-integration-architecture.md).
@@ -71,7 +73,7 @@ jobs:
       contents: read
       pull-requests: write
     # Pin to a full commit SHA of a release you have reviewed, and record the tag.
-    uses: jaylordibe/himoa/.github/workflows/review.yml@<commit-sha> # v4.3.0
+    uses: jaylordibe/himoa/.github/workflows/review.yml@<commit-sha> # v4.3.1
     with:
       pr-number: ${{ inputs.pr-number }}
     secrets:
@@ -152,7 +154,7 @@ jobs:
       handoff: ${{ steps.himoa.outputs.handoff }}
     steps:
       - id: himoa
-        uses: jaylordibe/himoa@<commit-sha> # v4.3.0
+        uses: jaylordibe/himoa@<commit-sha> # v4.3.1
         with:
           stage: review
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -163,7 +165,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions: { contents: read, pull-requests: write }
     steps:
-      - uses: jaylordibe/himoa@<commit-sha> # v4.3.0
+      - uses: jaylordibe/himoa@<commit-sha> # v4.3.1
         with:
           stage: publish
           handoff: ${{ needs.review.outputs.handoff }}
