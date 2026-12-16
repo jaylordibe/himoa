@@ -9,7 +9,10 @@
 > reads), with `CLAUDE.md` importing it — so where this doc says a fact "lives
 > in `CLAUDE.md`", read it as "the repository-truth file", whatever a given host
 > calls it; and the removed `.claude/engineering-framework.json` policy file is
-> long gone. The reasoning is otherwise unchanged.
+> long gone. The reasoning is otherwise unchanged. The GitHub review
+> integration (`action.yml`, `.github/workflows/review.yml`,
+> `integrations/github/`) sits outside the plugin and runs in consumers' CI; its
+> design is `docs/github-integration-architecture.md`.
 
 ## The one principle
 
@@ -142,6 +145,10 @@ release is "the next change is designed or reviewed differently", not "productio
 moved" — and that is a categorically smaller risk than the one people are
 imagining when they reach for a version pin.
 
+The GitHub review integration is the exception, and is not auto-updated: it
+runs in CI and writes to pull requests, so a consumer pins a release commit and
+moves the pin deliberately ([versioning](versioning.md)).
+
 Auto-update is therefore on by default, so developers spend their attention on
 shipping product value rather than tracking framework releases. Teams that need
 controlled adoption opt out; see *What holds the line* below.
@@ -250,8 +257,12 @@ plugins/himoa/
 │                    himoa-install-settings, the project declaration merge;
 │                    and the adapter installers. Run by path, never on PATH:
 │                    a top-level bin/ makes claude.ai refuse the plugin
-└── reference/       CLAUDE.md template, and the marketplace declaration the
-                     installer merges into a consuming repository
+├── reference/       AGENTS.md and CLAUDE.md templates, the marketplace
+│                    declaration the installer merges into a consuming
+│                    repository, and the JSON schemas of a review's result
+│                    and of the manifest an automated runner hands a review
+└── adapters/        GENERATED projection for Codex, Cursor, Copilot and
+                     Gemini — never hand-edited (cross-agent-architecture.md)
 ```
 
 `standards/` and `templates/` are not Claude Code component directories. They
