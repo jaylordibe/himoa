@@ -100,7 +100,7 @@ is only invocable by the human (`disable-model-invocation`), not auto-run.
 ## Gemini CLI
 
 ```bash
-himoa-gemini-install                # ~/.gemini/agents (read-only reviewers), ~/.gemini/commands/himoa/*.toml (/himoa:*), ~/.gemini/himoa (standards)
+himoa-gemini-install                # ~/.gemini/agents (read-only reviewers), ~/.gemini/commands/himoa/*.toml (/himoa:*), ~/.gemini/himoa (standards, templates, reference)
 cd /tmp/himoa-smoke && himoa-gemini-install --repo   # writes AGENTS.md + .gemini/settings.json so context.fileName includes AGENTS.md
 himoa-gemini-doctor
 gemini                              # then run /himoa:gate-design, or ask the same question as above

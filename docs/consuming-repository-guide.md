@@ -370,6 +370,9 @@ methodology forbids it from simulating one.
 /himoa:gate-review --pr 45 --publish                                  request 45 in this repository
 ```
 
+To run this review automatically on every GitHub pull request instead, use the
+reusable workflow: [GitHub review](github-review.md).
+
 The same review, the same lenses and tiers, on someone else's change. The rules
 are [`standards/hosted-review.md`](../plugins/himoa/standards/hosted-review.md);
 in short:

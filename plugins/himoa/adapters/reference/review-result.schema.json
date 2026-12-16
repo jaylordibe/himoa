@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "himoa:review-result:1",
+  "title": "Himoa prepared review result",
+  "description": "What gate-review returns for a --prepared target (standards/hosted-review.md section 13). The runtime constrains the session's output to this shape; the runner's publisher validates it again and treats every field as untrusted input.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "head",
+    "tier",
+    "tierEvidence",
+    "complete",
+    "incompleteReasons",
+    "humanReviewRequired",
+    "lenses",
+    "findings",
+    "rejectedCount",
+    "unresolvedCount",
+    "previousFindings"
+  ],
+  "properties": {
+    "schema": { "const": "himoa-review-result/1" },
+    "head": {
+      "description": "The head commit the manifest named, echoed back.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "tier": { "enum": ["Low", "Medium", "High", "Critical"] },
+    "tierEvidence": { "type": "string", "maxLength": 2000 },
+    "complete": {
+      "description": "False whenever any lens, refutation or declaration the tier required did not finish. Never true with work missing.",
+      "type": "boolean"
+    },
+    "incompleteReasons": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "maxLength": 500 }
+    },
+    "humanReviewRequired": {
+      "description": "True for every Critical-tier change. Nothing in this result satisfies that review.",
+      "type": "boolean"
+    },
+    "lenses": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lens", "ran", "coverage"],
+        "properties": {
+          "lens": { "enum": ["conductor", "reviewer", "security", "tester", "contract", "data", "performance", "architect"] },
+          "ran": { "type": "boolean" },
+          "coverage": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "findings": {
+      "description": "Confirmed findings only, after verification and, where the tier requires it, refutation.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lens",
+          "severity",
+          "confidence",
+          "security",
+          "path",
+          "startLine",
+          "endLine",
+          "title",
+          "trigger",
+          "impact",
+          "fix",
+          "regressionTest",
+          "refutation"
+        ],
+        "properties": {
+          "lens": { "enum": ["conductor", "reviewer", "security", "tester", "contract", "data", "performance", "architect"] },
+          "severity": { "enum": ["Critical", "High", "Medium", "Low", "Note"] },
+          "confidence": { "enum": ["High", "Medium", "Low"] },
+          "security": {
+            "description": "True for any finding with a security impact, whichever lens raised it.",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "Repository-relative path in the head tree.",
+            "type": "string",
+            "maxLength": 1024
+          },
+          "startLine": { "type": "integer", "minimum": 1 },
+          "endLine": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "maxLength": 200 },
+          "trigger": { "type": "string", "maxLength": 2000 },
+          "impact": { "type": "string", "maxLength": 2000 },
+          "fix": { "type": "string", "maxLength": 2000 },
+          "regressionTest": { "type": "string", "maxLength": 1000 },
+          "refutation": { "enum": ["survived", "not-required"] }
+        }
+      }
+    },
+    "rejectedCount": { "type": "integer", "minimum": 0 },
+    "unresolvedCount": { "type": "integer", "minimum": 0 },
+    "previousFindings": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fingerprint", "status", "evidence"],
+        "properties": {
+          "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "status": { "enum": ["remaining", "resolved", "unknown"] },
+          "evidence": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+name: Himoa review
+
+# The reusable workflow consumers call — the recommended way to run Himoa on
+# pull requests. It is Himoa's own action, run twice in two jobs:
+#
+#   review  — read-only token, inference credential, model in a container
+#   publish — write token, no inference credential, deterministic code only
+#
+# Both jobs run Himoa from the exact commit of this workflow file
+# (job.workflow_sha), never from a branch, a tag lookup or main, so the
+# methodology, the runtime pins and the publisher are always one release.
+# docs/github-review.md is the consumer guide; docs/github-integration-
+# architecture.md records why it is shaped this way.
+
+on:
+  workflow_call:
+    inputs:
+      pr-number:
+        description: "Manual runs only (workflow_dispatch from the default branch): the pull request number."
+        type: string
+        default: ""
+      model:
+        description: "Claude model name or alias. Empty uses Claude Code's default."
+        type: string
+        default: ""
+      max-turns:
+        type: string
+        default: "200"
+      max-budget-usd:
+        type: string
+        default: "10"
+      review-timeout-minutes:
+        type: string
+        default: "40"
+      review-drafts:
+        type: boolean
+        default: false
+      max-changed-files:
+        type: string
+        default: "300"
+      max-diff-kib:
+        type: string
+        default: "1024"
+      app-client-id:
+        description: "Client ID of a GitHub App to post as. Empty posts as github-actions[bot]."
+        type: string
+        default: ""
+      dry-run:
+        type: boolean
+        default: false
+    secrets:
+      anthropic_api_key:
+        description: "Anthropic API key. Not required at call time, because GitHub withholds secrets from fork and Dependabot runs; those runs are reported as skipped."
+        required: false
+      app_private_key:
+        description: "Private key of the GitHub App named by app-client-id."
+        required: false
+    outputs:
+      status:
+        description: "completed, incomplete, skipped, superseded or failed."
+        value: ${{ jobs.review.outputs.status }}
+      tier:
+        value: ${{ jobs.review.outputs.tier }}
+      confirmed-findings:
+        value: ${{ jobs.review.outputs.confirmed-findings }}
+      blocking-findings:
+        value: ${{ jobs.review.outputs.blocking-findings }}
+      human-review-required:
+        value: ${{ jobs.review.outputs.human-review-required }}
+      outcome:
+        description: "What the publish job did."
+        value: ${{ jobs.publish.outputs.outcome }}
+
+# Nothing is granted at the workflow level; each job asks for exactly what it
+# uses, and a called workflow can only narrow what its caller granted.
+permissions: {}
+
+# One review per pull request at a time; a newer push cancels the older run.
+# The group name is this workflow's own — sharing a name with the caller's
+# group would make the run cancel itself.
+concurrency:
+  group: himoa-review-${{ github.repository }}-${{ github.event.pull_request.number || inputs.pr-number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      status: ${{ steps.himoa.outputs.status }}
+      handoff: ${{ steps.himoa.outputs.handoff }}
+      tier: ${{ steps.himoa.outputs.tier }}
+      confirmed-findings: ${{ steps.himoa.outputs.confirmed-findings }}
+      blocking-findings: ${{ steps.himoa.outputs.blocking-findings }}
+      human-review-required: ${{ steps.himoa.outputs.human-review-required }}
+    steps:
+      - name: Refuse to run without this workflow's own commit
+        # Without these contexts, checkout would fall back to the caller's
+        # repository at the event's ref, and the step below would run whatever
+        # action.yml that tree holds. Fail instead.
+        shell: bash
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          if [ -z "$WORKFLOW_REPOSITORY" ] || ! printf '%s' "$WORKFLOW_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::job.workflow_repository / job.workflow_sha are unavailable; Himoa cannot identify its own release (GitHub Enterprise Server is not supported)"
+            exit 1
+          fi
+
+      - name: Check out Himoa at this workflow's own commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .himoa-runtime
+          persist-credentials: false
+
+      - name: Himoa review stage
+        id: himoa
+        uses: ./.himoa-runtime
+        with:
+          stage: review
+          anthropic-api-key: ${{ secrets.anthropic_api_key }}
+          github-token: ${{ github.token }}
+          pr-number: ${{ inputs.pr-number }}
+          model: ${{ inputs.model }}
+          max-turns: ${{ inputs.max-turns }}
+          max-budget-usd: ${{ inputs.max-budget-usd }}
+          review-timeout-minutes: ${{ inputs.review-timeout-minutes }}
+          review-drafts: ${{ inputs.review-drafts }}
+          max-changed-files: ${{ inputs.max-changed-files }}
+          max-diff-kib: ${{ inputs.max-diff-kib }}
+          himoa-ref: ${{ job.workflow_repository }}@${{ job.workflow_sha }}
+
+  publish:
+    name: Publish
+    needs: review
+    # Only a review that produced a publication is published; a cancelled run
+    # publishes nothing.
+    if: ${{ !cancelled() && needs.review.outputs.handoff != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      outcome: ${{ steps.himoa.outputs.outcome }}
+    steps:
+      - name: Refuse to run without this workflow's own commit
+        # Without these contexts, checkout would fall back to the caller's
+        # repository at the event's ref, and the step below would run whatever
+        # action.yml that tree holds. Fail instead.
+        shell: bash
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          if [ -z "$WORKFLOW_REPOSITORY" ] || ! printf '%s' "$WORKFLOW_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::job.workflow_repository / job.workflow_sha are unavailable; Himoa cannot identify its own release (GitHub Enterprise Server is not supported)"
+            exit 1
+          fi
+
+      - name: Check out Himoa at this workflow's own commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .himoa-runtime
+          persist-credentials: false
+
+      - name: Himoa publish stage
+        id: himoa
+        uses: ./.himoa-runtime
+        with:
+          stage: publish
+          handoff: ${{ needs.review.outputs.handoff }}
+          github-token: ${{ github.token }}
+          app-client-id: ${{ inputs.app-client-id }}
+          app-private-key: ${{ secrets.app_private_key }}
+          dry-run: ${{ inputs.dry-run }}
+          himoa-ref: ${{ job.workflow_repository }}@${{ job.workflow_sha }}

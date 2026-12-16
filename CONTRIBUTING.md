@@ -47,6 +47,13 @@ defects. If a change genuinely needs an operation stopped, put it in the
 charter, give a gate the check, or name the rule a repository owner would add
 to their own settings.
 
+**Changes to the GitHub review integration** (`action.yml`,
+`.github/workflows/review.yml`, `integrations/github/`) are Critical: the code
+runs a model on hostile pull requests and writes to other people's. Every
+safeguard there carries a negative test that fails when the safeguard is
+removed, and a change needs a human security review before release. Its rules
+are in [`docs/github-integration-architecture.md`](docs/github-integration-architecture.md).
+
 **A new fixture** is a stack the framework claims it can discover without
 assuming. It needs a row in `fixtures/README.md`, at least one eval case naming
 it, and a stack signature in `tests/validate-fixtures.mjs` declaring both what it

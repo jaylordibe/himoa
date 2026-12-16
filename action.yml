@@ -1,0 +1,230 @@
+name: Himoa Review
+description: Independent, risk-tiered pull request review with Himoa's gate-review methodology — isolated AI review, deterministic publishing.
+author: Jay Lord Ibe
+branding:
+  icon: check-circle
+  color: gray-dark
+
+# One implementation behind both public interfaces. The reusable workflow
+# (.github/workflows/review.yml) calls this action twice, in two jobs; a team
+# wiring Himoa into its own pipeline does the same. There is deliberately no
+# single-step mode: the review stage holds the inference credential and runs a
+# model on untrusted code, the publish stage holds the write token, and only a
+# job boundary keeps those apart. docs/github-review.md has the two-job example.
+
+inputs:
+  stage:
+    description: "`review` (needs the inference credential, read-only token) or `publish` (needs the write token, no inference credential). Run them in separate jobs."
+    required: true
+  anthropic-api-key:
+    description: "review stage: Anthropic API key. Empty is not an error for a fork or Dependabot run — the review is reported as skipped."
+    required: false
+    default: ""
+  github-token:
+    description: "review stage: a token with contents:read and pull-requests:read. publish stage: a token with pull-requests:write, unless a GitHub App is configured."
+    required: false
+    default: ${{ github.token }}
+  pr-number:
+    description: "review stage, manual runs only (workflow_dispatch from the default branch): the pull request number."
+    required: false
+    default: ""
+  model:
+    description: "review stage: Claude model name or alias. Empty uses Claude Code's default."
+    required: false
+    default: ""
+  max-turns:
+    description: "review stage: turn limit for the review session. Reaching it makes the review incomplete, never clean."
+    required: false
+    default: "200"
+  max-budget-usd:
+    description: "review stage: spend limit for the session, a client-side estimate that can be exceeded slightly. Reaching it makes the review incomplete."
+    required: false
+    default: "10"
+  review-timeout-minutes:
+    description: "review stage: wall-clock limit for the session. Reaching it makes the review incomplete."
+    required: false
+    default: "40"
+  review-drafts:
+    description: "review stage: review draft pull requests too."
+    required: false
+    default: "false"
+  max-changed-files:
+    description: "review stage: above this many changed files the pull request is reported as not reviewed (incomplete)."
+    required: false
+    default: "300"
+  max-diff-kib:
+    description: "review stage: above this diff size the pull request is reported as not reviewed (incomplete)."
+    required: false
+    default: "1024"
+  handoff:
+    description: "publish stage: the review stage's `handoff` output, passed through a job output."
+    required: false
+    default: ""
+  app-client-id:
+    description: "publish stage: client ID of a GitHub App to post as. Empty posts as github-actions[bot] with github-token."
+    required: false
+    default: ""
+  app-private-key:
+    description: "publish stage: that GitHub App's private key."
+    required: false
+    default: ""
+  dry-run:
+    description: "publish stage: compute everything and write nothing to the pull request."
+    required: false
+    default: "false"
+  himoa-ref:
+    description: "Internal: set by Himoa's reusable workflow to the release it runs. Leave empty."
+    required: false
+    default: ""
+
+outputs:
+  status:
+    description: "review stage: ready-to-publish outcome — completed, incomplete, skipped, superseded or failed."
+    value: ${{ steps.review.outputs.status || steps.prepare.outputs.status }}
+  reason:
+    description: "review stage: why the review did not run, when it did not."
+    value: ${{ steps.prepare.outputs.reason }}
+  handoff:
+    description: "review stage: pass to the publish stage's `handoff` input."
+    value: ${{ steps.review.outputs.handoff || steps.prepare.outputs.handoff }}
+  tier:
+    description: "review stage: the risk tier the review established."
+    value: ${{ steps.review.outputs.tier || steps.prepare.outputs.tier }}
+  confirmed-findings:
+    description: "review stage: confirmed findings, including withheld security findings."
+    value: ${{ steps.review.outputs.confirmed-findings || steps.prepare.outputs.confirmed-findings }}
+  blocking-findings:
+    description: "review stage: confirmed Critical and High findings."
+    value: ${{ steps.review.outputs.blocking-findings || steps.prepare.outputs.blocking-findings }}
+  human-review-required:
+    description: "review stage: true for a Critical-tier change. This automated review never satisfies it."
+    value: ${{ steps.review.outputs.human-review-required || steps.prepare.outputs.human-review-required }}
+  outcome:
+    description: "publish stage: published, nothing-new, no-findings, dry-run, superseded, stale, rejected-artifact, unconfirmed or failed."
+    value: ${{ steps.publish.outputs.outcome }}
+  review-url:
+    description: "publish stage: the review's URL, when one was posted."
+    value: ${{ steps.publish.outputs.review-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check stage and runner
+      shell: bash
+      env:
+        STAGE: ${{ inputs.stage }}
+      run: |
+        case "$STAGE" in
+          review|publish) ;;
+          *) echo "::error::stage must be 'review' or 'publish'"; exit 1 ;;
+        esac
+        if [ "$RUNNER_OS" != "Linux" ] || [ "$RUNNER_ARCH" != "X64" ]; then
+          echo "::error::Himoa review runs on Linux x64 runners (the review container and the pinned Claude Code build are linux-x64)"
+          exit 1
+        fi
+
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+
+    - name: Install pinned dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}/integrations/github
+      # The lockfile pins every package by integrity hash; install scripts never run.
+      run: npm ci --ignore-scripts --no-audit --no-fund --omit=dev
+
+    - name: Identify this Himoa release
+      id: release
+      shell: bash
+      env:
+        GIVEN: ${{ inputs.himoa-ref }}
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: |
+        if [ -n "$GIVEN" ]; then ref="$GIVEN"; else ref="${ACTION_REPOSITORY}@${ACTION_REF}"; fi
+        printf 'ref=%s\n' "$ref" >> "$GITHUB_OUTPUT"
+
+    # ---- review stage ----------------------------------------------------
+
+    - name: Prepare the pull request (trusted, before any model runs)
+      id: prepare
+      if: inputs.stage == 'review'
+      shell: bash
+      env:
+        HIMOA_GITHUB_TOKEN: ${{ inputs.github-token }}
+        HIMOA_PR_NUMBER: ${{ inputs.pr-number }}
+        HIMOA_REVIEW_DRAFTS: ${{ inputs.review-drafts }}
+        HIMOA_MAX_CHANGED_FILES: ${{ inputs.max-changed-files }}
+        HIMOA_MAX_DIFF_KIB: ${{ inputs.max-diff-kib }}
+        HIMOA_HAS_PROVIDER_KEY: ${{ inputs.anthropic-api-key != '' }}
+        HIMOA_REF: ${{ steps.release.outputs.ref }}
+      run: node "$GITHUB_ACTION_PATH/integrations/github/bin/prepare.mjs"
+
+    - name: Review in an isolated container
+      id: review
+      if: inputs.stage == 'review' && steps.prepare.outputs.status == 'ready'
+      shell: bash
+      env:
+        # The inference credential and nothing else. No GitHub token is set here.
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        HIMOA_WORK_DIR: ${{ steps.prepare.outputs.work-dir }}
+        HIMOA_INPUT_DIR: ${{ steps.prepare.outputs.input-dir }}
+        # The target as preparation resolved it, from its step outputs: the
+        # manifest on disk must agree with these before the session reads it.
+        HIMOA_PR: ${{ steps.prepare.outputs.pr }}
+        HIMOA_HEAD: ${{ steps.prepare.outputs.head }}
+        HIMOA_BASE: ${{ steps.prepare.outputs.base }}
+        HIMOA_MERGE_BASE: ${{ steps.prepare.outputs.merge-base }}
+        HIMOA_MODEL: ${{ inputs.model }}
+        HIMOA_MAX_TURNS: ${{ inputs.max-turns }}
+        HIMOA_MAX_BUDGET_USD: ${{ inputs.max-budget-usd }}
+        HIMOA_REVIEW_TIMEOUT_MINUTES: ${{ inputs.review-timeout-minutes }}
+        HIMOA_REF: ${{ steps.release.outputs.ref }}
+      run: node "$GITHUB_ACTION_PATH/integrations/github/bin/review.mjs"
+
+    - name: Hand the publication to the publish stage
+      # From the review, or from preparation when it stopped a pull request as
+      # incomplete — either way the pull request is told, never left silent.
+      if: inputs.stage == 'review' && (steps.review.outputs.publication-path != '' || steps.prepare.outputs.publication-path != '')
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.review.outputs.artifact-name || steps.prepare.outputs.artifact-name }}
+        path: ${{ steps.review.outputs.publication-path || steps.prepare.outputs.publication-path }}
+        retention-days: 1
+        if-no-files-found: error
+        overwrite: false
+
+    # ---- publish stage ---------------------------------------------------
+
+    - name: Mint a GitHub App installation token
+      id: app
+      if: inputs.stage == 'publish' && inputs.app-client-id != ''
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        repositories: ${{ github.event.repository.name }}
+        permission-pull-requests: write
+        permission-contents: read
+
+    - name: Download the publication from this run
+      if: inputs.stage == 'publish'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        # No run-id and no token: only an artifact of this workflow run.
+        name: ${{ fromJSON(inputs.handoff).artifact }}
+        path: ${{ runner.temp }}/himoa-publication
+
+    - name: Publish
+      id: publish
+      if: inputs.stage == 'publish'
+      shell: bash
+      env:
+        HIMOA_TOKEN: ${{ steps.app.outputs.token || inputs.github-token }}
+        HIMOA_APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        HIMOA_HANDOFF: ${{ inputs.handoff }}
+        HIMOA_PUBLICATION_PATH: ${{ runner.temp }}/himoa-publication/publication.json
+        HIMOA_DRY_RUN: ${{ inputs.dry-run }}
+        HIMOA_REF: ${{ steps.release.outputs.ref }}
+      run: node "$GITHUB_ACTION_PATH/integrations/github/bin/publish.mjs"

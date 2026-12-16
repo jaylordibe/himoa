@@ -1,13 +1,15 @@
 # Privacy
 
 Himoa is a set of instructions, review agents and local shell scripts that run
-inside the coding agent you already use. **It runs no service, collects
-nothing, and has no server to send anything to.** There is no telemetry, no
-analytics, no account and no server operated by this project.
+inside the coding agent you already use, plus an optional GitHub review workflow
+that runs in your own CI. **It runs no service, collects nothing, and has no
+server to send anything to.** There is no telemetry, no analytics, no account
+and no server operated by this project.
 
 ## What Himoa sends
 
-No script it ships makes a network call. Its instructions direct your
+No plugin script makes a network call; the GitHub review workflow, if you add
+it, does so as described below. Its instructions direct your
 coding agent to read your repository and to use tools you already have; what
 that agent sends to its model provider is governed by the agent's own terms
 (for Claude Code, Anthropic's), not by Himoa.
@@ -33,13 +35,20 @@ already connected to it, and only in these cases:
   of `/himoa:gate-review`, your agent reads that request through the hosting
   tool you have already configured; with `--publish`, it posts the verified
   findings to that same request. Nothing is published otherwise.
+- **GitHub review (Action and reusable workflow).** Only in a repository whose
+  owner adds the workflow. It runs in that repository's own GitHub Actions, under
+  its tokens and its Anthropic key: the pull request's code and diff go to
+  Anthropic's API for the review, under the key owner's terms, and the review is
+  posted to that pull request. Himoa's code downloads the pinned Claude Code
+  binary from Anthropic and receives nothing itself.
 - **Copilot reviewer agents.** The files the Copilot installer writes link to
   the standards in this public repository on GitHub, so a Copilot agent that
   follows a link reads public text from there. Nothing of yours is sent.
 
 ## What Himoa writes, and where
 
-All of it stays on your machine or in your repository:
+All of it stays on your machine, in your repository, or — for the GitHub
+review workflow — in your own Actions runs and pull requests:
 
 - `/himoa:framework-install` merges three keys into your project's own
   `.claude/settings.json`: the marketplace, the enabled plugin, and one
@@ -56,9 +65,16 @@ All of it stays on your machine or in your repository:
   temporary file.
 - A hosted review clones the pull request's source into a new directory
   readable only by you, under the same scratch or temporary location.
+- The GitHub review integration writes on the Actions runner only: the
+  prepared pull request and the session's output in the runner's temporary
+  directory, removed by the review step or at the latest when the job ends, and one workflow artifact holding the
+  publication — counts and the published findings' text, never security
+  findings, transcripts or source — kept for one day. On the pull request it
+  posts one review per head, as the workflow's token or the owner's own App.
 
-Beyond the tracker comments and the `--publish` post above, Himoa commits,
-pushes and publishes nothing on its own.
+Beyond the tracker comments, the `--publish` post and the GitHub review a
+repository owner configured above, Himoa commits, pushes and publishes nothing
+on its own.
 
 ## Contact
 

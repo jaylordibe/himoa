@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "himoa:github-publication:1",
+  "title": "Himoa publication handoff",
+  "description": "What the review job hands the publish job. Built by trusted code from a validated review result; security findings are already reduced to a count, so nothing here is more sensitive than what a pull request comment may show. The publish job still treats it as untrusted: it is bound to the run by a digest passed as a job output, and every target field is re-checked against GitHub.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "binding", "result", "findings", "previous"],
+  "definitions": {
+    "sha": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" },
+    "text": { "type": "string", "maxLength": 2400 }
+  },
+  "properties": {
+    "schema": { "const": "himoa-publication/1" },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "pr", "head", "targetCommit", "mergeBase", "himoaRef", "runId", "runAttempt"],
+      "properties": {
+        "repository": { "type": "string", "maxLength": 140 },
+        "pr": { "type": "integer", "minimum": 1 },
+        "head": { "$ref": "#/definitions/sha" },
+        "targetCommit": { "$ref": "#/definitions/sha" },
+        "mergeBase": { "$ref": "#/definitions/sha" },
+        "himoaRef": { "type": "string", "maxLength": 200 },
+        "runId": { "type": "string", "pattern": "^\\d{1,20}$" },
+        "runAttempt": { "type": "string", "pattern": "^\\d{1,6}$" }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "incompleteReasons", "tier", "humanReviewRequired", "lenses", "counts", "targetCommitsSinceMergeBase"],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "incompleteReasons": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 300 } },
+        "tier": { "enum": ["Low", "Medium", "High", "Critical", null] },
+        "humanReviewRequired": { "type": "boolean" },
+        "lenses": { "type": "array", "maxItems": 12, "items": { "type": "string", "pattern": "^[a-z]{1,20}$" } },
+        "targetCommitsSinceMergeBase": { "type": ["integer", "null"], "minimum": 0 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["confirmed", "publishable", "security", "notes", "rejected", "unresolved", "withheldCredentialShaped", "invalid", "blocking"],
+          "properties": {
+            "confirmed": { "type": "integer", "minimum": 0 },
+            "publishable": { "type": "integer", "minimum": 0 },
+            "security": { "type": "integer", "minimum": 0 },
+            "notes": { "type": "integer", "minimum": 0 },
+            "rejected": { "type": "integer", "minimum": 0 },
+            "unresolved": { "type": "integer", "minimum": 0 },
+            "withheldCredentialShaped": { "type": "integer", "minimum": 0 },
+            "invalid": { "type": "integer", "minimum": 0 },
+            "blocking": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fp", "severity", "confidence", "lens", "path", "startLine", "endLine", "title", "trigger", "impact", "fix", "regressionTest"],
+        "properties": {
+          "fp": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "severity": { "enum": ["Critical", "High", "Medium", "Low"] },
+          "confidence": { "enum": ["High", "Medium", "Low"] },
+          "lens": { "type": "string", "pattern": "^[a-z]{1,20}$" },
+          "path": { "type": "string", "maxLength": 1024 },
+          "startLine": { "type": "integer", "minimum": 1 },
+          "endLine": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "maxLength": 240 },
+          "trigger": { "$ref": "#/definitions/text" },
+          "impact": { "$ref": "#/definitions/text" },
+          "fix": { "$ref": "#/definitions/text" },
+          "regressionTest": { "$ref": "#/definitions/text" }
+        }
+      }
+    },
+    "previous": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fp", "status"],
+        "properties": {
+          "fp": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "status": { "enum": ["remaining", "resolved", "unknown"] },
+          "evidence": { "type": "string", "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

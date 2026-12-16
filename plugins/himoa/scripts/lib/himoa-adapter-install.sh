@@ -249,6 +249,7 @@ himoa_adapter_main() {
     for d in "$source_root"/skills/himoa-*; do [ -e "$d" ] && install_tree "$d" "$skills_dst/$(basename "$d")"; done
     install_tree "$source_root/standards" "$himoa_home/standards" "$himoa_home"
     install_tree "$source_root/templates" "$himoa_home/templates" "$himoa_home"
+    install_tree "$source_root/reference" "$himoa_home/reference" "$himoa_home"
     install_file "$source_root/VERSION" "$himoa_home/VERSION" "$himoa_home"
   }
 
@@ -284,7 +285,7 @@ himoa_adapter_main() {
   say "Destinations (Himoa-owned only):"
   say "  skills     $skills_dst/himoa-*        (shared)"
   say "  reviewers  $agents_dst/himoa-*"
-  say "  reference  $himoa_home               (standards, templates, VERSION; shared)"
+  say "  reference  $himoa_home               (standards, templates, reference schemas, VERSION; shared)"
   say ""
 
   # Every destination is checked before any is written, so a refusal leaves the

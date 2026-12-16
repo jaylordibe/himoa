@@ -84,13 +84,16 @@ Both deferred decisions were resolved with evidence, not invented:
 
 1. **Single-source mechanism — generation with a drift test.**
    `tests/validate-adapter-projection.mjs` transforms the canonical skills,
-   reviewer agents, standards, templates and the SessionStart charter into
+   reviewer agents, standards, templates, the reference schemas the standards
+   name, and the SessionStart charter into
    `plugins/himoa/adapters/` (committed, marked GENERATED). It rewrites
    `${CLAUDE_PLUGIN_ROOT}` references to the install home, agent `.md` to a Codex
    `.toml` and a Cursor `.md` (both read-only), human-only skills to
    `disable-model-invocation` + `allow_implicit_invocation: false`, and
    "CLAUDE.md" to "AGENTS.md". Run with no argument it fails when the committed
-   projection has drifted, so there is never a second editable copy. Symlinks
+   projection has drifted, or when a projected file names an `@HIMOA_HOME@`
+   path that no installer puts there, so there is never a second editable copy
+   and never a dangling reference. Symlinks
    were rejected (not portable to Windows).
 2. **The `$HOME` boundary — separate, explicit installers.**
    `scripts/himoa-codex-install` / `himoa-cursor-install` write into `~/.agents/skills/`,

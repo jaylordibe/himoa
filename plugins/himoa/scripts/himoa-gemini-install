@@ -13,7 +13,7 @@
 # tested against a fake HOME):
 #   ~/.gemini/agents/himoa-*.md           read-only reviewer subagents
 #   ~/.gemini/commands/himoa/*.toml        workflow slash commands (/himoa:<name>)
-#   ~/.gemini/himoa/{standards,templates}  referenced by the commands/agents
+#   ~/.gemini/himoa/{standards,templates,reference}  referenced by the commands/agents
 # Repository:
 #   ./AGENTS.md                            methodology bootstrap + truth scaffold
 #   ./.gemini/settings.json                context.fileName includes AGENTS.md
@@ -72,6 +72,7 @@ install_all() {
   for f in "$source_root"/gemini/commands/himoa/*.toml; do [ -e "$f" ] && install_file "$f" "$commands_dst/$(basename "$f")" "$commands_dst"; done
   install_tree "$source_root/standards" "$himoa_home/standards" "$himoa_home"
   install_tree "$source_root/templates" "$himoa_home/templates" "$himoa_home"
+  install_tree "$source_root/reference" "$himoa_home/reference" "$himoa_home"
   install_file "$source_root/VERSION" "$himoa_home/VERSION" "$himoa_home"
 }
 

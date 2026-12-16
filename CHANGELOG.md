@@ -12,6 +12,53 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 4.3.0 — 2026-12-16
+
+Himoa's review on every GitHub pull request, as a reusable workflow and an
+Action — release candidate. Interactive use is unchanged; nothing to do unless
+you adopt the workflow.
+
+### New
+
+- **GitHub review workflow and Action.** `jaylordibe/himoa/.github/workflows/review.yml`
+  runs `gate-review` on each pull request and posts one advisory `COMMENT`
+  review with the confirmed findings. The model runs in a locked-down container
+  with no GitHub credentials, no inference key and no route out except a
+  gateway to the provider's API; a separate job with no model holds the only
+  write token, re-checks the pull request and publishes. Security findings are
+  posted as a count only. A review cut short, missing a lens the tier requires
+  or a refutation a finding owes — checked against the session's own record,
+  not its report — or of a pull request too large to review is published as
+  incomplete, never clean, and a configuration error fails the job.
+  Posts as `github-actions[bot]` or as your own GitHub App. Setup:
+  [docs/github-review.md](docs/github-review.md); decisions and residual risks:
+  [docs/github-integration-architecture.md](docs/github-integration-architecture.md).
+  **Not yet validated on live GitHub runs** — follow the guide's rollout
+  checklist before relying on it.
+- **`gate-review --prepared <manifest>`** (`standards/hosted-review.md` §13).
+  The mode an automated runner enters: it reviews a target the runner already
+  resolved and returns the structured result in
+  `reference/review-result.schema.json`, from a manifest in
+  `reference/prepared-manifest.schema.json` that the runner validates first. It
+  is typed only by runner code, never publishes, and never calls the host. A
+  runner's publisher keeps §10's freshness rule exactly: if anything in the
+  tuple moved, nothing is posted.
+- **Codex, Cursor and Gemini installs now include `reference/`** — the review
+  schemas the standards name. The adapter projection fails on any shared-home
+  path no installer provides.
+- **Review benchmark methodology** in `evals/review-benchmark/` for comparing
+  Himoa's review with another reviewer on your own pull requests. No comparison
+  has been run.
+
+### Not included
+
+- **No merge gate.** The workflow sets no status and should not be made a
+  required check; why is in the architecture document.
+- **No official Himoa GitHub App** yet. GitHub Enterprise Server is not
+  supported.
+
+---
+
 ## 4.2.1 — 2026-12-14
 
 Wording corrections to two 4.2.0 rules in `standards/evidence.md`. No gate
