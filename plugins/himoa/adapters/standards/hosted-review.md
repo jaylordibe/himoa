@@ -512,7 +512,11 @@ session never fetches, clones or calls the host, and §3 is `N/A`.
 **How the panel works on it.** Each lens is briefed as §4 says, with the head
 tree's path as the repository under review, the diff file in place of
 version-control commands — the fallback §4 already gives a lens that cannot run
-them — and the declarations directory as the merge-base source. A lens has no
+them — and the declarations directory as the merge-base source. **A finding
+cites the file in the head tree, never the diff:** its path is relative to the
+tree, and its lines are read from that file, because a line's position in the
+diff file is not its line number and a citation the publisher cannot place is
+not published. A lens has no
 version-control tool and no shell here, so history and blame are not
 available, and the report says so. Plan conformance is `N/A`. Nothing from the
 change executes, and §6's optional validation does not apply: no isolation

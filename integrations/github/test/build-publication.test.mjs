@@ -51,6 +51,12 @@ test('paths outside the tree, through a link, or past the end of the file are in
   assert.equal(p.result.counts.invalid, 6);
 });
 
+test('a final newline ends the last line rather than adding one', () => {
+  // src/a.js is five lines ending in a newline.
+  assert.equal(build(reviewResult({ findings: [finding({ startLine: 5, endLine: 5 })] })).findings.length, 1);
+  assert.equal(build(reviewResult({ findings: [finding({ startLine: 6, endLine: 6 })] })).result.counts.invalid, 1);
+});
+
 test('the citation forms a session produces resolve to the repository-relative file', () => {
   for (const path of ['/himoa/input/tree/src/a.js', './src/a.js', '././src/a.js', 'b/src/a.js', 'a/src/a.js']) {
     const p = build(reviewResult({ findings: [finding({ path })] }));
@@ -90,7 +96,7 @@ test('an unlocated finding is reported by why, never by the path it cited', () =
   assert.match(reason, /^3 confirmed finding\(s\) could not be located/);
   assert.match(reason, /1 cited a path not in repository-relative form/);
   assert.match(reason, /1 cited a path that is not a file in the head tree/);
-  assert.match(reason, /1 cited lines outside the file \(lines 40-42 of 6\)/);
+  assert.match(reason, /1 cited lines outside the file \(lines 40-42 of 5\)/);
   assert.ok(reason.length <= 300);
   assert.ok(!JSON.stringify(p).includes(cited));
 });

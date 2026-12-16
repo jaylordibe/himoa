@@ -32,7 +32,11 @@ export function readTreeLines(treeDir, path) {
   if (!stats.isFile() || stats.size > MAX_FILE_BYTES) return null;
   const real = realpathSync(full);
   if (!real.startsWith(root + sep)) return null;
-  return readFileSync(real, 'utf8').replace(/\r\n?/g, '\n').split('\n');
+  const lines = readFileSync(real, 'utf8').replace(/\r\n?/g, '\n').split('\n');
+  // A final newline ends the last line; it does not start one more. Without
+  // this a citation one past the end passes, and a reason misstates the length.
+  if (lines.at(-1) === '') lines.pop();
+  return lines;
 }
 
 // Why a confirmed finding could not be placed, as fixed text. The cited path

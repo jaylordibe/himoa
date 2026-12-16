@@ -255,6 +255,7 @@ arrives, so bursts of pushes cost one review, not one per push.
 | `failed` — "must run from the default branch" | A manual run was started from another branch |
 | `incomplete` — too many files or too large | Raise `max-changed-files` / `max-diff-kib`, or review locally |
 | `incomplete` — limit reached | Raise `max-turns`, `max-budget-usd` or `review-timeout-minutes` |
+| `incomplete` — findings could not be located in the head tree | The session cited a file or lines the publisher could not place, so those findings were not posted. The reason says how they were cited (wrong form, missing file, or lines outside the file) but never the cited path. If it repeats, report it as a bug with the run's job summary |
 | `superseded` | The PR got a new head or was closed during the review. The newer run reviews it |
 | `stale` | The target branch moved during the review. Re-run the workflow |
 | `rejected-artifact` | The handoff did not match this run. Re-run. If it repeats, report it as a security issue ([SECURITY.md](../SECURITY.md)) |

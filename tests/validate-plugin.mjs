@@ -2714,6 +2714,20 @@ const NORMATIVE_ANCHORS = [
       /\*\*Its\s+claims of completeness are checked against the session's own record\*\*/,
     ],
   },
+  // 4.3.1: the first live run lost its findings because the session cited
+  // line positions in the prepared diff, which the publisher cannot place in
+  // the head tree. The rule lives in the standard and in the schema the
+  // session fills, since the schema is what it reads while writing a finding.
+  {
+    file: 'standards/hosted-review.md',
+    guarantee: 'a prepared review cites the file in the head tree, with lines read from that file, never positions in the diff',
+    patterns: [/\*\*A finding\s+cites the file in the head tree, never the diff:\*\*/, /a line's position in the\s+diff file is not its line number/],
+  },
+  {
+    file: 'reference/review-result.schema.json',
+    guarantee: 'the result schema tells the session to number cited lines from the head-tree file, not the diff',
+    patterns: [/as numbered in the file at path in the head tree/, /a line's position in the diff file is not its line number/],
+  },
   // 4.3.0: a runner's publisher keeps §10 exactly — the rule an earlier draft
   // narrowed for a moved target, and the release restored.
   {
