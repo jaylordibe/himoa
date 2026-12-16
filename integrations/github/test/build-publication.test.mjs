@@ -51,6 +51,50 @@ test('paths outside the tree, through a link, or past the end of the file are in
   assert.equal(p.result.counts.invalid, 6);
 });
 
+test('the citation forms a session produces resolve to the repository-relative file', () => {
+  for (const path of ['/himoa/input/tree/src/a.js', './src/a.js', '././src/a.js', 'b/src/a.js', 'a/src/a.js']) {
+    const p = build(reviewResult({ findings: [finding({ path })] }));
+    assert.equal(p.result.counts.invalid, 0, path);
+    assert.equal(p.findings[0].path, 'src/a.js', path);
+    assert.equal(p.findings[0].fp, build(reviewResult()).findings[0].fp, path);
+  }
+});
+
+test('a diff-side prefix is stripped only when the literal path is not a file', () => {
+  const tree = makeTree();
+  mkdirSync(join(tree, 'b', 'src'), { recursive: true });
+  writeFileSync(join(tree, 'b', 'src', 'a.js'), 'one\ntwo\nthree\n');
+  const p = buildPublication({ result: reviewResult({ findings: [finding({ path: 'b/src/a.js' })] }), launches: launchesFor(reviewResult()), binding: binding(), project: 'acme/widgets', treeDir: tree, previousFindings: [] });
+  assert.equal(p.findings[0].path, 'b/src/a.js');
+});
+
+test('normalising a citation never reaches outside the tree', () => {
+  const p = build(reviewResult({ findings: [
+    finding({ path: './../outside.js' }),
+    finding({ path: 'b/../../outside.js' }),
+    finding({ path: '/himoa/input/tree/../outside.js' }),
+    finding({ path: 'b/link.txt', startLine: 1, endLine: 1 }),
+  ] }));
+  assert.equal(p.findings.length, 0);
+  assert.equal(p.result.counts.invalid, 4);
+});
+
+test('an unlocated finding is reported by why, never by the path it cited', () => {
+  const cited = 'zz-steer-this-text-onto-the-review';
+  const p = build(reviewResult({ findings: [
+    finding({ path: `/${cited}.js` }),
+    finding({ path: `src/${cited}.js` }),
+    finding({ path: 'src/a.js', startLine: 40, endLine: 42 }),
+  ] }));
+  const reason = p.result.incompleteReasons.find((r) => /could not be located/.test(r));
+  assert.match(reason, /^3 confirmed finding\(s\) could not be located/);
+  assert.match(reason, /1 cited a path not in repository-relative form/);
+  assert.match(reason, /1 cited a path that is not a file in the head tree/);
+  assert.match(reason, /1 cited lines outside the file \(lines 40-42 of 6\)/);
+  assert.ok(reason.length <= 300);
+  assert.ok(!JSON.stringify(p).includes(cited));
+});
+
 test('Note findings are not published', () => {
   const p = build(reviewResult({ findings: [finding({ severity: 'Note' })] }));
   assert.equal(p.findings.length, 0);

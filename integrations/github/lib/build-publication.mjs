@@ -35,6 +35,59 @@ export function readTreeLines(treeDir, path) {
   return readFileSync(real, 'utf8').replace(/\r\n?/g, '\n').split('\n');
 }
 
+// Why a confirmed finding could not be placed, as fixed text. The cited path
+// is model output and is never echoed: a path that resolves nowhere is
+// arbitrary text a hostile pull request could steer onto the review. The
+// category and the integers the schema already validated are enough to tell
+// which citation form a session used. Kept short: every reason is cut at 300
+// characters, and all three can appear in one.
+const LOCATE_FAILURES = {
+  unsafe: 'cited a path not in repository-relative form',
+  missing: 'cited a path that is not a file in the head tree',
+  range: 'cited lines outside the file',
+};
+
+/** The same file under each citation form a session is known to produce, most literal first. */
+function candidatePaths(path) {
+  // A lens reads the tree at its container path and may cite it that way.
+  if (path.startsWith(TREE_PREFIX)) path = path.slice(TREE_PREFIX.length);
+  // `./src/a.js` names the same file as `src/a.js`.
+  while (path.startsWith('./')) path = path.slice(2);
+  // The session also reads the prepared diff, whose headers are `a/<path>`
+  // and `b/<path>`. Stripped only as a fallback, so a repository whose own
+  // top-level directory is `a` or `b` keeps its literal path.
+  const diffSide = /^[ab]\/(.+)$/.exec(path);
+  return diffSide ? [path, diffSide[1]] : [path];
+}
+
+/**
+ * Resolve a finding's citation inside the head tree: { path, lines } on
+ * success, { failure } naming a LOCATE_FAILURES key otherwise.
+ */
+export function locateFinding(treeDir, finding) {
+  const candidates = candidatePaths(finding.path);
+  if (!candidates.some(isSafeRepoPath)) return { failure: 'unsafe' };
+  for (const path of candidates) {
+    const lines = readTreeLines(treeDir, path);
+    if (!lines) continue;
+    if (finding.endLine < finding.startLine || finding.endLine > lines.length) return { failure: 'range', startLine: finding.startLine, endLine: finding.endLine, fileLines: lines.length };
+    return { path, lines };
+  }
+  return { failure: 'missing' };
+}
+
+function locateFailureText(failures) {
+  const parts = [];
+  for (const key of Object.keys(LOCATE_FAILURES)) {
+    const matching = failures.filter((entry) => entry.failure === key);
+    if (matching.length === 0) continue;
+    let text = `${matching.length} ${LOCATE_FAILURES[key]}`;
+    if (key === 'range') text += ` (${matching.slice(0, 3).map((entry) => `lines ${entry.startLine}-${entry.endLine} of ${entry.fileLines}`).join('; ')})`;
+    parts.push(text);
+  }
+  return parts.join('; ');
+}
+
 /** An incomplete handoff for a run that produced no valid result at all. */
 export function incompletePublication({ binding, reasons, targetCommitsSinceMergeBase }) {
   return {
@@ -83,6 +136,7 @@ export function buildPublication({ result, binding, project, treeDir, previousFi
   const counts = { confirmed: result.findings.length, publishable: 0, security: 0, notes: 0, rejected: result.rejectedCount, unresolved: result.unresolvedCount, withheldCredentialShaped: 0, invalid: 0, blocking: 0 };
   const findings = [];
   const seen = new Set();
+  const locateFailures = [];
 
   for (let finding of result.findings) {
     if (finding.severity === 'Critical' || finding.severity === 'High') counts.blocking += 1;
@@ -91,11 +145,10 @@ export function buildPublication({ result, binding, project, treeDir, previousFi
     if (finding.security || finding.lens === 'security' || touchesSecurity(...texts, finding.path)) { counts.security += 1; continue; }
     if (texts.some(looksLikeCredential) || looksLikeCredential(finding.path)) { counts.withheldCredentialShaped += 1; continue; }
 
-    // A lens reads the tree at its container path and may cite it that way;
-    // the repository-relative path is the same file.
-    if (finding.path.startsWith(TREE_PREFIX)) finding = { ...finding, path: finding.path.slice(TREE_PREFIX.length) };
-    const lines = readTreeLines(treeDir, finding.path);
-    if (!lines || finding.endLine < finding.startLine || finding.endLine > lines.length) { counts.invalid += 1; continue; }
+    const located = locateFinding(treeDir, finding);
+    if (located.failure) { counts.invalid += 1; locateFailures.push(located); continue; }
+    const { lines } = located;
+    finding = { ...finding, path: located.path };
 
     const fp = findingFingerprint({
       project,
@@ -160,7 +213,7 @@ export function buildPublication({ result, binding, project, treeDir, previousFi
   const checkedTier = below ? declared.tier : result.tier;
   if (!Array.isArray(launches)) checks.push('the session\'s record of its subagents was not available, so no lens can be shown to have run');
   else checks.push(...evidenceReasons({ result: { ...result, tier: checkedTier }, launches, floor: tierFloor() }));
-  if (counts.invalid > 0) checks.push(`${counts.invalid} confirmed finding(s) could not be located in the head tree (path or line range) and were not published`);
+  if (counts.invalid > 0) checks.push(`${counts.invalid} confirmed finding(s) could not be located in the head tree and were not published: ${locateFailureText(locateFailures)}`);
   reasons.push(...checks);
   const complete = result.complete && runReasons.length === 0 && checks.length === 0;
   if (!complete && reasons.length === 0) reasons.push('the review session reported that it did not complete');
