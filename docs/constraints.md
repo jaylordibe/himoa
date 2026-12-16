@@ -25,11 +25,6 @@ measured on that date.
 **C24 verified against:** Claude Code **v2.1.334** and the permission-modes
 and tools-reference pages of the same documentation on **2026-12-02**.
 
-**C25 verified against:** Claude Code **v2.1.348** headless, on **2026-12-16**,
-*measured* — experiments E1–E8 in `docs/github-integration-architecture.md`
-and a captured stream of a session launching background, foreground and
-failing subagents.
-
 **C19–C20 verified against:** the same documentation on **2026-08-16**, plus the
 on-disk plugin state of an installed machine. C20 is *measured*: the documented
 sentences alone do not settle where a project-scoped `autoUpdate` ends up, and
@@ -838,36 +833,6 @@ plan-mode instruction, and the failure above does not depend on it.
 questioning the design, the answer is conversation. `validate-plugin.mjs`
 forbids the old "Enter plan mode when available" in `work-item` and
 `gate-design`.
-
-## C25 — Headless sessions: what a runner can rely on — *measured*
-
-The GitHub review integration runs `gate-review --prepared` under `claude -p`,
-and depends on these behaviours of the headless CLI:
-
-- `--json-schema` returns the result in the final `result` event's
-  `structured_output`; a session with background subagents can emit an earlier
-  `result` before they finish, so only the **last** one counts.
-- `--output-format stream-json --verbose` records every subagent launch as an
-  `Agent` `tool_use`, how a foreground one ended as its `tool_result`
-  (`is_error`, and `tool_use_result.status`), and how a background one ended as
-  a `system` `task_notification` with a `status`. That record is written by
-  the host, not the model.
-- `--tools` fixes the tool set, subagents inherit it, and
-  `disableAllHooks` stops every hook, the plugin's own included, while the
-  plugin's agents and skills still load.
-- With the working directory outside the reviewed tree, a tree's `.claude/`
-  skills, agents, settings and hooks and its `CLAUDE.md` are neither loaded nor
-  run.
-
-**Consequence.** Completeness is checked against the stream, not the model's
-report, and a result is read from the last `result` event.
-
-**What we do.** The checks live with the integration, not in
-`validate-plugin.mjs`, because the plugin does not depend on them:
-`integrations/github/test/session-evidence.test.mjs` pins the event shapes,
-`test/run-outcome.test.mjs` the last-result rule, and `test/container.test.mjs`
-the flags and settings. A Claude Code update re-runs E1–E8 before the pin moves
-(the integration architecture's runtime update procedure).
 
 ## Things we checked and chose not to use
 

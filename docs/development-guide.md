@@ -40,15 +40,12 @@ node tests/validate-install-settings.mjs   # the settings merge, across every re
 node tests/validate-adapter-projection.mjs # the Codex/Cursor adapters have not drifted from canonical
 node tests/validate-adapter-install.mjs    # the installers/bootstrap, against an isolated fake HOME
 bash evals/host-stub/self-test.sh          # the offline eval host behaves as the cases assume
-npm ci --ignore-scripts --prefix integrations/github && npm test --prefix integrations/github   # the GitHub review integration
 claude plugin validate ./plugins/himoa --strict
 find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \) -print0 | xargs -0 shellcheck --severity=warning --external-sources
 ```
 
 All of them run in CI. Run them locally before pushing; the whole suite is a
-few seconds. The integration's container experiments
-(`integrations/github/test/container/`) need Docker, and one needs a provider
-key; they are run by hand and in live validation, never in CI.
+few seconds.
 
 ### Why there are so many validators
 
@@ -88,15 +85,14 @@ The official validator checks the manifests. This one checks what fails
 ### The adapters are generated — never hand-edit them
 
 `plugins/himoa/adapters/` is a projection of the canonical skills, agents,
-standards, templates, reference schemas and charter, produced by
+standards, templates and charter, produced by
 `tests/validate-adapter-projection.mjs`. Its `skills/`, `standards/`,
-`templates/`, `reference/` and `AGENTS.himoa.md` are host-neutral shared artefacts; the
+`templates/` and `AGENTS.himoa.md` are host-neutral shared artefacts; the
 per-host outputs are `codex/agents/` (TOML), `cursor/agents/` (md), `copilot/
 agents/` (`.agent.md`), and `gemini/agents/` + `gemini/commands/` (md + TOML).
 It is committed (so the installers ship it) and marked GENERATED. **Edit the
 canonical source, then run `node tests/validate-adapter-projection.mjs --write`;**
-the same script fails CI when the committed projection has drifted, or when a
-projected file names a shared-home path no installer provides. Because it is a derivative with
+the same script fails CI when the committed projection has drifted. Because it is a derivative with
 intentionally transformed references, `adapters/` is excluded from
 `validate-plugin.mjs`'s canonical scans — its correctness is the drift check,
 not the single-source or cross-reference rules that govern the source.
@@ -334,16 +330,8 @@ contain. The "must not" half is what keeps the graders meaningful.
 There is no build step and no publish step. The marketplace serves the
 repository directly.
 
-**The GitHub integration does consume it.** Consumers of the reusable workflow
-and the Action pin a release's commit SHA, so a change to `action.yml`,
-`.github/workflows/review.yml` or `integrations/github/` reaches them only in a
-release — but it is not a release by itself. It lands with a CHANGELOG
-`Unreleased` note and ships in the next release, whose class it helps decide.
-Live validation of an integration change runs on a candidate branch, pinned by
-SHA, before the release is cut (`docs/versioning.md`).
-
-**Why the tag matters for the plugin even though nothing installs from it.**
-The marketplace serves `main`, so a tag delivers nothing and installs nothing. What it buys is the
+**Why the tag matters even though nothing consumes it.** The marketplace serves
+`main`, so a tag delivers nothing and installs nothing. What it buys is the
 ability to answer "what exactly does a consumer have?" after the fact. A
 consumer records only a version string; without a tag there is no commit that
 string resolves to, so a bug report naming a version cannot be reproduced or

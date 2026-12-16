@@ -259,14 +259,6 @@ review runs on a pull or merge request — `/himoa:gate-review <url> [--publish]
 findings back only when `--publish` is typed
 ([`hosted-review.md`](plugins/himoa/standards/hosted-review.md)).
 
-**On every GitHub pull request**, a reusable workflow runs the same review in
-CI. The model runs in a locked-down container with no GitHub credentials, no
-inference key and no route out except a gateway to the provider's API; a
-separate deterministic job posts one advisory review — never an approval, never
-a status, never a security finding's detail — and a review that ran short says
-so rather than reading as clean. Setup in
-[the GitHub review guide](docs/github-review.md).
-
 Eight [domain playbooks](plugins/himoa/skills/) carry the questions particular
 kinds of change must answer — authentication, authorization, browser security,
 cryptography, supply chain, background work, user-facing surfaces (web, mobile,
@@ -339,16 +331,11 @@ behalf. Source: [`evidence`](plugins/himoa/standards/evidence.md) §5.
 - **8 read-only review agents** — listed [above](#independent-review-lenses).
 - **1 `SessionStart` charter** carrying the always-on rules — and gating
   nothing.
-- **2 JSON schemas** in `reference/` — a review's structured result, and the
-  manifest an automated runner hands it.
 - **Generated adapters** for Codex, Cursor, Copilot and Gemini, plus their
   `himoa-<host>-install` and `-doctor` scripts.
 
-The plugin has no build step, no runtime dependencies and no published
-artifact — the marketplace serves this repository directly. Beside it, outside
-the plugin, the [GitHub review integration](docs/github-review.md) — a reusable
-workflow, an Action and their Node code, with one pinned dependency — is served
-from the same repository and pinned by commit.
+No build step, no runtime dependencies, no published artifact — the
+marketplace serves this repository directly.
 
 ### Security boundaries
 

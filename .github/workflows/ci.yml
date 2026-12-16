@@ -115,34 +115,6 @@ jobs:
         # hand-run, so nothing else would notice. Offline: bash, git and node.
         run: bash evals/host-stub/self-test.sh
 
-  github-integration:
-    name: GitHub review integration
-    runs-on: ubuntu-latest
-    # The Action and the reusable workflow are the only code here with a
-    # runtime dependency, and the only code that runs a model and writes to
-    # other people's pull requests. Their safeguards carry negative tests, kept
-    # honest by mutation runs (a safeguard removed must fail a test); what only
-    # a live GitHub run can show is listed in docs/github-integration-architecture.md.
-    # Offline: the GitHub API is mocked and git is served from a local
-    # http-backend.
-
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-
-      - name: Install pinned dependencies
-        working-directory: integrations/github
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Tests
-        working-directory: integrations/github
-        run: npm test
-
   official-validator:
     name: claude plugin validate
     runs-on: ubuntu-latest

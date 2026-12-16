@@ -12,6 +12,35 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 5.0.0 — 2026-12-17
+
+The GitHub pull-request review (4.3.0, 4.3.1) is withdrawn. The plugin
+returns to what 4.2.1 shipped; interactive use is unchanged.
+
+### Upgrade note
+
+- **If a repository calls `jaylordibe/himoa/.github/workflows/review.yml` or the
+  `jaylordibe/himoa` Action, delete that workflow file and its
+  `ANTHROPIC_API_KEY` secret, and revoke the key.** A pin to a 4.3.x commit
+  keeps running until you do — releases are never rewritten — but nothing
+  maintains it any more.
+- **`gate-review --prepared <manifest>` no longer exists.** Only a CI runner
+  typed it; a person running `/himoa:gate-review` is unaffected.
+
+### Removed
+
+- The reusable review workflow, the Action and their Node code
+  (`.github/workflows/review.yml`, `action.yml`, `integrations/github/`).
+- `--prepared` in `gate-review` and `standards/hosted-review.md` §13, and the
+  two schemas it used (`reference/review-result.schema.json`,
+  `reference/prepared-manifest.schema.json`).
+- The review benchmark (`evals/review-benchmark/`) and the integration's docs.
+
+Why: on a live High-tier review of a 74-file pull request, one run spent
+about $9 of API credit, more than the review was worth for the team using it.
+
+---
+
 ## 4.3.1 — 2026-12-17
 
 Fixes from the GitHub review's first live runs. If you pin the review

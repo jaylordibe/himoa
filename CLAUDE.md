@@ -5,16 +5,10 @@
 The `himoa` plugin for Claude Code, plus the marketplace that
 serves it. Markdown, JSON and POSIX shell — no build step, no runtime
 dependencies, no published artifact. The marketplace serves this repository
-directly. Beside it, outside the plugin, the GitHub review integration
-(`action.yml`, `.github/workflows/review.yml`, `integrations/github/`) runs the
-same review in consumers' CI.
+directly.
 
-Node runs the validators in `tests/`, which need nothing installed. The one
-exception is the GitHub review integration (`integrations/github/`, `action.yml`,
-`.github/workflows/review.yml`): it is not part of the plugin, it runs in
-consumers' GitHub Actions, and it carries its own `package.json` with one
-pinned dependency. The plugin itself still has no manifest and nothing to
-install.
+Node is used only to run the validators in `tests/`. There is no package
+manifest and nothing to install.
 
 **What this repository ships runs in other people's repositories.** A wrong
 standard makes an agent describe an architecture that does not exist; a wrong
@@ -33,7 +27,6 @@ which is why almost everything in `tests/` exists.
 | Adapter projection drift | `node tests/validate-adapter-projection.mjs` |
 | Adapter installers and bootstrap | `node tests/validate-adapter-install.mjs` |
 | Eval stub host self-test | `bash evals/host-stub/self-test.sh` |
-| GitHub review integration | `npm ci --ignore-scripts --prefix integrations/github && npm test --prefix integrations/github` |
 | Regenerate the adapter projection | `node tests/validate-adapter-projection.mjs --write` |
 | Lint (the CI form) | `find plugins -type f \( -name '*.sh' -o -path 'plugins/himoa/scripts/*' \) -print0 \| xargs -0 shellcheck --severity=warning --external-sources` |
 | Official validator | `claude plugin validate ./plugins/himoa --strict` |
@@ -74,9 +67,6 @@ are silent from this side.
 | `plugins/himoa/.claude-plugin/plugin.json` | `version` here is the only brake between a changed standard and every auto-updating consumer |
 | `plugins/himoa/reference/marketplace-declaration.json` | Wrong values here point every installing repository at the wrong marketplace |
 | `.claude-plugin/marketplace.json` | The catalogue; a break here stops the marketplace loading for everyone |
-| `integrations/github/**` (including `runtime/pins.json`), `action.yml`, `.github/workflows/review.yml` | **Critical.** Release infrastructure that runs a model on untrusted pull-request code and writes to other people's pull requests. Its isolation, binding and disclosure rules are in `docs/github-integration-architecture.md`; every safeguard has a negative test, and a change here needs a human security review |
-| `plugins/himoa/reference/review-result.schema.json` | The contract between the review session and the integration's publisher; a loosened schema widens what a hostile pull request can make the publisher write |
-| `plugins/himoa/reference/prepared-manifest.schema.json` | The contract between the runner's trusted preparation and the review session; a loosened schema widens what reaches a session that holds no credentials only because nothing in the manifest can grant one |
 
 This repository ships methodology that runs in other people's repositories, and
 it ships no permission rules and no hooks that gate a command — nothing here
@@ -101,12 +91,9 @@ plugins/himoa/
   scripts/himoa-copilot-install        repo-only adapter bootstrap (Copilot is a cloud agent; never $HOME)
   scripts/himoa-{codex,cursor,copilot,gemini}-doctor  adapter installation audits, read-only
   scripts/lib/                         shared installer/doctor logic sourced by the wrappers
-  adapters/                         GENERATED projection — never hand-edited. skills/ standards/ templates/ reference/
+  adapters/                         GENERATED projection — never hand-edited. skills/ standards/ templates/
                                     AGENTS.himoa.md are shared; codex/ cursor/ copilot/ gemini/ hold per-host adapter files
-  reference/                        AGENTS.md + CLAUDE.md templates, marketplace declaration, review result and prepared manifest schemas
-action.yml                          the GitHub Action (review and publish stages) — not part of the plugin
-.github/workflows/review.yml        the reusable review workflow consumers call
-integrations/github/                the Action's Node code, its one pinned dependency and its tests
+  reference/                        AGENTS.md + CLAUDE.md templates, marketplace declaration
 ```
 
 The Codex and Cursor adapters are one canonical methodology projected, never
@@ -293,9 +280,7 @@ shape is below.
 
 A change to a standard, an agent, a gate or the charter reaches every one of
 them on their next `/plugin update`, and only when `version` in `plugin.json`
-changes. **The GitHub integration is the exception:** its consumers pin a
-commit, and receive a change — Core included — only when they move that pin
-(`docs/versioning.md`).
+changes.
 
 **`himoa-install-settings` writes `"autoUpdate": true`, so this is the default
 rather than an opt-in** — `docs/constraints.md` C20 for what that key

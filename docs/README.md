@@ -15,8 +15,6 @@ disagree, the normative file wins, and `docs/` cites it rather than restating it
 | Set up a repository, fill `AGENTS.md`, install on another agent, update, troubleshoot | [Consuming repository guide](consuming-repository-guide.md) |
 | Move an existing hand-copied `.claude/` setup onto Himoa | [Migration from `.claude`](migration-from-dot-claude.md) |
 | Know what a release asks of me | [Versioning](versioning.md) · [Changelog](../CHANGELOG.md) |
-| Review every GitHub pull request in CI | [GitHub review](github-review.md) · [its architecture and decisions](github-integration-architecture.md) |
-| Compare Himoa's review with another reviewer | [Review benchmark methodology](../evals/review-benchmark/README.md) |
 
 ## How the methodology works
 
@@ -27,7 +25,6 @@ Each row is the authoritative source for its topic.
 | The pipeline, its stages, its two human stops and when it stops early | [`work-item`](../plugins/himoa/skills/work-item/SKILL.md) · [`gate-handoff`](../plugins/himoa/standards/gate-handoff.md) |
 | Risk tiers, what each requires, and the design artefact per tier | [`gate-design`](../plugins/himoa/skills/gate-design/SKILL.md) |
 | Which review lenses run, and adversarial verification of findings | [`gate-review`](../plugins/himoa/skills/gate-review/SKILL.md) |
-| Reviewing a pull or merge request — interactively, or prepared by an automated runner — and the result and manifest contracts | [`hosted-review`](../plugins/himoa/standards/hosted-review.md) · [`reference/`](../plugins/himoa/reference/) |
 | What each lens examines | [`agents/`](../plugins/himoa/agents/) |
 | Validation verdicts and what counts as a manufactured pass | [`evidence`](../plugins/himoa/standards/evidence.md) · [`gate-validate`](../plugins/himoa/skills/gate-validate/SKILL.md) |
 | Claim labels and the precedence of repository evidence | [`repository-evidence`](../plugins/himoa/standards/repository-evidence.md) |

@@ -95,7 +95,7 @@ function installAndAssert(host, homePrefix) {
   // himoa-<skill> invocation resolves to an installed file.
   const himoaHome = join(home, '.agents/himoa');
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const refRe = new RegExp(`${esc(himoaHome)}/(standards|templates|reference)/([A-Za-z0-9._-]+\\.(?:md|json))`, 'g');
+  const refRe = new RegExp(`${esc(himoaHome)}/(standards|templates)/([A-Za-z0-9._-]+\\.md)`, 'g');
   const dangling = [];
   let resolved = 0;
   for (const [file, content] of installed) {
@@ -394,7 +394,7 @@ installAndAssert('codex', AWKWARD_HOME);
   check('gemini: @HIMOA_HOME@ fully resolved', ![...inst.values()].some((c) => c.includes('@HIMOA_HOME@')));
   const gh = join(geminiHome, 'himoa');
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`${esc(gh)}/(standards|templates|reference)/([A-Za-z0-9._-]+\\.(?:md|json))`, 'g');
+  const re = new RegExp(`${esc(gh)}/(standards|templates)/([A-Za-z0-9._-]+\\.md)`, 'g');
   const dangling = [];
   for (const [f, c] of inst) for (const m of c.matchAll(re)) if (!existsSync(join(gh, m[1], m[2]))) dangling.push(`${f} -> ${m[1]}/${m[2]}`);
   check('gemini: no dangling references in installed methodology', dangling.length === 0, dangling.slice(0, 5).join('; '));
@@ -406,7 +406,7 @@ installAndAssert('codex', AWKWARD_HOME);
     const gh2 = join(awk, '.gemini/himoa');
     const ra = spawnSync(gbin, [], { cwd: repoRoot, env: { ...process.env, HOME: awk, GEMINI_HOME: join(awk, '.gemini') }, encoding: 'utf8' });
     const all = [...snapshot(awk).values()].join('\n');
-    const re2 = new RegExp(`${esc(gh2)}/(standards|templates|reference)/([A-Za-z0-9._-]+\\.(?:md|json))`, 'g');
+    const re2 = new RegExp(`${esc(gh2)}/(standards|templates)/([A-Za-z0-9._-]+\\.md)`, 'g');
     const refs = [...all.matchAll(re2)];
     check('gemini (awkward home): install exits 0', ra.status === 0, ra.stderr);
     check('gemini (awkward home): @HIMOA_HOME@ fully resolved', !all.includes('@HIMOA_HOME@'));

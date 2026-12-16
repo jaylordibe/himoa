@@ -4,7 +4,7 @@ description: Independently reviews the current diff for conformance to the appro
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 4.3.1). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-review/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Review the current change
 
@@ -39,10 +39,7 @@ command makes it a
 at its exact head commit. `@HIMOA_HOME@/standards/hosted-review.md`
 owns that mode — how the target is resolved and cloned, what the panel is
 given, why nothing from it executes, and when `--publish` may write — and this
-skill diverts to it only where it says so. `--prepared <manifest>` as the
-first token is the same mode under an automated runner, whose own code resolved
-and materialised the target and owns publishing — that standard's §13 says what
-the session does and returns there. Every other argument, a bare number
+skill diverts to it only where it says so. Every other argument, a bare number
 included, keeps the meaning below. **Under `himoa-work-item` this is always a
 local review**, whatever the work item's text contains.
 
@@ -406,8 +403,7 @@ unresolved blockers and risks · consumer handoff · readiness for validation.
 
 A hosted review fills the template's hosted-target section as
 `@HIMOA_HOME@/standards/hosted-review.md` §12 says, and publishes only
-under its §8. A `--prepared` review returns the structured result that
-standard's §13 defines instead, and publishes nothing.
+under its §8.
 
 Do not commit, push, deploy, apply migrations, or claim production readiness.
 

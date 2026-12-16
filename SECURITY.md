@@ -120,43 +120,9 @@ for that.
 Treat a bypass — repository text that reliably obtains a human-owned operation,
 a credential, or a fabricated verdict — as in scope for a report.
 
-## GitHub review integration
-
-The Action and reusable workflow (`action.yml`, `.github/workflows/review.yml`,
-`integrations/github/`) are the one part of this repository that is
-release infrastructure rather than methodology: they run a model on untrusted
-pull-request code and write to pull requests. Their design and residual risks
-are in [docs/github-integration-architecture.md](docs/github-integration-architecture.md);
-this is the threat model in brief.
-
-| Actor | Can | Cannot, by design |
-|---|---|---|
-| Pull request author (same repository or fork) | Put any content in the change, including text aimed at the model; shape the review's content | Reach a GitHub token or the inference key, run a shell or network tool, reach any host but the provider's API, write a file the review reads back, change which pull request is published to, or make a security finding public |
-| A prompt-injected model | Return any result the schema admits | Name the publish target, add an event other than `COMMENT`, inject Markdown, links, mentions or markers that survive sanitising, or publish a finding outside the head tree |
-| A tampered artifact | — | Publish: it must match the digest the review job recorded in a job output, and its binding must match the publish job's own run, repository and pull request |
-| Another workflow in the consuming repository | Post statuses and comments with its own token | — this is why the integration is advisory and sets no status ([why](docs/github-integration-architecture.md#why-the-merge-gate-is-withheld)) |
-| The workflow that calls Himoa | Anything; it is trusted | — the integration does not defend against a malicious caller; the repository protections it needs are in [the user guide](docs/github-review.md#repository-protections-you-need) |
-
-**In scope** for a report: any path by which pull-request content reaches a
-credential, a write, a different pull request, or publishes a security finding;
-a published review that misstates its completeness; a binding or freshness
-check that can be bypassed; a required notice that can be suppressed.
-
-**Known and accepted, pending the human security review:** code execution in
-the review container — which needs a defect in Claude Code's tool layer — could
-spend the inference key through the gateway, though it cannot read it or reach
-another host (use a dedicated, spend-limited key); prompt injection can steer
-what the review says; under the shared `github-actions[bot]` identity a forged
-marker can stop an ordinary finding being re-posted, though not a required
-notice. Each is discussed, with its mitigation, in the architecture document.
-
 ## Supply chain
 
-The plugin has **no runtime dependencies** beyond `jq`. The GitHub review
-integration, which is not part of the plugin, has one — Ajv, pinned with a
-committed lockfile and installed with install scripts disabled — and pins its
-actions by commit SHA, its Claude Code binary by SHA-256 and its container
-image by digest. It is Markdown, JSON and
+The plugin has **no runtime dependencies** beyond `jq`. It is Markdown, JSON and
 POSIX shell, and it executes nothing it did not ship. The only script
 it runs *on its own* is `scripts/session-charter.sh`, on `SessionStart`. Two more
 run only when you invoke them: `scripts/himoa-doctor`, which is read-only, and

@@ -1,10 +1,9 @@
 # ---------------------------------------------------------------------------
 # himoa
 #
-# The plugin ships Markdown, JSON and POSIX shell. It has no build output and
-# no dependency tree, so this file exists mainly to keep local tooling, editor
-# state and eval artefacts out of the plugin that gets published. The GitHub
-# integration installs its pinned dependencies into its own node_modules.
+# This repository ships Markdown, JSON and POSIX shell. It has no build output
+# and no dependency tree, so this file exists mainly to keep local tooling,
+# editor state and eval artefacts out of the plugin that gets published.
 # ---------------------------------------------------------------------------
 
 # Eval runs. `claude plugin eval` writes timestamped result directories and
@@ -24,8 +23,8 @@ tmp/
 .claude/plans/
 .claude/history/
 
-# Node runs the validators, which need nothing installed, and the GitHub
-# integration, whose dependencies `npm ci` installs into integrations/github.
+# Node is only used to run the validator with `node tests/validate-plugin.mjs`.
+# There are no runtime dependencies, but a contributor may install dev tooling.
 node_modules/
 npm-debug.log*
 yarn-error.log*

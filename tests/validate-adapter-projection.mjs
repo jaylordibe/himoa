@@ -190,15 +190,6 @@ for (const sub of ['standards', 'templates']) {
   }
 }
 
-// --- Shared machine-readable contracts --------------------------------------
-// A standard may name a schema in reference/ as the shape of its output. The
-// schema is projected verbatim (JSON carries no comment for a header) beside
-// the standards, so a reference resolves on every host that installs them.
-for (const file of readdirSync(join(pluginRoot, 'reference')).sort()) {
-  if (!file.endsWith('.schema.json')) continue;
-  expected.set(`reference/${file}`, readFileSync(join(pluginRoot, 'reference', file), 'utf8'));
-}
-
 // --- Shared always-on bootstrap (projected from the charter) ---------------
 {
   const charterSh = readFileSync(join(pluginRoot, 'scripts', 'session-charter.sh'), 'utf8');
@@ -285,27 +276,6 @@ function listCommitted(dir, base = dir) {
     else out.push(relative(base, p));
   }
   return out;
-}
-
-// Every @HIMOA_HOME@ path a projected file names must be a file this
-// projection produces, under a directory the installers put in the shared
-// home. A reference to anything else dangles on every host that installs it,
-// and nothing else would notice.
-const INSTALLED_SHARED = new Set(['standards', 'templates', 'reference']);
-{
-  const dangling = [];
-  for (const [rel, content] of expected) {
-    for (const m of content.matchAll(/@HIMOA_HOME@\/([A-Za-z0-9._\/-]*[A-Za-z0-9_-])/g)) {
-      const target = m[1];
-      if (!target.includes('.')) continue; // a directory named in prose, not a file
-      if (!INSTALLED_SHARED.has(target.split('/')[0]) || !expected.has(target)) dangling.push(`${rel} -> @HIMOA_HOME@/${target}`);
-    }
-  }
-  if (dangling.length) {
-    console.error('FAIL — projected files name shared-home paths that no installer provides:');
-    for (const d of [...new Set(dangling)]) console.error(`  ${d}`);
-    process.exit(1);
-  }
 }
 
 if (write) {

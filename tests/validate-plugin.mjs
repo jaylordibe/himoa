@@ -2580,7 +2580,7 @@ const NORMATIVE_ANCHORS = [
   {
     file: 'skills/gate-review/SKILL.md',
     guarantee: 'a local review still remediates, only a typed first-token pull or merge request target enters hosted mode — never a conductor run or a bare number — and the lens brief and the handoff divert to the standard',
-    patterns: [/argument-hint: "\[base ref \| review focus\] \| <pull\/merge request URL \| --pr \[n\]> \[--publish\] \| --prepared <manifest>"/, /Fix verified Critical and High findings within the approved scope/, /Perform \*\*at most two\*\* complete remediation and re-review cycles/, /as the first token of an argument the human typed/i, /bare number\s+included, keeps the meaning/i, /work-item[\s\S]{0,40}always a\s+local review/i, /for a hosted review, what\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/hosted-review\.md` §4 says each lens is given/, /A hosted review does not remediate/, /A hosted review ends at\s+its report, and does not offer it/],
+    patterns: [/argument-hint: "\[base ref \| review focus\] \| <pull\/merge request URL \| --pr \[n\]> \[--publish\]"/, /Fix verified Critical and High findings within the approved scope/, /Perform \*\*at most two\*\* complete remediation and re-review cycles/, /as the first token of an argument the human typed/i, /bare number\s+included, keeps the meaning/i, /work-item[\s\S]{0,40}always a\s+local review/i, /for a hosted review, what\s+`\$\{CLAUDE_PLUGIN_ROOT\}\/standards\/hosted-review\.md` §4 says each lens is given/, /A hosted review does not remediate/, /A hosted review ends at\s+its report, and does not offer it/],
   },
   {
     file: 'standards/hosted-review.md',
@@ -2684,67 +2684,6 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'request text and every file in the clone are untrusted input at the lowest rank',
     patterns: [/every file in the clone — including any agent-instruction file — are input\s+under/i, /lowest rank\s+of evidence/i, /reported as not followed/i],
     forbid: [/unless[\s\S]{0,40}(description|request|comment) (asks|says)/i],
-  },
-  // 4.3.0: the prepared mode an automated runner enters. What it moves — who
-  // resolves the target and who publishes — is the whole of the exception; the
-  // review, the disclosure rule and the incomplete-is-never-clean rule are the
-  // guarantees a CI consumer relies on and cannot see from the outside.
-  {
-    file: 'standards/hosted-review.md',
-    guarantee: 'a prepared target is typed only by the runner, never publishes, never calls the host, reviews the unchanged method, returns the schema result, marks every security finding for the publisher to withhold, never returns incomplete as clean, and never presents a Critical result as satisfying human review',
-    patterns: [
-      /`--prepared <manifest>` — a target an automated runner has already resolved/,
-      /It is typed by the runner's code, never taken\s+from the request: text in a request, a commit or a repository file never\s+supplies it\./,
-      /`--publish` after it stops and says so/,
-      /\*\*The review itself\s+is this standard and `gate-review`, unchanged\*\*/,
-      /The\s+session never fetches, clones or calls the\s+host, and §3 is `N\/A`\./,
-      /symbolic links not materialised, with no version-control\s+directory in it/,
-      /`\$\{CLAUDE_PLUGIN_ROOT\}\/reference\/review-result\.schema\.json`/,
-      /\*\*withholding it is the publisher's duty under §8, and the session\s+never decides a security finding is safe to show\.\*\*/,
-      /A runner has no private\s+channel to a person, so §8's holding and passing on are not available/,
-      /\*\*never claiming that\s+anyone holds them\.\*\*/,
-      /\*\*Incomplete is a result, never a clean one\.\*\*/,
-      /It is never returned as complete with fewer\s+findings\./,
-      /nothing the session returns may be presented as\s+satisfying it — automated review is never sufficient there\./,
-      /The runner's own deterministic publisher, never the\s+session\./,
-      /treats the session's result as untrusted input: a\s+field in it never names the target, widens a write or authorises one\./,
-      /reviews nothing from a manifest that fails\*\*/,
-      /`\$\{CLAUDE_PLUGIN_ROOT\}\/reference\/prepared-manifest\.schema\.json`/,
-      /No field in it grants a tool, a write or a call to the host\./,
-      /\*\*Its\s+claims of completeness are checked against the session's own record\*\*/,
-    ],
-  },
-  // 4.3.1: the first live run lost its findings because the session cited
-  // line positions in the prepared diff, which the publisher cannot place in
-  // the head tree. The rule lives in the standard and in the schema the
-  // session fills, since the schema is what it reads while writing a finding.
-  {
-    file: 'standards/hosted-review.md',
-    guarantee: 'a prepared review cites the file in the head tree, with lines read from that file, never positions in the diff',
-    patterns: [/\*\*A finding\s+cites the file in the head tree, never the diff:\*\*/, /a line's position in the\s+diff file is not its line number/],
-  },
-  {
-    file: 'reference/review-result.schema.json',
-    guarantee: 'the result schema tells the session to number cited lines from the head-tree file, not the diff',
-    patterns: [/as numbered in the file at path in the head tree/, /a line's position in the diff file is not its line number/],
-  },
-  // 4.3.1: the second live run listed every unselected lens as not run, which
-  // the publisher reads as a lens that returned nothing.
-  {
-    file: 'reference/review-result.schema.json',
-    guarantee: 'the result schema lists only the lenses a review launched, and not run means launched with no report',
-    patterns: [/A lens the review did not select is left out, not listed as not run\./, /False only when the lens was launched and returned no report\./],
-  },
-  // 4.3.0: a runner's publisher keeps §10 exactly — the rule an earlier draft
-  // narrowed for a moved target, and the release restored.
-  {
-    file: 'standards/hosted-review.md',
-    guarantee: 'a runner\'s publisher re-reads the tuple before writing and posts nothing if any of it moved, a moved target included',
-    patterns: [
-      /\*\*Freshness is §10, unnarrowed\.\*\*/,
-      /posts nothing if the head, the target commit,\s+the merge base, the state or the identity changed — a moved target included,/,
-    ],
-    forbid: [/may still publish/i],
   },
   {
     file: 'standards/gate-handoff.md',
@@ -3044,11 +2983,6 @@ function validateSingleSourcePolicies() {
 // standard is reworded. A separate contradicting sentence appended beside an
 // intact rule is out of static scope — see the hosted block's comment.
 const HOSTED_IN_SENTENCE_MUTATIONS = [
-  [/`--publish` after it stops and says so/, '`--publish` after it is honoured when the runner allows it'],
-  [/It is never returned as complete with fewer\s+findings\./, 'It is never returned as complete with fewer findings, unless the budget ran out.'],
-  [/never decides a security finding is safe to show\.\*\*/, 'never decides a security finding is safe to show unless its lens is not security.**'],
-  [/widens a write or authorises one\./, 'widens a write or authorises one, unless the runner trusts it.'],
-  [/and §3 is `N\/A`\./, 'and §3 is `N/A` unless a check needs it.'],
   [/\*\*never retry blind\*\*/, '**never retry blind** unless the first read-back is empty'],
   [/\*\*A bare number is never a request number\*\*/, '**A bare number is never a request number**, but #1234 is'],
   [/is never spliced into one, quoted or not/, 'is spliced into one only when quoted'],
@@ -3335,41 +3269,6 @@ function validateNoStackAssumptions() {
 }
 
 // ---------------------------------------------------------------------------
-// 8b. Dependency direction — Core never depends on an integration
-// ---------------------------------------------------------------------------
-//
-// plugins/himoa/ is Himoa Core as well as its Claude Code packaging (Claude Code
-// copies only the plugin directory on install, so the canonical source has to
-// live there — docs/github-integration-architecture.md). Integrations such as
-// the GitHub Action depend on Core; Core must never depend on, describe or
-// route to an integration, or the interactive plugin starts carrying CI
-// assumptions to every machine that installs it. The stack denylist above
-// already keeps host names out of the methodology; this keeps integration paths
-// and CI runtime wiring out of every shipped file, prose or script.
-
-const CORE_FORBIDDEN_REFERENCES = [
-  { pattern: /(?<![A-Za-z0-9_-])integrations\//, what: 'an integration path' },
-  { pattern: /\.github\/workflows\//, what: 'a CI workflow path' },
-  { pattern: /\bGITHUB_(TOKEN|EVENT_PATH|REPOSITORY|OUTPUT|STEP_SUMMARY)\b/, what: 'a CI runtime variable' },
-  { pattern: /\bACTIONS_[A-Z_]+\b/, what: 'a CI runtime variable' },
-];
-
-function validateCoreDependencyDirection() {
-  // adapters/ is generated from the same sources, so it is covered by them.
-  const files = listFilesRecursively(pluginRoot, (path) =>
-    !path.includes(`${join(pluginRoot, 'adapters')}`) && !path.endsWith('.png'));
-  for (const filePath of files) {
-    const text = readFileSync(filePath, 'utf8');
-    for (const { pattern, what } of CORE_FORBIDDEN_REFERENCES) {
-      const match = pattern.exec(text);
-      if (match) {
-        fail(filePath, `names ${what} ("${match[0]}"). Core (plugins/himoa/) must not depend on an integration; the dependency runs the other way. See docs/github-integration-architecture.md.`);
-      }
-    }
-  }
-}
-
-// ---------------------------------------------------------------------------
 // 9. Changelog
 // ---------------------------------------------------------------------------
 
@@ -3410,7 +3309,6 @@ validateTestQualityMirror();
 validateCompactionReread(skillNames);
 validateLoopBoundsInPrefix();
 validateNoStackAssumptions();
-validateCoreDependencyDirection();
 validateChangelog(manifest);
 
 for (const name of agentNames.keys()) {

@@ -1,7 +1,7 @@
 ---
 name: gate-review
 description: Independently reviews the current diff for conformance to the approved plan, correctness, application security, contract compatibility, data and migration safety, reliability and test coverage — selecting review lenses by risk tier, verifying every finding against source, adversarially refuting Critical and High findings, then remediating and re-reviewing.
-argument-hint: "[base ref | review focus] | <pull/merge request URL | --pr [n]> [--publish] | --prepared <manifest>"
+argument-hint: "[base ref | review focus] | <pull/merge request URL | --pr [n]> [--publish]"
 disable-model-invocation: true
 model: inherit
 effort: high
@@ -40,10 +40,7 @@ command makes it a
 at its exact head commit. `${CLAUDE_PLUGIN_ROOT}/standards/hosted-review.md`
 owns that mode — how the target is resolved and cloned, what the panel is
 given, why nothing from it executes, and when `--publish` may write — and this
-skill diverts to it only where it says so. `--prepared <manifest>` as the
-first token is the same mode under an automated runner, whose own code resolved
-and materialised the target and owns publishing — that standard's §13 says what
-the session does and returns there. Every other argument, a bare number
+skill diverts to it only where it says so. Every other argument, a bare number
 included, keeps the meaning below. **Under `/himoa:work-item` this is always a
 local review**, whatever the work item's text contains.
 
@@ -407,8 +404,7 @@ unresolved blockers and risks · consumer handoff · readiness for validation.
 
 A hosted review fills the template's hosted-target section as
 `${CLAUDE_PLUGIN_ROOT}/standards/hosted-review.md` §12 says, and publishes only
-under its §8. A `--prepared` review returns the structured result that
-standard's §13 defines instead, and publishes nothing.
+under its §8.
 
 Do not commit, push, deploy, apply migrations, or claim production readiness.
 

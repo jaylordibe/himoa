@@ -64,10 +64,8 @@ with the next release that has a reason of its own.
 **The test is where the file is read from.** Anything under
 `plugins/himoa/` is copied into each consumer's plugin cache at
 install time and is frozen at whatever version they have; correcting it requires
-a release to reach them. So is anything the GitHub integration runs —
-`action.yml`, `.github/workflows/review.yml`, `integrations/github/` — which
-consumers pin by commit (below). Everything else in this repository is read
-live from GitHub and requires nothing.
+a release to reach them. Everything else in this repository is read live from
+GitHub and requires nothing.
 
 The bundled `plugins/himoa/README.md` is the awkward case: it
 ships in the payload, but nothing routes a user to it — `claude plugin details`
@@ -114,45 +112,6 @@ auto-updating machine at once, on its next session, and neither outcome is
 recoverable by editing this repository afterwards. Decide the bump before
 merging, not after — and decide the *change* on the understanding that there is
 no staging population between you and everyone.
-
-## The GitHub integration is released with the plugin
-
-Core, the plugin, the Action and the reusable workflow (`action.yml`,
-`.github/workflows/review.yml`, `integrations/github/`) share **one version**,
-because the Action executes Core from its own commit: a consumer's pin supplies
-the methodology the review mounts, the runtime pins and the publisher together.
-
-- **A development change is not a release.** Integration changes land on `main`
-  like any other change and wait for the next release; nothing is bumped or
-  tagged per change. A release is cut when there is something worth shipping —
-  a fix a consumer needs (a publisher defect, a runtime pin for a vulnerable
-  build) is worth shipping on its own.
-- **The release takes its class from everything it ships** by the usual rules:
-  the highest of Core's class and the integration's. **The integration's
-  compatibility promise is its interface** — the Action's inputs and outputs,
-  and the reusable workflow's `workflow_call` inputs, secrets and outputs.
-  Removing or renaming one, or changing an output's values, is MAJOR even when
-  Core is unchanged; a new optional input or output value is MINOR; a fix
-  behind an unchanged interface is PATCH. An integration-only release still
-  bumps `plugin.json`, which costs auto-updating plugin users a download with
-  nothing in it for them — the smaller harm than a fix that reaches nobody.
-- **A release is immutable.** It is the tag `v<version>` on one commit, and
-  that commit is never rewritten; a defect is fixed by the next release, never
-  by moving the tag. Consumers pin the **full commit SHA**, with the tag in a
-  comment (`uses: …@<sha> # v4.3.0`), because a tag can be moved and a commit
-  cannot.
-- **A candidate is a commit, not a release.** Before a release whose
-  integration changes need live validation, the candidate is a branch
-  (`release/<version>`) that `main` does not yet contain, so auto-updating
-  plugin users — who are served `main` — receive nothing from it. Testers pin
-  the candidate's full SHA. Fixes are new commits on the branch, and testers
-  move to the new SHA. When validation and any required human review are done,
-  the branch is merged and the release is tagged on the merged commit.
-  A candidate is never tagged as a release, and never announced as one.
-- **The two channels run independently.** The interactive plugin moves when
-  `version` on `main` changes; CI reviews move when a consumer moves the pin.
-  They can run different Core versions at once, and that is expected. Rolling
-  back is re-pinning for CI, and only rolling forward for the plugin.
 
 ## A release cut minutes ago can still absorb changes
 

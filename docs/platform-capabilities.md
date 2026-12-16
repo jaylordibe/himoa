@@ -125,13 +125,6 @@ framework's line on permissions is unchanged.
 | **Gemini CLI** | Projected, as the `/himoa:gate-review` command. Its subagents have no shell, which removes the execution path for lenses; whether the conducting session can clone and reach a host is UNKNOWN |
 | **GitHub Copilot** | Not applicable — no skill mechanism, so there is no `gate-review` to run in hosted mode |
 
-A **prepared** review (`gate-review --prepared`, `hosted-review.md` §13) is
-the mode an automated runner enters. The one runner that exists, the GitHub
-review integration, runs Claude Code headless; there the isolation comes from
-the runner's container and network, not from the host's sandbox
-([its architecture](github-integration-architecture.md#isolation)). No runner
-exists for the other hosts.
-
 
 ## The non-downgrade rule
 
