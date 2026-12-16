@@ -42,6 +42,15 @@ request could still do, if it broke Claude Code's tool restrictions, is spend
 it through that gateway — and the spend limit is what bounds that
 ([why](github-integration-architecture.md#isolation)).
 
+**A Claude subscription (Pro, Max, Ultra, Team, Enterprise) is not accepted
+here.** Its token cannot be held by the gateway, since Anthropic's terms bar a
+third-party tool from holding or passing on Claude.ai credentials, so it would
+sit in the container that reads the pull request, uncapped and tied to one
+person's account; and one member's token serving a team's pull requests is the
+credential sharing the consumer terms forbid. Spend a subscription where it
+belongs: each developer running `/himoa:gate-review` in their own Claude Code
+before pushing, with this capped key as the second look in CI.
+
 ```yaml
 name: Himoa review
 
