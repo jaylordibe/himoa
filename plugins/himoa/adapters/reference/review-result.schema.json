@@ -42,6 +42,7 @@
       "type": "boolean"
     },
     "lenses": {
+      "description": "The conductor and each lens this review launched. A lens the review did not select is left out, not listed as not run.",
       "type": "array",
       "maxItems": 12,
       "items": {
@@ -50,7 +51,10 @@
         "required": ["lens", "ran", "coverage"],
         "properties": {
           "lens": { "enum": ["conductor", "reviewer", "security", "tester", "contract", "data", "performance", "architect"] },
-          "ran": { "type": "boolean" },
+          "ran": {
+            "description": "False only when the lens was launched and returned no report.",
+            "type": "boolean"
+          },
           "coverage": { "type": "string", "maxLength": 1000 }
         }
       }

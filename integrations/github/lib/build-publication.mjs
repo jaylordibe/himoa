@@ -204,7 +204,6 @@ export function buildPublication({ result, binding, project, treeDir, previousFi
   // Completeness is checked here, deterministically, against the result's own
   // data — never taken on the session's word alone (hosted-review §13).
   const checks = [];
-  for (const lens of result.lenses) if (!lens.ran) checks.push(`the ${lens.lens} lens returned no report`);
   if (result.incompleteReasons.length > 0 && result.complete) checks.push('the review session reported complete while giving reasons it was not');
   if (['High', 'Critical'].includes(result.tier) && result.findings.some((f) => ['High', 'Critical'].includes(f.severity) && f.refutation !== 'survived')) {
     checks.push(`a Critical or High finding at ${result.tier} tier did not go through refutation`);
@@ -215,8 +214,21 @@ export function buildPublication({ result, binding, project, treeDir, previousFi
   const below = declared.tier && TIER_RANK[result.tier] < TIER_RANK[declared.tier];
   if (below) checks.push(`the repository declares ${declared.paths.length} changed path(s) high-risk (${declared.paths.slice(0, 3).join(', ')}), and the review classified the change ${result.tier}`);
   const checkedTier = below ? declared.tier : result.tier;
+  const floor = tierFloor();
+  // `ran: false` is a gap when the lens was launched, is the conductor, or is
+  // one the tier requires. A session may also list lenses it never selected as
+  // not run — the first live Low-tier review listed all seven — and a lens
+  // nobody launched and nothing requires was not missed. Launched is read from
+  // the session's own record, not its word; without that record every
+  // `ran: false` still counts.
+  const launched = new Set((Array.isArray(launches) ? launches : []).map((launch) => launch.lens).filter(Boolean));
+  for (const lens of result.lenses) {
+    if (lens.ran) continue;
+    const owed = !Array.isArray(launches) || lens.lens === 'conductor' || launched.has(lens.lens) || floor[checkedTier]?.has(lens.lens);
+    if (owed) checks.push(`the ${lens.lens} lens returned no report`);
+  }
   if (!Array.isArray(launches)) checks.push('the session\'s record of its subagents was not available, so no lens can be shown to have run');
-  else checks.push(...evidenceReasons({ result: { ...result, tier: checkedTier }, launches, floor: tierFloor() }));
+  else checks.push(...evidenceReasons({ result: { ...result, tier: checkedTier }, launches, floor }));
   if (counts.invalid > 0) checks.push(`${counts.invalid} confirmed finding(s) could not be located in the head tree and were not published: ${locateFailureText(locateFailures)}`);
   reasons.push(...checks);
   const complete = result.complete && runReasons.length === 0 && checks.length === 0;

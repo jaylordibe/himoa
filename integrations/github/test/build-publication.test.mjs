@@ -145,6 +145,29 @@ test('resolved without evidence, or with evidence that touches security, is repo
   assert.deepEqual(p.previous.map((x) => x.status), ['unknown', 'unknown']);
 });
 
+test('a lens listed as not run counts only if it was launched, is the conductor, or the tier requires it', () => {
+  // The first live Low-tier review listed every unselected lens as not run.
+  const notRun = (lens) => ({ lens, ran: false, coverage: '' });
+  const lowFinding = finding({ severity: 'Medium' });
+  const low = (lenses, launches) => build(reviewResult({ tier: 'Low', lenses: [{ lens: 'conductor', ran: true, coverage: 'x' }, ...lenses], findings: [lowFinding] }), { launches });
+
+  const unselected = low(['reviewer', 'security', 'tester', 'contract', 'data', 'performance', 'architect'].map(notRun), []);
+  assert.equal(unselected.result.complete, true, unselected.result.incompleteReasons.join('; '));
+
+  const launchedButSilent = low([notRun('data')], [{ lens: 'data', prompt: 'review', status: 'failed' }]);
+  assert.equal(launchedButSilent.result.complete, false);
+  assert.ok(launchedButSilent.result.incompleteReasons.includes('the data lens returned no report'));
+
+  const conductorSilent = build(reviewResult({ tier: 'Low', lenses: [notRun('conductor')], findings: [lowFinding] }), { launches: [] });
+  assert.ok(conductorSilent.result.incompleteReasons.includes('the conductor lens returned no report'));
+
+  const requiredSilent = build(reviewResult({ tier: 'Medium', lenses: [notRun('reviewer')], findings: [lowFinding] }), { launches: [] });
+  assert.ok(requiredSilent.result.incompleteReasons.includes('the reviewer lens returned no report'));
+
+  const noRecord = build(reviewResult({ tier: 'Low', lenses: [notRun('data')], findings: [lowFinding] }), { launches: undefined });
+  assert.ok(noRecord.result.incompleteReasons.includes('the data lens returned no report'));
+});
+
 test('completeness is checked against the result, not taken on the session\'s word', () => {
   const cases = [
     [reviewResult({ lenses: [{ lens: 'reviewer', ran: true, coverage: 'x' }, { lens: 'tester', ran: false, coverage: '' }] }), /tester lens returned no report/],

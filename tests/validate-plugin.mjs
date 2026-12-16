@@ -2728,6 +2728,13 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'the result schema tells the session to number cited lines from the head-tree file, not the diff',
     patterns: [/as numbered in the file at path in the head tree/, /a line's position in the diff file is not its line number/],
   },
+  // 4.3.1: the second live run listed every unselected lens as not run, which
+  // the publisher reads as a lens that returned nothing.
+  {
+    file: 'reference/review-result.schema.json',
+    guarantee: 'the result schema lists only the lenses a review launched, and not run means launched with no report',
+    patterns: [/A lens the review did not select is left out, not listed as not run\./, /False only when the lens was launched and returned no report\./],
+  },
   // 4.3.0: a runner's publisher keeps §10 exactly — the rule an earlier draft
   // narrowed for a moved target, and the release restored.
   {
