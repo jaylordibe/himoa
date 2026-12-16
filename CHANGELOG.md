@@ -89,8 +89,9 @@ you adopt the workflow.
   not its report — or of a pull request too large to review is published as
   incomplete, never clean, and a configuration error fails the job.
   Posts as `github-actions[bot]` or as your own GitHub App. Setup:
-  [docs/github-review.md](docs/github-review.md); decisions and residual risks:
-  [docs/github-integration-architecture.md](docs/github-integration-architecture.md).
+  [docs/github-review.md](https://github.com/jaylordibe/himoa/blob/v4.3.1/docs/github-review.md); decisions and residual risks:
+  [docs/github-integration-architecture.md](https://github.com/jaylordibe/himoa/blob/v4.3.1/docs/github-integration-architecture.md). Both
+  were removed in 5.0.0; the links point at the 4.3.1 copies.
   **Not yet validated on live GitHub runs** — follow the guide's rollout
   checklist before relying on it.
 - **`gate-review --prepared <manifest>`** (`standards/hosted-review.md` §13).
