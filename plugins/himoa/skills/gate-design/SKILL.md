@@ -108,6 +108,16 @@ states, in a line or two, what each affected person now experiences —
 including the failure they can hit — and any expected behaviour left out, with
 its effect. A plan is never written only to hold the walk.
 
+**When the outcome spans independently configured or processed variants** —
+domains, tenants, channels, sources — establish what
+`${CLAUDE_PLUGIN_ROOT}/standards/repository-evidence.md` §5b lists: per-variant
+or aggregate reporting, one variant succeeding while another yields nothing,
+disabled, failed and pending variants, whether silence is intended, and which of
+queued, persisted and delivered the outcome means. Each settled answer becomes a
+§9 test row; each unsettled one that changes what a person sees is a §13
+product decision — on a Low change, a line in its short approach and a question
+to the human.
+
 Do not silently decide unresolved product behaviour.
 
 ## 2. Map repository reality
@@ -343,6 +353,18 @@ its consumers — launch the `contract` lens, or `architect` for an ownership or
 boundary decision, briefed with that one decision and the source locations. A
 comparison the map already settles launches nothing.
 
+**When the change meets a landing-site condition** in
+`${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.7 — an independent
+responsibility, job or entry point, domain-specific behaviour, a discriminator
+branched on across responsibilities, its own lifecycle or failure handling, a
+domain split — the compared approaches include where the behaviour lands:
+existing owner, sibling, shared or new component, judged on the affected
+component's existing responsibilities as the map evidences them. Where the map
+does not establish those, the `architect` launch above is the one that does,
+on that decision alone. Where variants differ, §3.8 there decides between
+configuration and a pattern, on how they differ rather than how many there are.
+An ordinary localized change meets no condition and owes none of this.
+
 **The smallest scope is sized to the experience, never the experience to the
 scope.** An approach that is smaller or narrower because it delivers less than
 the people need is not the small option; it is a lesser feature, and choosing
@@ -390,6 +412,11 @@ What the plan must decide, because the sources cannot decide it:
 - which response fields are sensitive, and what the output shape exposes;
 - the exact persisted shape, its lifecycle and its uniqueness rules;
 - whether new asynchronous work belongs on a queue or a schedule;
+- where each new responsibility lands, when
+  `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.7 applies, and which
+  dependents of a split or moved model change with it;
+- any prerequisite refactoring, as its own behaviour-preserving slice when
+  `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.9 calls it significant;
 - the migration, consolidated and **prepared but not applied**.
 
 Two worksheets carry the per-field detail those bullets only name:

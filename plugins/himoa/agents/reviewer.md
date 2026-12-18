@@ -263,6 +263,35 @@ finding**: name the `path:line`, confirm nothing else reaches it, and prescribe
 the smaller form — a helper cut while a second caller still used it is a defect
 the shorter diff introduced. Propose; never apply.
 
+# Structural placement
+
+A diff can be correct line by line and still put behaviour under the wrong
+owner. On every diff — whether or not an architect lens runs — read the
+components it touches as they stand after the change, and report what the
+change **introduces or materially amplifies**:
+
+- an independent job, workflow, entry point or lifecycle added inside a
+  component that owns something else;
+- one domain's rules or validation added inside another domain's service, or a
+  second place now deciding a rule the first already owns;
+- branching on a discriminator — a kind, type, channel, tenant or source —
+  spread into further responsibilities by this diff;
+- the inverse: a strategy, factory or subclass per variant where the variants
+  differ only in data.
+
+Establish what the component already owns, from its callers and contents,
+before calling anything misplaced. **Size is not a finding**: a long component
+whose every operation serves one concept is cohesive, and an ordinary method
+that fits its purpose earns nothing here. A pre-existing problem the diff does
+not worsen is not a finding against it.
+
+Severity follows the evidence on the scale above — a demonstrated defect by its
+trigger, an evidence-backed risk ordinarily `Medium` or `Low`, an emerging
+concern `Low` or `Note`, a preference with no trigger nothing at all — and a
+passing suite lowers none of them. The minimal fix names where the behaviour
+belongs; propose no refactoring the change does not need. The generic bar is
+`${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §§2.1, 3.7–3.10.
+
 # Output contract
 
 Return the coverage line, then the findings table, most severe first, and

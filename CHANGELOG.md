@@ -12,6 +12,67 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 5.1.0 — 2026-12-18
+
+Design and review now judge **where** behaviour belongs, not only how much is
+built. Until now the ladder and the necessity test cut over-building, and the
+same rules rewarded the opposite failures: a new responsibility folded into
+whichever component was nearest because that was the "lower rung", and a
+discriminator branched on in every layer because a component per variant "is a
+structure". No new gate, agent, refusal, turn ceiling, charter line or
+configuration. No action required.
+
+### Changed workflow
+
+- **`standards/architecture.md` §2.1** states ownership as a constraint on
+  minimality: the smallest *architecturally sound* solution, one reason to
+  change per component, reuse only by the appropriate owner, and repository
+  convention as evidence rather than proof. Size is never a measure of
+  cohesion. §3.5 now accepts an evidenced independent responsibility as a
+  concrete reason; the bare phrase "separation of concerns" still is not one.
+- **A landing-site decision, only when the change gives one** (§3.7). A new
+  independent job, workflow or entry point, domain-specific behaviour, a
+  discriminator branched on across responsibilities, its own lifecycle or
+  failure handling, or a domain split: `gate-design` then compares existing
+  owner, sibling, shared and new component on the affected component's
+  evidenced responsibilities, and records the choice as one `Decision` row in
+  the plan. A split names every dependent of the old model with a disposition.
+  An ordinary localized change owes nothing, and nothing here is a module-wide
+  audit.
+- **Variation decides the pattern** (§3.8): variants that differ only in data
+  are configuration; divergent behaviour or ownership may justify a pattern at
+  two. The rule of three is not a count to wait for, and no pattern is mandated.
+- **Prerequisite refactoring** (§3.9) is in scope only when the feature cannot
+  otherwise land with sound ownership; a significant one is its own
+  behaviour-preserving slice, offered as its own commit. Unrelated existing
+  problems are reported, never restructured on the way past.
+- **Review.** `reviewer` reads structural placement on every diff, so
+  localized work needs no `architect` launch; `architect` judges cumulative
+  structure in both directions. Findings are sized by §3.10 on the unchanged
+  severity scale — demonstrated defect, evidence-backed risk, emerging concern,
+  speculative preference (not a finding) — and a passing suite lowers none. In
+  `gate-review` a verified misplacement at `Medium` or above is never reported
+  as a clean review: it is fixed inside the approved design or routed to the
+  human under the existing architecture-approval rule. `architect` is selected
+  for a landing-site decision under the existing applicability table.
+- **Variants in requirements** (`standards/repository-evidence.md` §5b):
+  `write-ticket` and `gate-design` establish per-variant or aggregate
+  reporting, one variant succeeding while another yields nothing, disabled,
+  failed and pending variants, intended silence, and whether selected, queued,
+  persisted and delivered differ — as criteria, edge cases and tests, or as
+  open questions. None is invented. `standards/testing.md` §3 lists the
+  mixed-state scenario.
+
+### New
+
+- Fixture `content-pipeline/` and twelve `architecture-*` behavioural cases,
+  graded by the new `architectural-judgment` rubric, covering both directions:
+  an ordinary method and a Direct fix stay light, a data-only variant gets no
+  pattern, a large cohesive component is not flagged, divergent variants and an
+  independent job get a placement comparison, a split reaches its dependents,
+  discriminator spread and a placement defect behind green tests are reported,
+  queued is not delivered, and a pre-existing problem stays out of scope.
+
 ## 5.0.0 — 2026-12-17
 
 The GitHub pull-request review (4.3.0, 4.3.1) is withdrawn. The plugin

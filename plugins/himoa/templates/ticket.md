@@ -175,7 +175,7 @@ suggestion. Where a row is unknown, it is an open question, not a blank.
 
 | # | Situation | Expected behaviour | Status |
 |---|---|---|---|
-| E1 | [invalid input, caller not permitted, empty set, partial failure mid-way, repeated or concurrent attempt — whichever of these the outcome can meet] | | decided / open question Q1 |
+| E1 | [invalid input, caller not permitted, empty set, partial failure mid-way, repeated or concurrent attempt, one independent variant succeeding while another yields nothing — whichever of these the outcome can meet] | | decided / open question Q1 |
 | E2 | [the situation specific to this outcome] | | |
 
 ## 7. Contract and data touchpoints

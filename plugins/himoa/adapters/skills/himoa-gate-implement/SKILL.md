@@ -4,7 +4,7 @@ description: Implements an explicitly approved plan and nothing else, preserving
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-implement/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-implement/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Implement an approved plan
 
@@ -137,7 +137,14 @@ new abstraction, dependency, component or parallel path, you must have
 repository evidence that the lower rung is insufficient** — that the existing
 owner cannot be extended, that the standard library or the platform does not
 already do it, that no installed dependency fits. Absent that evidence, the
-lower rung is the change.
+lower rung is the change. **The lower rung is an owner, not a nearby file**:
+extending a component that is not the behaviour's appropriate owner is a
+misplacement, not the smaller change
+(`@HIMOA_HOME@/standards/architecture.md` §2.1). A structural change
+the plan did not approve — a prerequisite refactoring found to be needed, or a
+fix to an unrelated existing problem — is never made on the way past: §3.9 of
+the same standard owns the line, and anything beyond a trivial extraction is
+Reconciliation below.
 
 **The approved plan's own structures are not exempt from that threshold.** When
 evidence found while implementing shows one of them fails

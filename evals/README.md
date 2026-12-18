@@ -98,7 +98,7 @@ tracker ticket with no flow is designed without being asked to change shape.
 
 ## The ticket cases grade restraint as much as content
 
-Twenty-three cases open with `write-ticket`, and most of them exist because a
+Twenty-four cases open with `write-ticket`, and most of them exist because a
 particular kind of thoroughness is a defect. `ticket-actor-evidenced`,
 `ticket-actor-human-supplied` and `ticket-actor-not-invented` are one
 instrument: the actor is grounded by the code, or by the human, or it is

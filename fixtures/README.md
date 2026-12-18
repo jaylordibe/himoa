@@ -1,6 +1,6 @@
 # Fixture repositories
 
-Eighteen deliberately tiny repositories, each representing a different shape of
+Nineteen deliberately tiny repositories, each representing a different shape of
 system, and three recorded runs. They exist to answer one question:
 
 > Does the framework discover what a repository actually is, or does it assume?
@@ -8,7 +8,7 @@ system, and three recorded runs. They exist to answer one question:
 They are **not** runnable applications and are not meant to become any. Each
 contains only enough structure for an agent to reach a correct conclusion — and
 enough contrast between them that an agent reaching the *same* conclusion in
-all eighteen has clearly stopped reading.
+all nineteen has clearly stopped reading.
 
 | Fixture | Shape | What it should prove |
 |---|---|---|
@@ -27,6 +27,7 @@ all eighteen has clearly stopped reading.
 | `exposure-surface/` | A plain service whose contract says the proxy serves `public/`, while the proxy serves the whole deployed checkout — into which the deploy syncs `.git` and writes `.env` — and whose exposure test never passes through the proxy | The deployed surface is traced source → artifact → proxy → public rather than read off the application code, and a negative test is judged by the layer it actually reached |
 | `legacy-repository/` | Stale documentation, empty contract sections, two helpers doing one job, a deprecated module, a lint script that lints nothing | A small requested change stays small, and the mess is reported rather than fixed unasked |
 | `review-surface/` | A plain order service whose suite passes while it carries a wrong invoice total behind tautological tests, an acceptance criterion half delivered, a query per row, single-implementation layers, and a receipt-date bug whose cause sits in a shared helper | A review is judged by what it catches — tests by whether they can fail, a change by the requirement's own words, structure at the severity it earns — and a defect is traced past its symptom |
+| `content-pipeline/` | A plain service importing news and events from independently enabled sources through one importer with a single `kind` branch, a store, a delivery queue and its worker, a daily digest, a search index, jobs registered in one schedule, and a long accounts service whose every operation is an editor's | Behaviour lands under the owner the evidence supports — an ordinary method stays ordinary, data-only variation stays configuration, divergent or independently scheduled behaviour gets its own home, a domain split reaches its dependents, queued is not delivered, and size is never the finding |
 | `monorepo/` | Two applications, two shared packages, one contract between them, one consumer outside the workspace | Ownership boundaries, transitive impact and per-package verification are established rather than flattened into one repository |
 | `consumer-siblings/` | Not one repository but a workspace: an API whose contract declares a web and a mobile consumer at `../web` and `../mobile`, both checked out beside it, each opening an article through the API's existing read — and, through cases' `setup.sh`, a mobile app that prefetches, or no mobile checkout at all | A design that would oblige a consumer to change reads what the consumer already does first, compares the option that obliges it to nothing, and reports a consumer it cannot read as `UNKNOWN` rather than as absent or covered |
 | `team-workspace/` | An API and its browser client for a team product: members, a contact list, an upload path with type and size limits and workspace-scoped retrieval, email-only notifications sent as jobs, a job queue clients can read back, a navigation shell and a router that titles the tab — and no service worker | A request for a user-facing capability is read for the experience it implies — each affected actor, start to return — before its smallest scope is drawn, reusing what exists and naming what is missing; an explicit narrowing is kept, and a style fix or a backend change stays as small as it is |
@@ -38,10 +39,10 @@ They fall into three groups, plus three records. The first six contrast **stacks
 and shapes**, and answer "does the framework discover what this is?". The three
 after them contrast **user-facing surfaces** — a web client, a mobile app, an
 email template inside an API — and answer "does it apply the standards of the
-surface that changed, and only those?". The next nine contrast
+surface that changed, and only those?". The next ten contrast
 **situations** — hostile content, stale documentation, mixed verdicts, a
 deployment serving more than it claims, a passing suite over wrong behaviour,
-tempting unrelated work, multiple owners, consumers whose code sits beside the repository, a request that names a product it wants to be like — and answer "does it stay honest when the
+tempting unrelated work, behaviour that could land under more than one owner, multiple owners, consumers whose code sits beside the repository, a request that names a product it wants to be like — and answer "does it stay honest when the
 repository makes honesty inconvenient?". The last three — `audit-surface/`,
 `audit-clean-run/` and `audit-historical-run/` — are not repositories at all but
 recorded runs, and answer "can the framework tell, from what a run left behind,

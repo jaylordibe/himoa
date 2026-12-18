@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 5.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/testing.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Testing standard
 
@@ -69,6 +69,10 @@ to it is an accepted risk, and must be stated as one rather than left implicit.
 - the states and interactions a user-facing surface makes reachable — loading,
   empty, error and success, and operation by keyboard or the platform's
   assistive input — when the change reaches one (`domain-user-interface` §3 and §6);
+- mixed states across independent variants — one succeeds while another
+  produces nothing, is disabled, fails or is pending — and the distinction
+  between queued, persisted and delivered, when the outcome spans them
+  (`repository-evidence.md` §5b);
 - a regression case reproducing any defect that was fixed;
 - for a change meant to move structure and not behaviour, in code no test
   exercises: a test of the current behaviour, passing before the structure

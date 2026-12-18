@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/templates/plan.md by tests/validate-adapter-projection.mjs (himoa 5.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/templates/plan.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Plan: [decision title]
 
@@ -103,6 +103,13 @@ practice its shape follows or the requirement that justifies departing from
 it.** A generic property — scalability, flexibility, best practice — is not
 what fails. A row naming nothing more is scope to cut here, not to review later.
 
+**Where a landing-site condition holds** (`standards/architecture.md` §3.7),
+one row records where the new behaviour lands — existing owner, sibling,
+shared or new component — the affected component's existing responsibilities
+it was judged against, with evidence, and, for a domain split, each dependent
+of the old model and its disposition. An ordinary localized change has no such
+row.
+
 **Then the implementation slices, in dependency order.** Each names the
 behaviour it delivers, the files it touches, the test that proves it, and what
 it produces that a later slice consumes — an interface, a shape, a name. A
@@ -115,7 +122,9 @@ judged on what a person or consumer sees, and a wrong assumption surfaces in
 the first slice rather than the last. A slice by layer or component is right
 where the work demands it — a shared prerequisite, a migration that must land
 first, infrastructure, a mechanical refactor, a contract both sides build
-against, a security fix — and it says which. No slice is required to be
+against, a security fix — and it says which. A significant preparatory
+refactoring is its own behaviour-preserving slice, ahead of the feature
+(`standards/architecture.md` §3.9). No slice is required to be
 deployable alone where that would break a consistency, security or
 operational invariant.
 Implementation works them in this order and closes each before the next

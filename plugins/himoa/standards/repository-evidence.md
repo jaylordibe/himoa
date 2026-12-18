@@ -368,6 +368,34 @@ accessibility wherever it decides whether they can.
 "no notifications" is a decision already made, carried as stated; the walk
 still applies to what remains in scope.
 
+## 5b. Outcomes across independent variants
+
+When an outcome spans variants that are **independently configured or
+independently processed** — domains, tenants, channels, sources, feeds,
+regions — the request usually describes the case where all of them behave
+alike, and the people it serves meet the cases where they do not. Where such
+variants are in the outcome, establish, from the request, the repository or the
+human:
+
+- whether reporting is **per variant or aggregate**;
+- what the person sees when **one variant succeeds and another produces
+  nothing** — and whether "nothing" there is distinguishable from "failed" or
+  "did not run";
+- what happens when a variant is **disabled, fails, or is still pending**;
+- whether **silence** — no message, no row, no entry — is intended, and whether
+  it is unambiguous to the person reading it;
+- whether **selected, queued, processed, persisted and delivered** are
+  different observable outcomes here. Work accepted onto a queue has not been
+  persisted, and work persisted has not been delivered; an outcome that counts
+  or reports one of them names which.
+
+Each answer is a criterion or an edge case with its mixed-state test, or an
+open question. **None is invented**: where neither the request nor the
+repository settles one and it materially changes what the person sees, it is
+product behaviour for the human, raised through the open questions, never
+decided by the design. An outcome with no independent variants owes nothing
+here.
+
 ## 6. When the repository's own documentation is wrong
 
 Repository documentation outranks a ticket but is outranked by code. When

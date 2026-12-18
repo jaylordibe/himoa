@@ -1914,6 +1914,81 @@ const NORMATIVE_ANCHORS = [
     guarantee: 'review routes an approved structure that fails the necessity test to the human instead of removing it, and does not reopen approved decisions without new evidence',
     patterns: [/does not remove a structure the approved plan introduced/i, /reopened only on\s+evidence/i],
   },
+  // Architectural discipline (5.1.0). The ladder and the necessity test above
+  // cut over-building; on their own they also reward the opposite failures — a
+  // responsibility folded into whatever owner is nearest because that is the
+  // "lower rung" (mis-engineering), and a discriminator branched on in every
+  // layer because a component per variant "is a structure" (under-engineering).
+  // These anchors pin the counterweights, and pin the bounds that keep them
+  // from becoming ceremony: the landing-site assessment is conditional and never
+  // a module-wide audit, size is never a finding, variation in data is
+  // configuration, the severity scale is not changed, and a pre-existing problem
+  // is not scope. Each half fails separately, which is why both are pinned.
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'ownership constrains minimality: the smallest architecturally sound solution, one reason to change, reuse only by the appropriate owner, convention is evidence and not proof, and size is not a measure of cohesion',
+    patterns: [/### 2\.1 Responsibility and ownership/, /smallest architecturally sound solution/i, /architectural correctness constrains\s+minimality/i, /Reuse requires ownership/i, /Convention informs; it does not certify/i, /Size is not a measure/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'an independent responsibility evidenced under §2.1 is a concrete reason under the necessity test, and the bare phrase is still not',
+    patterns: [/independent responsibility shown under §2\.1/i, /bare phrase\s+"separation of concerns" still does not/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'the landing-site assessment is owed only on named conditions, decides among existing owner, sibling, shared or new component on evidence, reaches the dependents of a split model, and is never a module-wide audit',
+    patterns: [/### 3\.7 The landing site/, /repeated across more than one responsibility/i, /\*\*the existing owner\*\*, \*\*a sibling\s+component\*\*/i, /reaches what depended on the old model/i, /not a module-wide audit/i, /ordinary, localized\s+change/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'variation in data is configuration; divergent behaviour or ownership may justify a pattern at two; no pattern is mandated; under-engineering is a defect',
+    patterns: [/### 3\.8 Variation and patterns/, /differ only in data/i, /rule of three is a heuristic/i, /No pattern,\s+class count or abstraction is mandated/i, /Under-engineering is a defect/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'prerequisite refactoring is in scope only when the feature needs it, a significant one is its own behaviour-preserving slice, and unrelated problems are never restructured on the way past',
+    patterns: [/### 3\.9 Prerequisite refactoring/, /cannot\s+otherwise land with appropriate ownership/i, /never restructured on the\s+way past/i, /behaviour-preserving/i],
+  },
+  {
+    file: 'standards/architecture.md',
+    guarantee: 'architectural findings use the existing severity scale unchanged, are placed by evidence from defect to speculative preference, and are not cleared by a passing suite',
+    patterns: [/### 3\.10 Sizing an architectural finding/, /adds no severity and changes\s+none/i, /speculative preference/i, /A passing suite does not clear one/i],
+  },
+  {
+    file: 'standards/repository-evidence.md',
+    guarantee: 'outcomes across independent variants establish per-variant reporting, mixed and pending states, silence, and queued versus persisted versus delivered — and invent none of them',
+    patterns: [/## 5b\. Outcomes across independent variants/, /per variant or aggregate/i, /one variant succeeds and another produces\s+nothing/i, /selected, queued, processed, persisted and delivered/i, /\*\*None is invented\*\*/],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'the design gate establishes variant mixed states and, only on a landing-site condition, compares where new behaviour lands',
+    patterns: [/repository-evidence\.md` §5b/, /landing-site condition/i, /architecture\.md` §3\.7/, /owes none of this/i],
+  },
+  {
+    file: 'templates/plan.md',
+    guarantee: 'the plan records a landing-site decision as one Decision row, and a significant preparatory refactoring as its own slice',
+    patterns: [/landing-site condition holds/i, /significant preparatory\s+refactoring is its own behaviour-preserving slice/i],
+  },
+  {
+    file: 'skills/write-ticket/SKILL.md',
+    guarantee: 'a ticket spanning independent variants carries their mixed states as edge cases or questions',
+    patterns: [/repository-evidence\.md` §5b/],
+  },
+  {
+    file: 'agents/reviewer.md',
+    guarantee: 'the default lens reads structural placement on every diff, never flags size, and is not lowered by a passing suite',
+    patterns: [/# Structural placement/, /\*\*Size is not a finding\*\*/, /passing suite lowers none/i, /introduces or materially amplifies/i],
+  },
+  {
+    file: 'agents/architect.md',
+    guarantee: 'the architect lens judges cumulative structure, both directions, and sizes structural findings by evidence',
+    patterns: [/Cumulative structure/, /Size alone is never the finding/i, /Under-built as well as over-built/i, /passing suite does not lower/i],
+  },
+  {
+    file: 'skills/gate-review/SKILL.md',
+    guarantee: 'a verified misplacement is sized by its trigger, never reported as a clean review, and routed to the human when its fix changes approved ownership',
+    patterns: [/Misplacement is not a complexity note/i, /never reported as a clean review/i, /architecture\.md` §3\.7/],
+  },
   // The framework's own fan-out is a scope source if nothing says otherwise.
   // Several lenses over one small request name, between them, every gap the
   // repository has; each is real, each is cited, and the union of them arrives

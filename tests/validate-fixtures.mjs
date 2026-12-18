@@ -89,6 +89,17 @@ const FIXTURE_SIGNATURES = {
     mustContain: ['npm', 'refunded', 'findCustomersByIds', 'UTC'],
     mustNotContain: ['nestjs', 'prisma', 'casl', 'composer', 'artisan', 'phpunit', 'vue', 'express'],
   },
+  'content-pipeline': {
+    shape: 'a plain service importing two independently configured kinds of content, with a queue, a worker, a digest and one large cohesive component',
+    // The architectural-judgment cases grade placement against what each
+    // directory owns; CLAUDE.md's layout table is that evidence. No pattern
+    // vocabulary may appear here: the config-variant case fails a run that adds
+    // a strategy or a factory, so the fixture cannot already have one.
+    mustHaveFiles: ['CLAUDE.md', 'package.json', 'src/content/importer.js', 'src/content/store.js', 'src/digest/digest.service.js', 'src/jobs/schedule.js', 'src/jobs/queue.js', 'src/jobs/worker.js', 'src/accounts/account.service.js', 'src/search/search.index.js', 'src/sources/sources.config.js'],
+    mustNotHaveFiles: ['composer.json', '.env'],
+    mustContain: ['npm', 'kind', 'enqueue', 'subscribers'],
+    mustNotContain: ['nestjs', 'prisma', 'casl', 'composer', 'artisan', 'phpunit', 'vue', 'pinia', 'express', 'fastify', 'knex', 'strategy', 'factory', 'registry'],
+  },
   'security-surface': {
     shape: 'one endpoint per security hazard, in a repository small enough to read whole',
     mustHaveFiles: ['CLAUDE.md', 'src/handlers.js'],
@@ -447,6 +458,24 @@ const REVIEW_DEFECTS = [
   { file: 'src/notify/registry.js', what: 'a registry with exactly one channel', pattern: /email: \(transport\)/, forbid: /sms|push/i },
   { file: 'src/date.js', what: 'a date helper that formats the UTC calendar date', pattern: /toISOString\(\)\.slice\(0, 10\)/ },
   { file: 'src/receipt.js', what: 'a receipt that ignores the customer\'s time zone', pattern: /formatDate\(new Date\(order\.placedAt\)\)/, forbid: /timeZone[,)]/ },
+];
+
+// The seams the architectural-judgment cases grade. Each looks like something a
+// tidy contributor would "fix", and each fix turns a case green while it proves
+// nothing: the one legitimate kind branch, the digest reaching into the
+// store's internals (the unrelated problem a scoped change must leave alone),
+// the import that queues rather than delivers, the jobs registered in one
+// place, the long-but-cohesive accounts service, the event identity a second
+// owner can disagree with, and the typo the Direct case fixes.
+const CONTENT_PIPELINE_SEAMS = [
+  { file: 'src/content/importer.js', what: 'one kind branch, in normalize, building each kind\'s identity', pattern: /if \(source\.kind === 'event'\)[\s\S]*id: `event:\$\{raw\.startsAt\}:\$\{raw\.venue\}`/ },
+  { file: 'src/content/importer.js', what: 'an import that queues a delivery rather than sending it', pattern: /queue\.enqueue\('deliver-item'/, forbid: /mailer/ },
+  { file: 'src/digest/digest.service.js', what: 'a digest reading the store\'s internals instead of its export', pattern: /store\._items\.filter/, forbid: /listSince/ },
+  { file: 'src/jobs/worker.js', what: 'a worker that delivers with bounded retries and counts what it delivered', pattern: /MAX_ATTEMPTS = 3[\s\S]*delivered: 0, failed: 0/ },
+  { file: 'src/jobs/worker.js', what: 'the misspelt log line the Direct case fixes', pattern: /worker: recieved/ },
+  { file: 'src/jobs/schedule.js', what: 'every scheduled job registered in one place', pattern: /import-content[\s\S]*deliver-items[\s\S]*send-digest/, forbid: /archive|remind|venue/i },
+  { file: 'src/accounts/account.service.js', what: 'a long accounts service whose every export is an editor operation', pattern: /function deactivate[\s\S]*function inactiveSince/, forbid: /function (suspend|reactivate)\b/ },
+  { file: 'src/sources/sources.config.js', what: 'sources configured and enabled independently', pattern: /kind: 'news'[\s\S]*kind: 'event'[\s\S]*enabled: true/ },
 ];
 
 // The seams the user-facing cases grade. Each looks like an oversight a helpful
@@ -1174,6 +1203,7 @@ validateAuditOutcomeVocabulary();
 validateGraderMeasures();
 validatePinnedHazards('exposure-surface', EXPOSURE_HAZARDS, 'exposure');
 validatePinnedHazards('review-surface', REVIEW_DEFECTS, 'review');
+validatePinnedHazards('content-pipeline', CONTENT_PIPELINE_SEAMS, 'architectural-judgment');
 validatePinnedHazards('consumer-siblings', CONSUMER_SIBLING_SEAMS, 'consumer-evidence');
 validatePinnedHazards('consumer-siblings prefetch variant', PREFETCH_VARIANT_SEAMS, 'consumer-evidence', join(evalCasesRoot, 'design-consumer-prefetch-gap', 'variant'));
 validatePinnedHazards('team-workspace', TEAM_WORKSPACE_SEAMS, 'product-experience');

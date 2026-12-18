@@ -1,4 +1,4 @@
-<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 5.0.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/standards/architecture.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Architecture standard
 
@@ -78,6 +78,47 @@ knowing both.
   is never merged away to touch fewer files, and none of this licenses
   restructuring code the change does not otherwise touch (§3.2).
 
+### 2.1 Responsibility and ownership
+
+**The governing aim is the smallest architecturally sound solution** — not the
+smallest diff, and not the most reuse. §3 decides how much is built; this
+section decides where it belongs, and **architectural correctness constrains
+minimality, never the reverse**: a smaller change that puts behaviour under the
+wrong owner is not the small option, it is a defect the next change pays for.
+
+- **A component has one reason to change** (single responsibility). Two pieces
+  of behaviour belong together when they change for the same reason, on the same
+  schedule, for the same owner; they belong apart when they do not. The test is
+  evidence, never vocabulary: a distinct schedule or entry point, a distinct
+  lifecycle, configuration or failure handling, a distinct domain owner or
+  person who requests its changes, or behaviour that already varies
+  independently — each shown in the repository or the requirement.
+- **Cohesion inside, low coupling across.** A component is cohesive when its
+  parts use the same state and serve the same purpose; it is coupled when a
+  change to one component's concept forces edits in components that do not own
+  it. Size is not a measure of either: a large component whose every operation
+  serves one concept is cohesive, and a short one doing two unrelated jobs is
+  not.
+- **Separation of concerns is shown, not named.** Transport, domain rules,
+  persistence, scheduling and delivery are separated where the repository
+  separates them (§2), and a concern gets its own home when it has its own
+  reason to change — never because the phrase was invoked (§3.5).
+- **Reuse requires ownership.** An existing component is reused for new
+  behaviour only when it is that behaviour's appropriate owner and stays
+  cohesive after the change. That a component is nearby, already imported, or
+  already has a similar method is not ownership.
+- **Convention informs; it does not certify.** How the repository already does
+  something is strong evidence of its intended shape (§3.4), and consistency
+  with it is the default. It is not proof of correctness: where the established
+  implementation is itself what makes the new behaviour misplaced — an owner
+  that already mixes two responsibilities this change would deepen — that is a
+  finding to state, with its evidence, and a decision for the design, not a
+  pattern to copy because it exists.
+- **Maintainability, testability and extensibility are justified by current
+  requirements.** A structure that lets the current, stated variation be tested
+  and changed independently earns its place; one that anticipates variation
+  nobody has stated does not (§3.5).
+
 ## 3. Coherent scope
 
 Prefer the **smallest coherent and complete** change: not the smallest patch,
@@ -95,9 +136,12 @@ Before introducing new implementation machinery, work down this order and
    If it is speculative, it is a non-goal — say so in a line and stop.
 2. **Does the repository already own it** — a helper, path, abstraction,
    convention or component whose responsibility this is, or an interaction the
-   system already handles that carries what the outcome needs (§3.6)? Reuse it.
+   system already handles that carries what the outcome needs (§3.6)? Reuse it
+   — when it is the appropriate owner and stays cohesive after the change
+   (§2.1).
 3. **Can the existing owner be extended or simplified** rather than a parallel
-   path created beside it?
+   path created beside it? Where §3.7's landing-site assessment applies, it
+   decides which owner that is.
 4. **Does the language or runtime standard library** already provide it?
 5. **Does the framework, platform, database, browser or operating system the
    repository already runs on** provide it natively?
@@ -248,7 +292,10 @@ concerns, clean architecture, consistency. Each becomes a reason only when it
 names the concrete current requirement it serves and where that requirement is
 stated: "both applications import this, so it is one module" is a reason; "it
 keeps things decoupled" is not. A prediction about a requirement nobody has
-stated is never one.
+stated is never one. **An independent responsibility shown under §2.1** — its
+own schedule, lifecycle, owner or failure handling, evidenced — **is a concrete
+reason**, and the structure that gives it a home passes; the bare phrase
+"separation of concerns" still does not.
 
 Then compare the whole design against the **conventional baseline**: what an
 experienced maintainer of this repository would do by default, in the
@@ -326,6 +373,116 @@ or whether anything was shown.
 **When it is owed.** At Medium risk and above, when a design adds a consumer
 obligation. A design that adds none owes nothing here, and below Low nothing
 here applies.
+
+### 3.7 The landing site
+
+**Where new behaviour lands is a decision, made on evidence, only when the
+change gives it something to decide.** It is owed when the change introduces
+or materially expands any of:
+
+- an independent responsibility or workflow;
+- an independently scheduled job, worker or entry point;
+- domain-specific behaviour for one domain inside a component another domain
+  owns or several share;
+- branching on an existing discriminator — a kind, type, channel, tenant or
+  source field — repeated across more than one responsibility;
+- its own lifecycle, configuration or failure handling;
+- a domain split or a change of ownership.
+
+**Then:** establish the affected component's existing responsibilities from
+repository evidence — what it owns, who calls it, what it changes for, cited —
+and decide whether the behaviour belongs in **the existing owner**, **a sibling
+component** beside it, **a shared component** both use, or **a new,
+independently owned component**. Judge each against §2.1: which keeps every
+component cohesive with one reason to change, which matches how the repository
+already places this kind of thing (§3.4), and which the necessity test (§3.5)
+passes. The decision and its reason go in the plan's `Decision` list
+(`templates/plan.md` §5) — one row, not a separate document.
+
+**A domain split or ownership change reaches what depended on the old model.**
+The components that consume the previous shape — a report, an index, a job, a
+shared helper — are each named with their evidence and given a disposition:
+moved, adapted, kept on a shared interface, or left as a stated non-goal.
+Moving the split component alone and leaving its dependents branching on the
+old model is a partial migration (§3.2).
+
+**What it is not.** It is not a module-wide audit: it reads the affected
+component and its direct dependents, and nothing else. An ordinary, localized
+change — a method that fits the component's existing purpose, a bug fix, a new
+field on a cohesive record — triggers none of the conditions above and owes
+nothing here. Below Low nothing here applies.
+
+### 3.8 Variation and patterns
+
+**Choose the least complex structure that correctly expresses the problem and
+the variation it already has.** How the variants differ decides the shape, not
+how many there are:
+
+- **Variants that differ only in data** — a URL, a window, a threshold, a
+  label, a schedule — are configuration: one implementation, parameterised.
+  A strategy, factory or subclass per variant here is over-engineering, whatever
+  the count.
+- **Variants whose behaviour substantially diverges, or that belong to
+  different domains or owners**, may justify polymorphism, separate components
+  or composition **at two** — the rule of three is a heuristic about
+  speculative duplication, not a count to wait for. Condition branching repeated
+  across responsibilities is the signal that the variation has outgrown a
+  conditional.
+- **A pattern is chosen for the problem it solves here** — Strategy,
+  Factory, Adapter, Observer, composition, extraction, delegation or another
+  established approach — named with the concrete variation or boundary in this
+  change it addresses, and compared against the plain alternative. No pattern,
+  class count or abstraction is mandated, and none is admitted for a variant
+  nobody has stated (§3.2).
+
+Under-engineering is a defect as real as over-engineering: an independent
+responsibility folded into an unrelated owner, a discriminator branched on in
+every layer that touches it, a second domain's rules hidden inside the first's
+service. Each is judged on its evidence, like any structure.
+
+### 3.9 Prerequisite refactoring
+
+**A directly related structural change is in scope when the feature cannot
+otherwise land with appropriate ownership, cohesion or maintainability** —
+extracting the part of a component the new behaviour must not join, or giving
+a responsibility its own home before a second one arrives beside it. Anything
+else is unrelated scope expansion, however tidy (§3.2). Existing architectural
+problems the change does not need to touch are reported as findings or
+non-goals (`standards/repository-evidence.md` §4c), never restructured on the
+way past.
+
+A **significant** preparatory refactoring — one that moves behaviour other code
+depends on — is its own slice in the plan: behaviour-preserving, proved by the
+current behaviour's test before the move (`standards/testing.md` §3),
+reviewable on its own, approved with the plan, and offered to the human as its
+own commit. A trivial extraction, or a correctly placed new component, is
+ordinary implementation and needs no separate slice or ticket.
+
+### 3.10 Sizing an architectural finding
+
+An architectural finding takes the severity its trigger earns on the scale
+`standards/finding-report.md` owns — this section adds no severity and changes
+none. It is placed by what the evidence shows:
+
+- **a demonstrated defect** — two owners of one rule that already disagree, a
+  job that runs in the wrong lifecycle, behaviour a reachable path gets wrong
+  because of where it was put — is graded like any defect, by its trigger;
+- **an evidence-backed risk** — a structure this change introduces or
+  materially amplifies that will force coordinated edits under a change the
+  requirement or repository already shows coming — is ordinarily `Medium` or
+  `Low`, with that trigger named;
+- **an emerging structural concern** — the change makes an existing pressure
+  somewhat worse, no defect yet — is `Low` or `Note`;
+- **a speculative preference** — a shape preferred with no trigger — is not a
+  finding.
+
+**A passing suite does not clear one.** Functional tests prove behaviour, not
+placement; a verified architectural defect introduced or materially amplified by
+the change is fixed within the approved design, or — when its fix changes
+approved ownership or boundaries — taken to the human as `skills/gate-review/SKILL.md`
+§5 routes it, and reported as open until they decide. Only what the change
+introduces or materially amplifies is in reach; a pre-existing problem it does
+not worsen is context, never scope (§3.9).
 
 ## 4. Contracts
 

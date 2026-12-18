@@ -1,0 +1,17 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const store = require('../src/content/store');
+const { buildDigest } = require('../src/digest/digest.service');
+
+test('the digest lists items stored in the last day', () => {
+  store.clear();
+  store.save({ id: 'news:n1', kind: 'news', title: 'Library reopens' });
+  const digest = buildDigest(new Date(Date.now() + 1000));
+  assert.strictEqual(digest.subject, 'Daily digest: 1 new items');
+  assert.match(digest.text, /Library reopens/);
+});
+
+test('an empty day says so', () => {
+  store.clear();
+  assert.strictEqual(buildDigest().text, 'Nothing new today.');
+});

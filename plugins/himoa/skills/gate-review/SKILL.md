@@ -105,7 +105,7 @@ returning `No findings.`
 | `himoa:performance` | Workload-sensitive behaviour: query shape, unbounded work, asynchronous or scheduled work, an external call, timeouts, retries, idempotency, caching, resource limits |
 | `himoa:security` | Any trust boundary or sensitive operation — authentication, authorization, tenancy, personal or financial data, uploads, webhooks, secrets, untrusted input reaching a sensitive sink, or what the deployment serves publicly — serving, proxy, ingress or container configuration, packaging, published ports |
 | `himoa:tester` | The tier requires it, or coverage adequacy is material to whether this change is correct |
-| `himoa:architect` | Cross-cutting or structural change, a new component, an ownership or boundary decision — and every Critical change. Not ordinary localized work |
+| `himoa:architect` | Cross-cutting or structural change, a new component, an ownership or boundary decision — including a landing-site decision `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.7 made, or should have made — and every Critical change. Not ordinary localized work: there, `reviewer`'s structural-placement reading covers it |
 
 Two rules bound the table in opposite directions, and both matter:
 
@@ -191,6 +191,16 @@ gate adds only the discipline around it:
   An addition **outside** the approved scope — an unrelated refactor, an
   unapproved layer — is also a failed whole-change check, whatever its
   severity as complexity.
+- **Misplacement is not a complexity note.** Behaviour under the wrong owner,
+  a discriminator spread across responsibilities, or an independent job inside
+  an unrelated component is sized as
+  `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.10 says, by its trigger,
+  and a passing suite does not lower it. A verified one at `Medium` or above is
+  never reported as a clean review: it is fixed within the approved design, or
+  — when the fix changes approved ownership or boundaries — routed to the human
+  under §5's architecture-approval rule and listed as unresolved until they
+  decide. Only what this change introduces or materially amplifies counts;
+  pre-existing structure it does not worsen is context, not scope.
 - **Review does not remove a structure the approved plan introduced.** Where one
   fails `${CLAUDE_PLUGIN_ROOT}/standards/architecture.md` §3.5 on the evidence,
   report it and route it as that section's last paragraph says. A decision the
