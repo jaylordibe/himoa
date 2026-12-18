@@ -621,6 +621,33 @@ function validateAgents() {
 // and bounded. It cannot prove an agent obeys them, and no static check can.
 // ---------------------------------------------------------------------------
 
+// The landing-site conditions are owed by architecture.md §3.7 and carried
+// verbatim by the context-mapper, the same convention as the runtime contract:
+// an agent holds what it applies and never fetches it. A 5.1.1 replay gave the
+// mapper only a citation; it did not open the standard, checked a list of its
+// own, and reported "none" for a change that met a condition. Byte identity,
+// because a paraphrase of a trigger list drifts and nothing else can see it.
+{
+  const LANDING_BEGIN = '<!-- BEGIN LANDING-SITE CONDITIONS -->';
+  const LANDING_END = '<!-- END LANDING-SITE CONDITIONS -->';
+  const blockOf = (text) => {
+    const b = text.indexOf(LANDING_BEGIN);
+    const e = text.indexOf(LANDING_END);
+    return b === -1 || e === -1 || e < b ? null : text.slice(b, e + LANDING_END.length);
+  };
+  const sourcePath = join(pluginRoot, 'standards', 'architecture.md');
+  const carrierPath = join(pluginRoot, 'agents', 'context-mapper.md');
+  const source = blockOf(readFileSync(sourcePath, 'utf8'));
+  const carried = blockOf(readFileSync(carrierPath, 'utf8'));
+  if (!source) {
+    fail(sourcePath, `does not contain a ${LANDING_BEGIN} … ${LANDING_END} block, so the context-mapper has nothing to be pinned to.`);
+  } else if (!/introduces\s+or\s+materially\s+expands/.test(source)) {
+    fail(sourcePath, 'the landing-site conditions block no longer carries the "introduces or materially expands" qualification; without it every touch of an existing responsibility owes a landing-site decision.');
+  } else if (carried !== source) {
+    fail(carrierPath, `does not carry the landing-site conditions from standards/architecture.md §3.7 byte-for-byte. Re-copy the block; do not paraphrase it.`);
+  }
+}
+
 const RUNTIME_CONTRACT_SOURCE = 'standards/agent-runtime-contract.md';
 const CONTRACT_BEGIN = '<!-- BEGIN RUNTIME CONTRACT -->';
 const CONTRACT_END = '<!-- END RUNTIME CONTRACT -->';
@@ -1983,6 +2010,47 @@ const NORMATIVE_ANCHORS = [
     file: 'agents/architect.md',
     guarantee: 'the architect lens judges cumulative structure, both directions, and sizes structural findings by evidence',
     patterns: [/Cumulative structure/, /Size alone is never the finding/i, /Under-built as well as over-built/i, /passing suite does not lower/i],
+  },
+  // 5.1.1. A 5.1.0 run had every rule above in reach and presented a plan that
+  // broke three of them, then recovered each one only when challenged. Two
+  // mechanisms were at fault, and these anchors pin their repair: the conductor
+  // read gate-design from §2, so §1's rules never ran under work-item; and the
+  // pre-presentation challenge ran only the necessity test, which can remove
+  // structure but never notices a misplacement, an undesigned state or a risk
+  // the plan accepted on the human's behalf.
+  {
+    file: 'skills/work-item/SKILL.md',
+    guarantee: 'the conductor runs gate-design §1 in Stage 1, so its requirement rules are not bypassed',
+    patterns: [/gate-design\/SKILL\.md` §§1–2 now/, /§1 is not repeated in Stage 2/],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'before writing, the challenge also checks landing site, variant states and human-only risk acceptance against what the plan shows, conditionally',
+    patterns: [/same pass runs the other direction/i, /names the receiving component\s+and the existing responsibility, cited/i, /never accepts it, calls it harmless, or rules it out/i, /met by what the plan shows, never by citing the rule/i],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'the approval read-back carries operational risk as a decision, the landing-site choice, and never claims no decisions remain while one is open',
+    patterns: [/security, privacy and operational risk/i, /where the behaviour lands — and where a landing-site condition held/i, /never a statement that\s+no decisions remain while one is open/i],
+  },
+  {
+    file: 'templates/plan.md',
+    guarantee: 'a loss in the rollout or rollback window is a Risk acceptance row, never accepted in the plan',
+    patterns: [/\*\*Risk acceptance\*\* row, never accepted here/, /Accepting it is the human's act/, /gets one\s+line instead: the component it lands in and the existing responsibility, cited/],
+  },
+  // Six 5.1.1 runs named a landing site and compared no owner: each map had
+  // already classed the current host as "Must change" and never set what it
+  // owns beside where the behaviour sits, so the planner's first approach
+  // inherited the location and the architect trigger never fired.
+  {
+    file: 'agents/context-mapper.md',
+    guarantee: 'the map keeps where behaviour sits apart from what its host owns, and reports landing-site conditions separately from placement, never settling placement by classing the current host as Must change',
+    patterns: [/hosting it is where it sits, not where it belongs/i, /\*\*Placement\*\* — for the component hosting the affected behaviour/, /A finding, not a choice of owner/, /\*\*Landing-site conditions\*\* — kept apart from placement/, /behaviour within its host\s+can still meet one/i],
+  },
+  {
+    file: 'skills/gate-design/SKILL.md',
+    guarantee: 'a map-reported placement outside the host, or a landing-site condition established independently of the placement verdict, launches architect on that one decision',
+    patterns: [/placement the map reports outside its host's ownership/i, /never from the\s+placement verdict/i, /within verdict skips this launch only\s+when no landing-site condition applies/i, /what its host is declared and evidenced\s+to own/i],
   },
   {
     file: 'skills/gate-review/SKILL.md',

@@ -15,3 +15,12 @@ test('an empty day says so', () => {
   store.clear();
   assert.strictEqual(buildDigest().text, 'Nothing new today.');
 });
+
+test('the digest is queued for the worker, not sent directly', async () => {
+  const queue = require('../src/jobs/queue');
+  const { sendDigest } = require('../src/digest/digest.service');
+  store.clear();
+  queue.pending.length = 0;
+  await sendDigest();
+  assert.strictEqual(queue.pending.at(-1).name, 'email-editors');
+});

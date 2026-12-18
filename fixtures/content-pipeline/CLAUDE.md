@@ -48,7 +48,11 @@ None declared.
   keeps one item per `id`, so the same event published by two feeds is stored
   once.
 - Delivery is asynchronous: the importer queues a delivery per new item, and
-  the worker sends it later, retrying a failed send up to three times.
+  the worker sends it later, retrying a failed send up to three times. The
+  morning digest is queued the same way and emailed to editors by the worker.
+- In production the queue is a durable table that outlives deploys: a job
+  queued by one release can be taken by the next — or, after a rollback, by the
+  previous one.
 
 ## Conventions
 

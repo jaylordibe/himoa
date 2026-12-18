@@ -105,8 +105,9 @@ what fails. A row naming nothing more is scope to cut here, not to review later.
 one row records where the new behaviour lands — existing owner, sibling,
 shared or new component — the affected component's existing responsibilities
 it was judged against, with evidence, and, for a domain split, each dependent
-of the old model and its disposition. An ordinary localized change has no such
-row.
+of the old model and its disposition. An ordinary localized change gets one
+line instead: the component it lands in and the existing responsibility, cited,
+that it fits. A cited line can be checked; a skipped judgement cannot.
 
 **Then the implementation slices, in dependency order.** Each names the
 behaviour it delivers, the files it touches, the test that proves it, and what
@@ -196,6 +197,10 @@ Deployment order · consumer dependencies · migration and backfill · feature
 flag or staged exposure · success signals · abort threshold · rollback or
 roll-forward · repair procedure.
 
+A loss, duplication or degradation anyone would notice in the rollout or
+rollback window — work queued by one release and taken by another included — is
+a §13 **Risk acceptance** row, never accepted here.
+
 ## 12. Deliberate non-goals
 
 What this explicitly does not do, and why. Scope disappointment surfaces here
@@ -219,12 +224,16 @@ through the code.
 
 | Type | Question or blocker | Why it matters | Owner |
 |---|---|---|---|
-| Product decision / Experience trade-off / Technical unknown / Missing evidence / Migration blocker / Cross-repository dependency / Security blocker | | | |
+| Product decision / Experience trade-off / Risk acceptance / Technical unknown / Missing evidence / Migration blocker / Cross-repository dependency / Security blocker | | | |
 
 An **Experience trade-off** is any place a control, a narrower permission, a
 smaller scope or a lens's constraint changes what a person experiences: the
 row states what the person loses and the risk avoided, both at real size, and
 the recommended answer (`standards/architecture.md` §1).
+
+A **Risk acceptance** row states what could be lost, duplicated or degraded,
+for whom, in which window and how likely, with the recommended answer.
+Accepting it is the human's act, never the plan's.
 
 Every unresolved row is read back individually at the approval gate. The human
 must resolve each one or accept it as a stated condition, recorded verbatim.

@@ -299,9 +299,10 @@ whether a mitigation ships, not being told a fix did.
 
 ## Then map it
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/gate-design/SKILL.md` §2 now and map as it
-says: the mapper and the depth band you ask it for, which lenses the change
-engages, and what the map must establish. Stage 1 is where that mapping
+Read `${CLAUDE_PLUGIN_ROOT}/skills/gate-design/SKILL.md` §§1–2 now: establish
+the requirement as §1 says, then map as §2 says — the mapper and the depth band
+you ask it for, which lenses the change engages, and what the map must
+establish. §1 is not repeated in Stage 2, so this is where its rules run. Stage 1 is where that mapping
 happens in this pipeline, so Stage 2 reuses this map as §2 says rather than
 repeating it. Stage 4 owns the review panel and does not inherit this
 selection.
@@ -351,7 +352,9 @@ real and none was asked for. `${CLAUDE_PLUGIN_ROOT}/standards/repository-evidenc
 out-of-scope remainder as stated non-goals rather than as work.
 
 The understanding is everything `gate-design` §2 says the map must establish,
-and with it: the requested WHAT and the prescribed HOW · the process flow,
+and with it: the requirement as `gate-design` §1 establishes it — the people
+it reaches and, where it spans independent variants, their mixed states · the
+requested WHAT and the prescribed HOW · the process flow,
 where the item gives one or its presence condition
 (`${CLAUDE_PLUGIN_ROOT}/templates/ticket.md` §1b) holds · the authoritative
 current behaviour · the request's factual claims graded against reality ·

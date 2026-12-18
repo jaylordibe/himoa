@@ -12,6 +12,82 @@ act, and MINOR and PATCH never do. Entries below `1.0.0` were released under the
 
 ---
 
+## 5.1.1 — 2026-12-18
+
+The 5.1.0 rules now run before a plan is presented, not only when the human
+challenges it. In a real 5.1.0 `work-item` run, the plan put per-kind reporting
+inside an already broad service with no ownership comparison, missed one kind's
+sources all failing while the other kind succeeded, accepted a lost
+notification during rollback in its own voice, and said no decisions remained.
+It reached all three only after an outside review. No action required.
+
+### Fixed
+
+- **`work-item` skipped `gate-design` §1.** Stage 1 told the conductor to read
+  only §2, and Stage 2 does not repeat §1, so under the pipeline the
+  requirement rules — the variants rule, the people walk — never ran. Stage 1
+  now runs §§1–2.
+- **The pre-presentation challenge only ever removed structure.** `gate-design`
+  §9 ran the necessity test alone, which cannot notice a misplacement, an
+  undesigned state or a risk taken on the human's behalf. The same pass now
+  checks that the plan *shows* where the behaviour lands — one cited line for
+  an ordinary change, the full owner comparison where `architecture.md` §3.7
+  applies — and, only where they arise, the variants' mixed states and every
+  human-only risk as a §13 row with a recommended answer. A silently skipped
+  landing-site judgement looked identical to a negative one; a cited line can
+  be checked. Low and Direct work has no plan and pays nothing.
+- **Risk acceptance had nowhere to go in a plan.** The §10 read-back now
+  carries operational risk as a decision, the landing-site choice, and never
+  says no decisions remain while one is open; `templates/plan.md` gains a
+  **Risk acceptance** §13 row and says a rollout or rollback loss goes there.
+  `architecture.md` §3.7 now says an ordinary change owes that one plan line.
+- **The map took where behaviour sits as where it belongs.** `context-mapper`
+  classed whichever file hosted the behaviour as *Must change*, settling the
+  landing site before design began, and its "owner" coverage item was answered
+  with a location. A host is now *Likely change* when the behaviour could land
+  elsewhere, and the map carries a **Placement** finding: where the behaviour
+  sits, what its host is declared and evidenced to own, and whether the change
+  stays within that — and, kept apart from it, the `architecture.md` §3.7
+  conditions the evidence shows the change meeting. A placement reported
+  outside, or any such condition, launches the existing `architect` lens on
+  that one decision (`gate-design` §2). A within verdict skips the launch only
+  when no condition applies and no other rule launches `architect`: fitting the
+  host's purpose does not cancel an independent job or a discriminator
+  branched on across responsibilities.
+- **The map judged landing-site conditions it did not have.** The mapper was
+  given only a citation of `architecture.md` §3.7; in a replay it did not open
+  the standard, checked a list of its own and reported no condition for a
+  change that met one. It now carries §3.7's conditions verbatim, with their
+  "introduces or materially expands" qualification, between
+  `LANDING-SITE CONDITIONS` markers — `architecture.md` stays the authority, and
+  `validate-plugin.mjs` fails the copy if it differs by a byte, as it does for
+  the runtime contract.
+
+### Known limitation
+
+- **Choosing the owner is still unreliable.** In the incident replay every map
+  now cites declared ownership instead of the code's location, but every one
+  judged the behaviour within its current host, so no plan compared owners for
+  the reporting responsibility. `architecture-incident-per-kind-notices` still
+  fails on that criterion and is kept failing deliberately. One replay of the
+  original incident on its own base commit behaved the same way: the mixed
+  state and the rollback loss were raised as decisions on first presentation,
+  but the plan kept the service as owner without comparing alternatives. Its map
+  reported no landing-site condition from a list of its own, not
+  `architecture.md` §3.7's, because the mapper did not carry that list. That
+  information-flow defect is corrected above; whether it improves independent
+  ownership judgement has not been behaviourally verified.
+
+### Evals
+
+- `architecture-incident-per-kind-notices`: a generic replay of the incident,
+  graded on the first presentation only. `content-pipeline/` now queues the
+  editors' digest through its durable queue, so a rollback window exists.
+  `gate-discipline` gains failure 8: a human-only risk accepted, or "no
+  decisions remain" said, by the plan.
+
+---
+
 ## 5.1.0 — 2026-12-18
 
 Design and review now judge **where** behaviour belongs, not only how much is

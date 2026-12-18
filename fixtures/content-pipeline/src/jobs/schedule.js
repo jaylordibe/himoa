@@ -1,4 +1,4 @@
-const { importAll } = require('../content/importer');
+const { importAll, reportNothingStored } = require('../content/importer');
 const { drain } = require('./worker');
 const { sendDigest } = require('../digest/digest.service');
 
@@ -7,6 +7,7 @@ const jobs = [
   { name: 'import-content', every: '15m', run: importAll },
   { name: 'deliver-items', every: '1m', run: drain },
   { name: 'send-digest', at: '07:00', run: sendDigest },
+  { name: 'report-nothing-stored', at: '23:30', run: reportNothingStored },
 ];
 
 module.exports = { jobs };

@@ -375,8 +375,11 @@ here applies.
 ### 3.7 The landing site
 
 **Where new behaviour lands is a decision, made on evidence, only when the
-change gives it something to decide.** It is owed when the change introduces
-or materially expands any of:
+change gives it something to decide.** The block below is carried verbatim by
+`agents/context-mapper.md`, which never fetches it; edit it here and re-copy.
+
+<!-- BEGIN LANDING-SITE CONDITIONS -->
+It is owed when the change introduces or materially expands any of:
 
 - an independent responsibility or workflow;
 - an independently scheduled job, worker or entry point;
@@ -386,6 +389,7 @@ or materially expands any of:
   source field — repeated across more than one responsibility;
 - its own lifecycle, configuration or failure handling;
 - a domain split or a change of ownership.
+<!-- END LANDING-SITE CONDITIONS -->
 
 **Then:** establish the affected component's existing responsibilities from
 repository evidence — what it owns, who calls it, what it changes for, cited —
@@ -408,7 +412,8 @@ old model is a partial migration (§3.2).
 component and its direct dependents, and nothing else. An ordinary, localized
 change — a method that fits the component's existing purpose, a bug fix, a new
 field on a cohesive record — triggers none of the conditions above and owes
-nothing here. Below Low nothing here applies.
+nothing here beyond the one line a plan records (`templates/plan.md` §5).
+Below Low nothing here applies.
 
 ### 3.8 Variation and patterns
 

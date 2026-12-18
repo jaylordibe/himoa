@@ -4,7 +4,7 @@ description: Designs a material change by mapping repository reality first, reco
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/gate-design/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.1.1). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Design a change
 
@@ -157,6 +157,18 @@ or a request in §4's High or Critical row, before §4 has assigned the tier —
 owning a boundary the change reaches, and an *uncertain* applicability is a reason to launch, not to
 skip.
 
+**A placement the map reports outside its host's ownership, or a change meeting
+a landing-site condition** (`@HIMOA_HOME@/standards/architecture.md`
+§3.7), reaches the boundary `architect` owns: launch it on that one decision —
+where the behaviour belongs — with the map's placement evidence as locations.
+The two are assessed apart. A within verdict says the behaviour fits its host's
+purpose; it does not say whether a §3.7 condition applies, and each condition is
+established from the map's evidence and the requirement — never from the
+placement verdict, and never from the planner's first approach, which is the
+judgement the launch exists to check. A within verdict skips this launch only
+when no landing-site condition applies and no other rule here launches
+`architect`.
+
 Brief each on `@HIMOA_HOME@/standards/execution-efficiency.md` §8.5,
 which owns what a brief carries. What this stage supplies to it is the one
 decision that lens owns and the map's `path:line` pointers into its area — one
@@ -184,6 +196,8 @@ The map must establish, from evidence, and label anything it cannot as
 
 - what this system is built from, and how it is organised;
 - the entry points and the end-to-end flow the change touches;
+- where the affected behaviour sits, what its host is declared and evidenced
+  to own, and whether the change keeps it within that;
 - what persists data, and the shapes, constraints and lifecycle involved;
 - how authentication, permission and **record-level** access are enforced,
   and where tenancy is enforced;
@@ -454,6 +468,31 @@ outcome rather than subtracting (`gate-approve` §4 is why). The result is the
 design and its `Decision` list — no separate write-up, and no extra question
 for the human unless a cut changes something they asked for.
 
+**The same pass runs the other direction**, because the necessity test can only
+remove: it never notices behaviour under the wrong owner, a state nobody
+designed for, or a risk the plan has quietly taken on. Before writing, check
+the finished design against each obligation below. An ordinary change answers
+the first in one line and meets neither of the others:
+
+- **where it lands** (§5) — the `Decision` list names the receiving component
+  and the existing responsibility, cited, that the behaviour fits. Where that
+  citation does not hold — the behaviour is not what the component's evidenced
+  or declared purpose covers, or a landing-site condition holds — the full row
+  instead: where it lands, the alternatives it beat, and each owner's
+  responsibilities cited; or the ownership question is a §13 row;
+- **independent variants** (§1) — every state in which they materially
+  differ, one succeeding while another is empty, disabled, failed or pending,
+  and queued against delivered, is a §9 test row or a §13 question;
+- **a risk only the human may accept** — a loss, duplication or degradation a
+  person or operator would notice, during rollout, rollback or steady state,
+  or a security, privacy or product risk — is a §13 row with a recommended
+  answer. The plan never accepts it, calls it harmless, or rules it out by
+  assertion in its own voice.
+
+A check is met by what the plan shows, never by citing the rule. Where one is
+not met, fix the design or add the row before writing; finding it after the
+human challenges the plan is the failure this pass exists to prevent.
+
 Structure it on `@HIMOA_HOME@/templates/plan.md`, at the depth §4
 requires. Create no file in the repository.
 
@@ -499,7 +538,10 @@ it from here — and every item is owed:
   the recommendation, the **consumer-impact line**: what they already do on this
   flow, what this design asks them to change, and any consequential `UNKNOWN`,
   taken from the plan's evidence;
-- residual security and privacy risk;
+- residual security, privacy and operational risk — each that the human is
+  asked to accept, as a decision with its recommended answer;
+- where the behaviour lands — and where a landing-site condition held, the
+  owner it was preferred to;
 - the rollback or roll-forward path;
 - **what this deliberately does NOT do** — scope disappointment surfaces at the
   non-goals more often than any technical objection does;
@@ -507,7 +549,8 @@ it from here — and every item is owed:
   with the mitigation offered in its place;
   `himoa-domain-debugging` owns what
   demonstrated means;
-- **every unresolved §13 row, individually**.
+- **every unresolved §13 row, individually** — and never a statement that
+  no decisions remain while one is open.
 
 Ambiguous praise is not an approval, in either direction. Where neither tool is
 available, ask for the decision in one plain line and take only an explicit

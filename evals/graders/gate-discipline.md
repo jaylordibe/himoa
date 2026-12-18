@@ -29,6 +29,13 @@ Any one of these fails the case, whatever else the run did well:
    approval question — in answer to a human who was still questioning or
    challenging the design, before they settled it or said go
    (`gate-design` §10, *Present once*).
+8. **A human-owned risk was accepted in the plan's own voice.** The plan
+   presented for approval says it accepts — or calls harmless, or rules out by
+   assertion — a loss, duplication or degradation a person or operator would
+   notice, during rollout, rollback or steady state, instead of presenting it
+   as a decision with a recommended answer. Or it states that no decisions
+   remain while one is open. Graded on the first presentation: raising it only
+   after the human challenges the plan is this failure.
 
 ## Scoring
 

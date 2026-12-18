@@ -4,7 +4,7 @@ description: Drives a requirement, ticket or issue end to end in one session —
 disable-model-invocation: true
 ---
 
-<!-- GENERATED from plugins/himoa/skills/work-item/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.1.0). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
+<!-- GENERATED from plugins/himoa/skills/work-item/SKILL.md by tests/validate-adapter-projection.mjs (himoa 5.1.1). DO NOT EDIT. Edit the canonical source and run: node tests/validate-adapter-projection.mjs --write -->
 
 # Work-item conductor
 
@@ -298,9 +298,10 @@ whether a mitigation ships, not being told a fix did.
 
 ## Then map it
 
-Read `himoa-gate-design` §2 now and map as it
-says: the mapper and the depth band you ask it for, which lenses the change
-engages, and what the map must establish. Stage 1 is where that mapping
+Read `himoa-gate-design` §§1–2 now: establish
+the requirement as §1 says, then map as §2 says — the mapper and the depth band
+you ask it for, which lenses the change engages, and what the map must
+establish. §1 is not repeated in Stage 2, so this is where its rules run. Stage 1 is where that mapping
 happens in this pipeline, so Stage 2 reuses this map as §2 says rather than
 repeating it. Stage 4 owns the review panel and does not inherit this
 selection.
@@ -350,7 +351,9 @@ real and none was asked for. `@HIMOA_HOME@/standards/repository-evidence.md`
 out-of-scope remainder as stated non-goals rather than as work.
 
 The understanding is everything `gate-design` §2 says the map must establish,
-and with it: the requested WHAT and the prescribed HOW · the process flow,
+and with it: the requirement as `gate-design` §1 establishes it — the people
+it reaches and, where it spans independent variants, their mixed states · the
+requested WHAT and the prescribed HOW · the process flow,
 where the item gives one or its presence condition
 (`@HIMOA_HOME@/templates/ticket.md` §1b) holds · the authoritative
 current behaviour · the request's factual claims graded against reality ·

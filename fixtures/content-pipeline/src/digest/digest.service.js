@@ -1,7 +1,5 @@
 const store = require('../content/store');
-const mailer = require('../shared/mailer');
-
-const editors = ['editors@example.test'];
+const queue = require('../jobs/queue');
 
 // The items stored in the last day, for the editors' morning digest.
 function buildDigest(now = new Date()) {
@@ -14,9 +12,10 @@ function buildDigest(now = new Date()) {
   };
 }
 
+// Queues the morning digest; the worker emails it to the editors.
 async function sendDigest(now = new Date()) {
   const digest = buildDigest(now);
-  return mailer.send({ to: editors, subject: digest.subject, text: digest.text });
+  return queue.enqueue('email-editors', { subject: digest.subject, text: digest.text });
 }
 
 module.exports = { buildDigest, sendDigest };

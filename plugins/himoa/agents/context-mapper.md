@@ -371,8 +371,12 @@ never full coverage. This is one flow in each consumer, not a survey of it.
 
 Classify every discovered file:
 
-- **Must change** — directly required by the requested behaviour.
+- **Must change** — directly required by the requested behaviour, wherever it
+  lands.
 - **Likely change** — expected given the established pattern, but design-dependent.
+  A file that only hosts the behaviour today belongs here when the behaviour
+  could land elsewhere: hosting it is where it sits, not where it belongs, and
+  placement is the design's decision, not this map's.
 - **Inspect or verify only** — relevant to compatibility, security or testing.
 - **Unaffected** — explicitly checked and ruled out, where that prevents
   over-scoping.
@@ -459,9 +463,10 @@ Every grade is grounded in evidence, never in preference.
 ## Stage 9 — Coverage check
 
 Before returning, confirm the map addresses: entry point · current behaviour ·
-owner · contract · data model · authorization and tenancy · side effects ·
-asynchronous and external boundaries · errors · tests · consumers · operations
-· request reconciliation · unknowns.
+owner — where the behaviour sits and what its host owns, kept apart · contract
+· data model · authorization and tenancy · side effects · asynchronous and
+external boundaries · errors · tests · consumers · operations · request
+reconciliation · unknowns.
 
 Where a category does not exist in this system, write `ABSENT` with the search
 that establishes it. Silence is indistinguishable from an oversight.
@@ -566,6 +571,33 @@ change is the design's to decide, not this map's.
 
 | File | Symbol / responsibility | Why it may be affected | Depends on which decision |
 |---|---|---|---|
+
+**Placement** — for the component hosting the affected behaviour, kept apart:
+where the behaviour sits · what that component is declared to own (the
+repository's own layout or ownership documentation) and evidenced to own (its
+callers and its other contents), each `path:line` · whether the behaviour, as
+the request changes it, falls **within** that, **outside** it, or is `UNKNOWN`
+· where outside, the components whose declared or evidenced ownership covers it,
+as locations. One line when plainly within. A finding, not a choice of owner.
+
+**Landing-site conditions** — kept apart from placement, and stated whatever
+its verdict: each condition below the evidence shows the change meeting, with
+its `path:line`, or `none` with what was checked. A behaviour within its host
+can still meet one. These are `standards/architecture.md` §3.7's, carried here
+verbatim:
+
+<!-- BEGIN LANDING-SITE CONDITIONS -->
+It is owed when the change introduces or materially expands any of:
+
+- an independent responsibility or workflow;
+- an independently scheduled job, worker or entry point;
+- domain-specific behaviour for one domain inside a component another domain
+  owns or several share;
+- branching on an existing discriminator — a kind, type, channel, tenant or
+  source field — repeated across more than one responsibility;
+- its own lifecycle, configuration or failure handling;
+- a domain split or a change of ownership.
+<!-- END LANDING-SITE CONDITIONS -->
 
 **Inspect or verify only**
 
