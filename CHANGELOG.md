@@ -73,6 +73,8 @@ configuration. No action required.
   discriminator spread and a placement defect behind green tests are reported,
   queued is not delivered, and a pre-existing problem stays out of scope.
 
+---
+
 ## 5.0.0 — 2026-12-17
 
 The GitHub pull-request review (4.3.0, 4.3.1) is withdrawn. The plugin
