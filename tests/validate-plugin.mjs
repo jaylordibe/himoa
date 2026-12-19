@@ -3430,6 +3430,42 @@ function validateChangelog(manifest) {
 }
 
 // ---------------------------------------------------------------------------
+// 10. README counts
+// ---------------------------------------------------------------------------
+//
+// The README states how many skills, agents and domain playbooks the plugin
+// ships. Those numbers are written by hand, so this keeps them derived from the
+// directories: adding or removing a component without updating the README fails.
+
+function validateReadmeCounts() {
+  const readmePath = join(repositoryRoot, 'README.md');
+  const readme = readFileSync(readmePath, 'utf8');
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const toNumber = (token) => (/^\d+$/.test(token) ? Number(token) : words.indexOf(token.toLowerCase()));
+  const domainCount = [...skillNames.keys()].filter((name) => name.startsWith('domain-')).length;
+  const claims = [
+    { pattern: /\b(\w+)\*{0,2} skills\b/g, actual: skillNames.size, what: 'skills' },
+    { pattern: /\b(\w+)\*{0,2} read-only (?:review )?agents\b/gi, actual: agentNames.size, what: 'agents' },
+    { pattern: /\b(\w+) \[?domain playbooks\b/gi, actual: domainCount, what: 'domain playbooks' },
+  ];
+  for (const { pattern, actual, what } of claims) {
+    let found = 0;
+    for (const match of readme.matchAll(pattern)) {
+      const stated = toNumber(match[1]);
+      if (stated < 0) continue;
+      found += 1;
+      if (stated !== actual) {
+        fail(readmePath, `states ${match[1]} ${what}, but the plugin ships ${actual}.`);
+      }
+    }
+    if (found === 0) {
+      fail(readmePath, `no longer states a count of ${what}; update this check if that is intended.`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Run
 // ---------------------------------------------------------------------------
 
@@ -3453,6 +3489,7 @@ validateCompactionReread(skillNames);
 validateLoopBoundsInPrefix();
 validateNoStackAssumptions();
 validateChangelog(manifest);
+validateReadmeCounts();
 
 for (const name of agentNames.keys()) {
   if (skillNames.has(name)) {
