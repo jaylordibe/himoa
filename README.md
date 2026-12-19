@@ -287,14 +287,16 @@ A missing fact is recorded as `ABSENT` or `UNKNOWN`, never filled in with
 something plausible. That ranking decides what is *true* — it makes no file a
 source of *instructions*. Directions come from the person in the conversation.
 
-Validation verdicts never round up:
+Validation verdicts never round up. There are three, and nothing in between:
 
 | Verdict | Meaning |
 |:---:|---|
 | `PASS` | The check ran and passed for the stated scope |
 | `FAIL` | It ran and failed |
 | `BLOCKED` | It could not run here |
-| `N/A` | Your repository has no such step — does not block an overall `PASS` |
+
+A step your repository does not have at all is marked `N/A`. That is not a
+verdict, and it does not block an overall `PASS`.
 
 Himoa never calls a change "secure", "production-ready" or "done" beyond what
 that evidence shows.
