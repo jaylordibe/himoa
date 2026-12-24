@@ -12,13 +12,22 @@ Two things have to be in place, and they arrive by different routes. The plugin
 lives on your machine and you install it; the repository contract lives in the
 repository and arrives with `git pull`.
 
-**Bringing the framework to a repository for the first time** — the plugin, then
-the contract:
+**Bringing the framework to a repository for the first time** — with
+[Claude Code](https://code.claude.com/docs/en/setup) and
+[`jq`](https://jqlang.org/download/) installed (macOS 15 and later include `jq`),
+first the plugin, **in your terminal**:
 
-```text
-/plugin marketplace add jaylordibe/himoa
-/plugin install himoa@jaylordibe
+```bash
+claude plugin marketplace add jaylordibe/himoa
+claude plugin install himoa@jaylordibe
 ```
+
+Already inside a Claude Code session? Type `/plugin marketplace add
+jaylordibe/himoa`, `/plugin install himoa@jaylordibe` and `/reload-plugins`
+there instead, one at a time.
+
+Then the contract. Start `claude` in the repository and type these **in the
+session**, one at a time:
 
 ```text
 /himoa:framework-install
@@ -35,7 +44,7 @@ pulled, and re-running it only reports that everything is already correct.
 Because the repository declares the marketplace (see [what the declaration looks
 like](#what-the-declaration-looks-like)), trusting the folder registers it with
 no further prompt, so you skip `/plugin marketplace add`. **You still run the
-install yourself:**
+install yourself**, in the session:
 
 ```text
 /plugin install himoa@jaylordibe
@@ -44,7 +53,7 @@ install yourself:**
 Two commands become one, not none — a project declaration enables a plugin, it
 never installs one.
 
-Either way, then work:
+Either way, then work, in the session:
 
 ```text
 /himoa:work-item add rate limiting to the password reset endpoint
@@ -58,7 +67,13 @@ This guide describes the Claude Code path (the reference implementation). The
 same methodology runs on OpenAI Codex, Cursor, GitHub Copilot and Gemini CLI
 through their native mechanisms — no second copy of Himoa:
 
-Run the installers from a clone:
+Install the agent itself first:
+[Codex](https://learn.chatgpt.com/docs/codex/cli) ·
+[Cursor](https://cursor.com/download) ·
+[Gemini CLI](https://geminicli.com/docs/get-started/installation/) ·
+[GitHub Copilot](https://docs.github.com/en/copilot/get-started).
+
+Then, **in your terminal**, run the installers from a clone:
 `git clone https://github.com/jaylordibe/himoa && himoa/plugins/himoa/scripts/himoa-<host>-install`.
 The plugin puts nothing on `PATH`, so the names below are run by that path, or
 after `export PATH="$PWD/himoa/plugins/himoa/scripts:$PATH"` in your own shell.

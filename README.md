@@ -49,17 +49,27 @@ It is not a prompt pack. Two parties own two different halves:
 
 ## Quick start
 
-On Claude Code — [other agents](#install-on-other-agents) below.
+For Claude Code. On Codex, Cursor, Gemini CLI or GitHub Copilot, follow
+[Install on other agents](#install-on-other-agents) instead.
 
-**1. Install the plugin** — once per machine. If its commands don't appear,
-run `/reload-plugins` or restart Claude Code.
+**Before you start**, install [Claude Code](https://code.claude.com/docs/en/setup)
+and check that `jq --version` works in your terminal. macOS 15 and later include
+`jq`; elsewhere, [install it](https://jqlang.org/download/).
 
-```text
-/plugin marketplace add jaylordibe/himoa
-/plugin install himoa@jaylordibe
+**1. Install the plugin** — once per machine, **in your terminal**:
+
+```bash
+claude plugin marketplace add jaylordibe/himoa
+claude plugin install himoa@jaylordibe
 ```
 
-**2. Set up the repository** — once, by whoever sets it up.
+Already inside a Claude Code session? Type these there instead, one at a time:
+`/plugin marketplace add jaylordibe/himoa`, `/plugin install himoa@jaylordibe`,
+then `/reload-plugins`.
+
+**2. Set up the repository** — once, by one person. Start Claude Code in the
+repository (`cd your-repo`, then `claude`) and type these **in the session**,
+one at a time:
 
 ```text
 /himoa:framework-install
@@ -68,10 +78,13 @@ run `/reload-plugins` or restart Claude Code.
 
 `framework-install` scaffolds `AGENTS.md`, a thin `CLAUDE.md` that imports it,
 and the plugin declaration in `.claude/settings.json`; `framework-doctor` checks
-the result. Both need `jq` on `PATH`. Fill `AGENTS.md` in (below), then commit.
-A teammate who pulls the repository runs only `/plugin install himoa@jaylordibe`.
+the result. Fill `AGENTS.md` in ([below](#where-your-truth-lives)), then commit.
 
-**3. Run a change**
+A teammate who pulls the repository skips this step. They open it in Claude
+Code, trust the folder — which registers the marketplace — and type
+`/plugin install himoa@jaylordibe` in the session.
+
+**3. Run a change** — in the same session:
 
 ```text
 /himoa:work-item "Add rate limiting to the password-reset endpoint"
@@ -122,7 +135,7 @@ the tests and the validation coverage.
 <summary><b>What a run looks like</b> — illustrative shape, not captured output</summary>
 
 ```text
-$ /himoa:work-item "Add rate limiting to the password-reset endpoint"
+/himoa:work-item "Add rate limiting to the password-reset endpoint"
 
   Understand   maps the endpoint, its auth path, the existing limiter
   Risk         HIGH: authentication surface + public contract
@@ -145,9 +158,10 @@ or review work you implemented by hand. The full pipeline contract is in the
 ## Where the human stays in control
 
 Himoa prepares the diff, the tests, the evidence and the handoff. The acts of
-record stay yours. Unless you ask for that exact operation, it does not:
+record stay yours. Where a change needs a plan, nothing is implemented until you
+approve it — asking for the work is not approving the plan. And unless you ask
+for that exact operation, Himoa does not:
 
-- implement before you approve the plan;
 - commit, push, force-push, merge, rebase or tag, or open or merge a pull
   request;
 - publish, release or deploy;
@@ -194,10 +208,23 @@ not run in CI, and their results are never assumed. Detail:
 
 ### Install on other agents
 
-Codex, Cursor and Gemini CLI install per machine with
-`plugins/himoa/scripts/himoa-<host>-install`, run from a clone; GitHub Copilot
-installs into the repository only. Commands,
-flags and invocation names:
+Everything here runs **in your terminal**. Install the agent itself first, then
+clone Himoa once:
+
+```bash
+git clone https://github.com/jaylordibe/himoa ~/himoa
+```
+
+| Agent | Get the agent | Once per machine | Once per repository, from its root |
+|---|---|---|---|
+| **OpenAI Codex** | [Install Codex](https://learn.chatgpt.com/docs/codex/cli) | `~/himoa/plugins/himoa/scripts/himoa-codex-install` | `~/himoa/plugins/himoa/scripts/himoa-codex-install --repo` |
+| **Cursor** | [Download Cursor](https://cursor.com/download) | `~/himoa/plugins/himoa/scripts/himoa-cursor-install` | `~/himoa/plugins/himoa/scripts/himoa-cursor-install --repo` |
+| **Gemini CLI** | [Install Gemini CLI](https://geminicli.com/docs/get-started/installation/) | `~/himoa/plugins/himoa/scripts/himoa-gemini-install` | `~/himoa/plugins/himoa/scripts/himoa-gemini-install --repo` |
+| **GitHub Copilot** | [Get started with Copilot](https://docs.github.com/en/copilot/get-started) | — | `~/himoa/plugins/himoa/scripts/himoa-copilot-install` |
+
+Gemini CLI's repository step also needs [`jq`](https://jqlang.org/download/), which macOS 15 and later
+include. Fill in the `AGENTS.md` it creates, then commit what was written to the
+repository. Flags, verification and how to start a run on each agent:
 [using Himoa from Codex, Cursor, Copilot or Gemini](docs/consuming-repository-guide.md#using-this-repository-from-codex-cursor-copilot-or-gemini).
 
 ## Risk decides the rigor
@@ -356,16 +383,18 @@ Rationale: [architecture](docs/architecture.md) · [SECURITY.md](SECURITY.md) ·
 
 ### Update
 
-On Claude Code, updates install automatically by default and load on your next
-launch or after `/reload-plugins`; read the [CHANGELOG](CHANGELOG.md) before a **major**
-version. Opting out, updating by hand and other hosts:
+On Claude Code, updates install automatically once you have opened a repository
+set up with `framework-install`, which turns auto-update on unless you opt out.
+With the plugin alone, auto-update is off until you turn it on under `/plugin` →
+**Marketplaces**. An update loads on your next launch or after `/reload-plugins`;
+read the [CHANGELOG](CHANGELOG.md) before a **major** version. Opting out, updating by hand and other hosts:
 [updating the framework](docs/consuming-repository-guide.md#updating-the-framework).
 
 ### Remove
 
-On Claude Code, per machine:
+On Claude Code, once per machine, **in your terminal**:
 
-```text
+```bash
 claude plugin uninstall himoa@jaylordibe
 claude plugin marketplace remove jaylordibe
 ```

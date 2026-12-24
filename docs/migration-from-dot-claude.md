@@ -28,16 +28,22 @@ mis-sorted in both directions.
 
 ## Step 1 — Install and audit before deleting anything
 
+With [Claude Code](https://code.claude.com/docs/en/setup) and
+[`jq`](https://jqlang.org/download/) installed (macOS 15 and later include `jq`),
+**in your terminal**:
+
 ```bash
-/plugin marketplace add jaylordibe/himoa
-/plugin install himoa@jaylordibe
+claude plugin marketplace add jaylordibe/himoa
+claude plugin install himoa@jaylordibe
 ```
+
+Then start `claude` in the repository and type this **in the session**:
 
 ```text
 /himoa:framework-doctor
 ```
 
-Those two `/plugin` commands are a **per-machine** step, and every colleague who
+Those two `claude plugin` commands are a **per-machine** step, and every colleague who
 works in this repository will need them too — the plugin is not something
 `git pull` can deliver. Once installed, later releases arrive on their own: `framework-install` writes
 `"autoUpdate": true` on the marketplace entry, so Claude Code refreshes and
@@ -46,7 +52,7 @@ updates the installed plugin in the background after a session starts. See the
 
 **Colleagues still run the install once on their own machine.** The committed
 declaration registers the marketplace for them, so they skip
-`/plugin marketplace add` — but a plugin enabled only by project settings, from
+`claude plugin marketplace add` — but a plugin enabled only by project settings, from
 an external source, does not load until that person installs it. Two commands
 become one, not none.
 

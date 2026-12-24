@@ -10,7 +10,8 @@ The plugin supplies the methodology. Your `AGENTS.md` supplies the facts about
 your system. Agents cite your code or say `UNKNOWN` — they never guess your
 stack.
 
-Requires `jq` on `PATH`.
+Requires [Claude Code](https://code.claude.com/docs/en/setup) and
+[`jq`](https://jqlang.org/download/) on `PATH` (included in macOS 15 and later).
 
 ## Setup
 
@@ -21,18 +22,20 @@ Two independent things must be in place. Confusing them is the usual problem:
 | **The plugin** | `~/.claude/` on your machine | You install it. `git pull` never brings it. |
 | **The repository declaration** (`.claude/settings.json`, `AGENTS.md`, `CLAUDE.md`) | The repository | `git pull`. One person ran `framework-install`. |
 
-**Install the plugin — once per machine:**
+**Install the plugin — once per machine, in your terminal:**
 
-```text
-/plugin marketplace add jaylordibe/himoa
-/plugin install himoa@jaylordibe
+```bash
+claude plugin marketplace add jaylordibe/himoa
+claude plugin install himoa@jaylordibe
 ```
 
-If its commands don't appear, run `/reload-plugins` or restart. Confirm with
-`claude plugin list`.
+Already inside a Claude Code session? Type `/plugin marketplace add
+jaylordibe/himoa`, `/plugin install himoa@jaylordibe` and `/reload-plugins`
+there instead, one at a time. Confirm with `claude plugin list` in your terminal.
 
 **Set up a repository — once, by one person.** Skip this if someone already did
-it here; the declaration arrived with your `git pull`.
+it here; the declaration arrived with your `git pull`. Start `claude` in the
+repository and type this in the session:
 
 ```text
 /himoa:framework-install
